@@ -231,6 +231,17 @@ def _dedupe_variants(cards: list[dict[str, Any]], limit: int) -> list[dict[str, 
     return out[:limit]
 
 
+def _same_kind(cards: list[dict[str, Any]], query: str) -> list[dict[str, Any]]:
+    """Asked for a "table lamp", drop the side tables: English puts the product word last.
+    When no title has that word ("cozy blanket", "ilaw"), every result stays."""
+    phrase = re.split(r"\b(?:for|with|in|on|under|below|to|of|that)\b", query.lower())[0]
+    words = re.findall(r"[a-z]{3,}", phrase)
+    if not words:
+        return cards
+    noun = words[-1].removesuffix("s")
+    return [card for card in cards if noun in str(card["title"]).lower()] or cards
+
+
 async def search_products(args: SearchArgs, cms: CmsClient) -> ToolOutcome:
     params: dict[str, Any] = {"q": args.query, "limit": args.max_results * 4}
     for key, php in (
@@ -240,9 +251,8 @@ async def search_products(args: SearchArgs, cms: CmsClient) -> ToolOutcome:
         if php is not None:
             params[key] = php * 100
     body = await cms.request("GET", "/api/store/search", params=params)
-    products = _dedupe_variants(
-        [_product_card(d, args.query) for d in body.get("docs", [])], args.max_results
-    )
+    cards = [_product_card(doc, args.query) for doc in body.get("docs", [])]
+    products = _dedupe_variants(_same_kind(cards, args.query), args.max_results)
     return ToolOutcome(
         {"products": products, "count": len(products)}, _cite(products), cards=products
     )

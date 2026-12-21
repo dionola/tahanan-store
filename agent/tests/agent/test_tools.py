@@ -169,3 +169,24 @@ async def test_cards_show_the_color_the_shopper_asked_for(
     assert card["colors"] == ["Red", "Sage green", "Dark green"]
     if color:
         assert card["url"].endswith("?color=" + color.lower().replace(" ", "-"))
+
+
+@pytest.mark.parametrize(
+    ("query", "titles"),
+    [
+        ("table lamps", ["Metal Table Lamp"]),
+        ("lamp for the bedroom", ["Metal Table Lamp"]),
+        ("ilaw", ["Metal Table Lamp", "Small Side Table"]),
+        ("??", ["Metal Table Lamp", "Small Side Table"]),
+    ],
+)
+@respx.mock
+async def test_results_of_another_kind_are_dropped(
+    cms: CmsClient, query: str, titles: list[str]
+) -> None:
+    docs = [LAMP, {**LAMP, "title": "Small Side Table", "slug": "side-table"}]
+    respx.get(url__regex=r".*/api/store/search.*").mock(
+        return_value=httpx.Response(200, json={"docs": docs})
+    )
+    outcome = await run_tool(call("search_products", query=query), cms)
+    assert [card["title"] for card in outcome.cards] == titles
