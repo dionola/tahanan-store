@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import { searchPool } from './db'
 import { tokens } from './embedding'
 import { embeddingProvider, embedQuery, reranker } from './providers'
+import { expandQuery } from './rewrite'
 import { queryChunkVectors, isS3VectorsEnabled } from './s3vectors'
 
 const SYNONYMS: Record<string, string[]> = {
@@ -340,7 +341,7 @@ function sortRanked(ranked: RankedEntry[], sort: SearchParams['sort']): void {
 }
 
 export async function searchProducts(payload: Payload, params: SearchParams) {
-  const normalized = normalizeQuery(params.q)
+  const normalized = normalizeQuery(await expandQuery(params.q))
   const [fts, trigram, vector] = await Promise.all([
     ftsResults(normalized),
     trigramResults(normalized),

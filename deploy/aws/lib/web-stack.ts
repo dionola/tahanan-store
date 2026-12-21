@@ -93,6 +93,8 @@ export class WebStack extends cdk.Stack {
         : {}),
       // Payment keys are read from SSM SecureStrings at runtime (<prefix>/{stripe,paymongo}_{secret_key,webhook_secret}, payments_provider).
       STRIPE_SSM_PREFIX: `/${config.prefix}/cms`,
+      // Query expansion for natural-language searches (cms/src/search/rewrite.ts); same small model as the agent.
+      QUERY_REWRITE_MODEL: config.llmModel,
       EMBEDDING_PROVIDER: 'bedrock-cohere',
       EMBEDDING_MODEL: 'cohere.embed-multilingual-v3',
       EMBEDDING_STRONG_SIMILARITY: '0.55',
@@ -120,6 +122,20 @@ export class WebStack extends cdk.Stack {
       new iam.PolicyStatement({
         actions: ['bedrock:InvokeModel', 'bedrock:Rerank'],
         resources: [`arn:aws:bedrock:${this.region}::foundation-model/cohere.embed-multilingual-v3`],
+      }),
+    )
+    const rewriteProfile = `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/${config.llmModel}`
+    cms.addToRolePolicy(
+      new iam.PolicyStatement({ actions: ['bedrock:InvokeModel'], resources: [rewriteProfile] }),
+    )
+    cms.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['bedrock:InvokeModel'],
+        resources: [
+          `arn:aws:bedrock:*::foundation-model/${config.foundationModel}*`,
+          `arn:aws:bedrock:::foundation-model/${config.foundationModel}*`,
+        ],
+        conditions: { StringLike: { 'bedrock:InferenceProfileArn': rewriteProfile } },
       }),
     )
     cms.addToRolePolicy(
