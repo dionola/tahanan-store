@@ -145,8 +145,8 @@ async function ftsResults(normalized: string): Promise<Ranked[]> {
 type TrigramRanked = Ranked & { wordSimilarity: number }
 
 /**
- * Typo-tolerant title matches: `%` compares the whole title, `<%` its closest word, so "cushon"
- * also finds "Printed Cotton Cushion Cover". Both use the title trigram index (migration 20261206).
+ * Typo-tolerant title matches: `%` compares the whole title, word_similarity its closest
+ * word, so "cushon" also finds "Tasseled Cushion Cover".
  */
 async function trigramResults(normalized: string): Promise<TrigramRanked[]> {
   if (!normalized) return []
@@ -156,7 +156,7 @@ async function trigramResults(normalized: string): Promise<TrigramRanked[]> {
             word_similarity($1, coalesce(title, '')) AS "wordSimilarity"
        FROM search.content_chunks
       WHERE source_type = 'product'
-        AND (coalesce(title, '') % $1 OR $1 <% coalesce(title, ''))
+        AND (coalesce(title, '') % $1 OR word_similarity($1, coalesce(title, '')) >= ${STRONG_WORD_SIMILARITY})
       ORDER BY rank
       LIMIT 50`,
     [normalized],
@@ -165,7 +165,7 @@ async function trigramResults(normalized: string): Promise<TrigramRanked[]> {
 }
 
 /** A typo this close to a title ("nightstnd" → "Metal Nightstand") is trusted on its own. */
-export const STRONG_WORD_SIMILARITY = 0.6
+export const STRONG_WORD_SIMILARITY = 0.55
 
 type VectorRanked = Ranked & { similarity: number }
 
