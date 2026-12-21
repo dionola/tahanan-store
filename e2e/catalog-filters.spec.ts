@@ -15,6 +15,8 @@ test('catalog filters by category, stock and price, then sorts', async ({ page }
   const allChip = group.getByRole('button', { name: /^All/ })
   await expect(allChip).toHaveAttribute('aria-pressed', 'true')
 
+  const more = group.getByRole('button', { name: /more$/ })
+  if (await more.count()) await more.click()
   const candles = group.getByRole('button', { name: /^Scented Candles/ })
   await candles.focus()
   await page.keyboard.press('Enter')

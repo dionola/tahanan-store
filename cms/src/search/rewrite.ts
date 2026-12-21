@@ -8,7 +8,7 @@ import { awsJson } from './awsRest'
  *
  * Only runs when QUERY_REWRITE_MODEL is set (a Bedrock model or inference-profile id) and the
  * query has at least MIN_TOKENS words: one or two words are product names or Taglish nouns and
- * the model guesses badly on them ("baso" is a glass, not a lamp base). Any failure or a slow
+ * the model guesses badly on them ("baso" is a glass, not a lamp base). Gibberish gets NONE, so nonsense queries still return nothing. Any failure or a slow
  * answer falls back to the original query, so search never depends on the model.
  */
 export const MIN_TOKENS = 3
@@ -16,7 +16,7 @@ const TIMEOUT_MS = 3000
 const CACHE_MAX = 500
 
 const SYSTEM =
-  "You help shoppers search a home-goods store (furniture, bedding, bath, kitchen and dining, decor, lighting, candles and fragrance, storage, baskets, rugs). Convert the shopper's request into 2 to 6 English product-type keywords, most likely product names first, comma separated. If the request is already a product name, repeat it. Output only the keywords."
+  "You help shoppers search a home-goods store (furniture, bedding, bath, kitchen and dining, decor, lighting, candles and fragrance, storage, baskets, rugs). Convert the shopper's request into 2 to 6 English product-type keywords, most likely product names first, comma separated. If the request is already a product name, repeat it. If the request is gibberish or has nothing to do with buying home goods, output exactly NONE. Output only the keywords."
 
 export type RewriteFn = (query: string) => Promise<string>
 
@@ -66,7 +66,7 @@ export async function expandQuery(query: string): Promise<string> {
       return query
     }
     // Keep only plain words: the model output feeds a tsquery and a trigram match.
-    keywords = tokens(keywords).join(' ')
+    keywords = /^\s*none\W*$/i.test(keywords) ? '' : tokens(keywords).join(' ')
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string)
     cache.set(key, keywords)
   }

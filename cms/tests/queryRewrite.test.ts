@@ -21,6 +21,11 @@ describe('expandQuery', () => {
     expect(fake).toHaveBeenCalledTimes(1)
   })
 
+  it('treats NONE as no keywords so gibberish stays unmatched', async () => {
+    setQueryRewriter(vi.fn().mockResolvedValue('NONE'))
+    expect(await expandQuery('zzzzzz not a product')).toBe('zzzzzz not a product')
+  })
+
   it('leaves short queries alone', async () => {
     const fake = vi.fn()
     setQueryRewriter(fake)
