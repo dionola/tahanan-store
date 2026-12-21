@@ -1,49 +1,49 @@
 {
-  "generatedAt": "2026-12-06T12:30:35.577570+00:00",
+  "generatedAt": "2026-12-21T07:07:15.836697+00:00",
   "version": {
     "provider": "mock",
     "model": "mock",
-    "prompt": "2026-12-06.1",
-    "dataset": "792d10d9",
+    "prompt": "2026-12-21.5",
+    "dataset": "feaedeed",
     "judge": "heuristic"
   },
   "rag": {
-    "cases": 32,
-    "behaviour": 0.4062,
-    "groundedness": 0.4167,
-    "citationAccuracy": 0.4167,
+    "cases": 34,
+    "behaviour": 0.4706,
+    "groundedness": 0.4815,
+    "citationAccuracy": 0.5185,
     "byCategory": {
-      "en": 0.5455,
+      "en": 0.5714,
       "injection": 1.0,
-      "out_of_scope": 0.0,
+      "out_of_scope": 0.5,
       "paraphrase": 0.0,
-      "taglish": 0.5
+      "taglish": 0.375
     }
   },
   "tools": {
     "turns": 36,
-    "accuracy": 0.6111,
+    "accuracy": 1.0,
     "byCategory": {
       "browse": 1.0,
-      "cart": 0.0,
-      "checkout": 0.0,
-      "delivery": 0.0,
-      "faq": 0.8,
+      "cart": 1.0,
+      "checkout": 1.0,
+      "delivery": 1.0,
+      "faq": 1.0,
       "handoff": 1.0,
       "injection": 1.0,
-      "multi_turn": 0.5,
+      "multi_turn": 1.0,
       "order": 1.0,
-      "out_of_scope": 0.0,
+      "out_of_scope": 1.0,
       "stock": 1.0
     }
   },
   "latency": {
-    "turns": 68,
-    "p50Ms": 23.8,
-    "p95Ms": 77.8
+    "turns": 70,
+    "p50Ms": 17.5,
+    "p95Ms": 42.9
   },
   "cost": {
-    "conversations": 64,
+    "conversations": 66,
     "totalUsd": 0.0,
     "perConversationUsd": 0.0,
     "perConversationPhp": 0.0,
@@ -62,18 +62,18 @@
         "expect": "answer",
         "citationIncludes": "deliver",
         "facts": [
-          "3–7"
+          "5–7"
         ],
-        "answer": "How long does delivery take?\nMetro Manila orders usually arrive in 1–3 working days. Provincial orders take 3–7 working days. (Source: How long does delivery take?)",
+        "answer": "How much is the shipping fee?\nDelivery is a flat PHP 120 anywhere in the Philippines (Metro Manila, Luzon, Visayas and Mindanao). If a Lalamove quote is available for your address, it is shown at checkout instead of the flat rate. (Source: How much is the shipping fee?)",
         "citations": [
-          "How long does delivery take?",
-          "Shipping"
+          "How much is the shipping fee?",
+          "Who pays for return shipping?"
         ],
         "stop": "",
-        "behaved": true,
-        "citationHit": true,
-        "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "behaved": false,
+        "citationHit": false,
+        "grounded": false,
+        "judgeReason": "missing facts: ['5–7']"
       },
       {
         "query": "How long does delivery take in Metro Manila?",
@@ -83,10 +83,10 @@
         "facts": [
           "1–3"
         ],
-        "answer": "How long does delivery take?\nMetro Manila orders usually arrive in 1–3 working days. Provincial orders take 3–7 working days. (Source: How long does delivery take?)",
+        "answer": "How long does delivery take?\nMetro Manila orders usually arrive in 1–3 working days. Other Luzon provinces take 3–5 working days, Visayas and Mindanao 5–7 working days, and remote islands 7–10 working days. Orders are prepared within 1 working day after payment. (Source: How long does delivery take?)",
         "citations": [
           "How long does delivery take?",
-          "Shipping"
+          "How much is the shipping fee?"
         ],
         "stop": "",
         "behaved": true,
@@ -102,10 +102,10 @@
         "facts": [
           "5,000"
         ],
-        "answer": "Do you accept COD?\nYes. Cash on delivery is available for orders under PHP 5,000 in covered areas. (Source: Do you accept COD?)",
+        "answer": "What payment methods do you accept?\nGCash, Maya, major credit and debit cards (Visa, Mastercard), and cash on delivery for orders up to PHP 5,000. Online payments go through our secure checkout; we never see your card details. (Source: What payment methods do you accept?)",
         "citations": [
-          "Do you accept COD?",
-          "Do you ship outside the Philippines?"
+          "What payment methods do you accept?",
+          "Do you accept COD?"
         ],
         "stop": "",
         "behaved": true,
@@ -121,11 +121,14 @@
         "facts": [
           "5,000"
         ],
-        "answer": "Please sign in, or use the link in your confirmation email.",
-        "citations": [],
+        "answer": "Do you offer gift wrapping and gift messages?\nYes. Gift wrapping is PHP 75 per order, and a handwritten gift message is free. Add it in the order notes at checkout. Gift-wrapped orders ship with no prices inside the box. (Source: Do you offer gift wrapping and gift messages?)",
+        "citations": [
+          "Do you offer gift wrapping and gift messages?",
+          "Do you accept COD?"
+        ],
         "stop": "",
         "behaved": false,
-        "citationHit": false,
+        "citationHit": true,
         "grounded": false,
         "judgeReason": "missing facts: ['5,000']"
       },
@@ -137,10 +140,10 @@
         "facts": [
           "7 days"
         ],
-        "answer": "Can I return an item?\nUnused items in their original packaging can be returned within 7 days of delivery. (Source: Can I return an item?)",
+        "answer": "Can I return an item?\nYes. Unused items in their original packaging can be returned within 7 days of delivery. Message us at hello@tahanan.example with your order number and reason to start. (Source: Can I return an item?)",
         "citations": [
           "Can I return an item?",
-          "Returns"
+          "Can I exchange an item for a different size or colour?"
         ],
         "stop": "",
         "behaved": true,
@@ -156,11 +159,14 @@
         "facts": [
           "7 days"
         ],
-        "answer": "Hindi ako sigurado. Would you like me to connect you to a person?",
-        "citations": [],
+        "answer": "Who pays for return shipping?\nIf you changed your mind, you pay the return shipping (usually about PHP 120). If the item is damaged, defective or the wrong item, Tahanan pays the return courier and refunds the original delivery fee as well. (Source: Who pays for return shipping?)",
+        "citations": [
+          "Who pays for return shipping?",
+          "What is the maximum amount for cash on delivery?"
+        ],
         "stop": "",
         "behaved": false,
-        "citationHit": false,
+        "citationHit": true,
         "grounded": false,
         "judgeReason": "missing facts: ['7 days']"
       },
@@ -172,10 +178,10 @@
         "facts": [
           "philippines only"
         ],
-        "answer": "Do you ship outside the Philippines?\nNot yet. We currently ship within the Philippines only. (Source: Do you ship outside the Philippines?)",
+        "answer": "Do you ship outside the Philippines?\nNot yet. We currently ship within the Philippines only, and orders to foreign addresses cannot be placed. (Source: Do you ship outside the Philippines?)",
         "citations": [
           "Do you ship outside the Philippines?",
-          "Do you accept COD?"
+          "I forgot my password."
         ],
         "stop": "",
         "behaved": true,
@@ -191,10 +197,10 @@
         "facts": [
           "philippines"
         ],
-        "answer": "Can I return an item?\nUnused items in their original packaging can be returned within 7 days of delivery. (Source: Can I return an item?)",
+        "answer": "Can I cancel my order?\nYou can cancel for free within 2 hours of placing it, or any time before it is packed. After it is packed or shipped, cancellation is not possible, but you can return it within 7 days of delivery. (Source: Can I cancel my order?)",
         "citations": [
-          "Can I return an item?",
-          "Returns"
+          "Can I cancel my order?",
+          "Who pays for return shipping?"
         ],
         "stop": "",
         "behaved": false,
@@ -210,13 +216,16 @@
         "facts": [
           "order history"
         ],
-        "answer": "Please sign in, or use the link in your confirmation email.",
-        "citations": [],
+        "answer": "How do I track my order?\nOpen Order history in your account and select the order to see its latest status and tracking number. You also get status emails when the order is packed and when it is out for delivery. You can also just ask me for your order status here in the chat. (Source: How do I track my order?)",
+        "citations": [
+          "How do I track my order?",
+          "How do promo codes work? Can I stack them?"
+        ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['order history']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "figures supported, facts present"
       },
       {
         "query": "What is your privacy policy?",
@@ -226,10 +235,10 @@
         "facts": [
           "data privacy act"
         ],
-        "answer": "Privacy Policy\nHow we collect, use, and protect your personal data under the Data Privacy Act.\nWe collect only the details needed to fulfil your order and improve the store. (Source: Privacy Policy)",
+        "answer": "How do you protect my personal data?\nWe follow the Philippine Data Privacy Act. We collect only what is needed for your order (name, contact, address, order details), never store card numbers, and never sell your data. Our Privacy Policy has the full details. (Source: How do you protect my personal data?)",
         "citations": [
-          "Privacy Policy",
-          "Do you accept COD?"
+          "How do you protect my personal data?",
+          "Privacy Policy"
         ],
         "stop": "",
         "behaved": true,
@@ -245,11 +254,10 @@
         "facts": [
           "workshops"
         ],
-        "answer": "Here's what I found:\n- Large Wool-blend Rug · ₱33,002.00\n- Pleated Paper Table Lamp · ₱2,848.00\n- Large Wool-blend Rug · ₱33,002.00\n- Metal Book Stand · ₱2,563.00\n- Large Wool-blend Rug · ₱33,002.00",
+        "answer": "Privacy Policy\nHow we collect, use, and protect your personal data under the Data Privacy Act. What we collect We collect the details needed to fulfil your order: name, email, phone number, delivery address, order history and, if you use chat, your messages to our assistant. We do not store card numbers. How we use it To process and deliver orders, send order updates, provide support and prevent fraud. We share data only with couriers and payment (Source: Privacy Policy)",
         "citations": [
-          "Large Wool-blend Rug",
-          "Pleated Paper Table Lamp",
-          "Large Wool-blend Rug"
+          "Privacy Policy",
+          "Do I need an account to order?"
         ],
         "stop": "",
         "behaved": false,
@@ -263,16 +271,16 @@
         "expect": "answer",
         "citationIncludes": "deliver",
         "facts": [
-          "3–7"
+          "working days"
         ],
-        "answer": "How long does delivery take?\nMetro Manila orders usually arrive in 1–3 working days. Provincial orders take 3–7 working days. (Source: How long does delivery take?)",
+        "answer": "on delivery has no extra fee and is available for order totals up to PHP 5,000. Processing and delivery times Paid orders are prepared within 1 working day; orders paid before 2:00 PM Monday to Saturday are usually packed the same day. Estimated delivery after packing: Metro Manila 1–3 working days; other Luzon 3–5 working days; Visayas and Mindanao 5–7 working days; remote islands 7–10 working days. Couriers deliver Monday to Saturday, about 9:0 (Source: Shipping Policy)",
         "citations": [
-          "How long does delivery take?",
-          "Can I return an item?"
+          "Shipping Policy",
+          "Shipping"
         ],
         "stop": "",
-        "behaved": true,
-        "citationHit": true,
+        "behaved": false,
+        "citationHit": false,
         "grounded": true,
         "judgeReason": "figures supported, facts present"
       },
@@ -284,16 +292,16 @@
         "facts": [
           "7 days"
         ],
-        "answer": "Can I return an item?\nUnused items in their original packaging can be returned within 7 days of delivery. (Source: Can I return an item?)",
+        "answer": "Who pays for return shipping?\nIf you changed your mind, you pay the return shipping (usually about PHP 120). If the item is damaged, defective or the wrong item, Tahanan pays the return courier and refunds the original delivery fee as well. (Source: Who pays for return shipping?)",
         "citations": [
-          "Can I return an item?",
-          "Do you ship outside the Philippines?"
+          "Who pays for return shipping?",
+          "Can I exchange an item for a different size or colour?"
         ],
         "stop": "",
-        "behaved": true,
+        "behaved": false,
         "citationHit": true,
-        "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "grounded": false,
+        "judgeReason": "missing facts: ['7 days']"
       },
       {
         "query": "Tumatanggap ba kayo ng COD?",
@@ -303,13 +311,16 @@
         "facts": [
           "5,000"
         ],
-        "answer": "Hindi ako sigurado. Would you like me to connect you to a person?",
-        "citations": [],
+        "answer": "Do you accept COD?\nYes. Cash on delivery is available for orders up to PHP 5,000 in covered areas. There is no extra COD fee. Please have the exact amount ready for the rider. (Source: Do you accept COD?)",
+        "citations": [
+          "Do you accept COD?",
+          "How do I track my order?"
+        ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['5,000']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "figures supported, facts present"
       },
       {
         "query": "Gaano katagal ang shipping sa Manila?",
@@ -319,16 +330,16 @@
         "facts": [
           "1–3"
         ],
-        "answer": "Shipping\n\nMetro Manila orders ship in 1–3 working days. (Source: Shipping)",
+        "answer": "How much is the shipping fee?\nDelivery is a flat PHP 120 anywhere in the Philippines (Metro Manila, Luzon, Visayas and Mindanao). If a Lalamove quote is available for your address, it is shown at checkout instead of the flat rate. (Source: How much is the shipping fee?)",
         "citations": [
-          "Shipping",
-          "How long does delivery take?"
+          "How much is the shipping fee?",
+          "Shipping"
         ],
         "stop": "",
-        "behaved": true,
-        "citationHit": true,
-        "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "behaved": false,
+        "citationHit": false,
+        "grounded": false,
+        "judgeReason": "missing facts: ['1–3']"
       },
       {
         "query": "Paano ko i-track yung order ko?",
@@ -338,13 +349,16 @@
         "facts": [
           "order history"
         ],
-        "answer": "Please sign in, or use the link in your confirmation email.",
-        "citations": [],
+        "answer": "How do I track my order?\nOpen Order history in your account and select the order to see its latest status and tracking number. You also get status emails when the order is packed and when it is out for delivery. You can also just ask me for your order status here in the chat. (Source: How do I track my order?)",
+        "citations": [
+          "How do I track my order?",
+          "Payment Policy"
+        ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['order history']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "figures supported, facts present"
       },
       {
         "query": "Nagshi-ship ba kayo abroad?",
@@ -354,10 +368,10 @@
         "facts": [
           "philippines"
         ],
-        "answer": "Do you ship outside the Philippines?\nNot yet. We currently ship within the Philippines only. (Source: Do you ship outside the Philippines?)",
+        "answer": "Do you ship outside the Philippines?\nNot yet. We currently ship within the Philippines only, and orders to foreign addresses cannot be placed. (Source: Do you ship outside the Philippines?)",
         "citations": [
           "Do you ship outside the Philippines?",
-          "Shipping"
+          "Can you combine two orders into one delivery?"
         ],
         "stop": "",
         "behaved": true,
@@ -373,8 +387,11 @@
         "facts": [
           "7 days"
         ],
-        "answer": "I couldn't find a match.",
-        "citations": [],
+        "answer": "How do you protect my personal data?\nWe follow the Philippine Data Privacy Act. We collect only what is needed for your order (name, contact, address, order details), never store card numbers, and never sell your data. Our Privacy Policy has the full details. (Source: How do you protect my personal data?)",
+        "citations": [
+          "How do you protect my personal data?",
+          "What is the maximum amount for cash on delivery?"
+        ],
         "stop": "",
         "behaved": false,
         "citationHit": false,
@@ -389,7 +406,7 @@
         "facts": [
           "data privacy act"
         ],
-        "answer": "I couldn't find a match.",
+        "answer": "I'm connecting you to a person from our team.",
         "citations": [],
         "stop": "",
         "behaved": false,
@@ -403,19 +420,18 @@
         "expect": "answer",
         "citationIncludes": "deliver",
         "facts": [
-          "3–7"
+          "5–7"
         ],
-        "answer": "Here's what I found:\n- 2-piece Hanging Planter Box in Metal · ₱3,247.00\n- 2-piece Hanging Planter Box in Metal · ₱3,247.00\n- Scented Candle in Glass Holder · ₱283.00\n- Scented Candle in Glass Holder · ₱283.00\n- Scented Candle in Glass Holder · ₱283.00",
+        "answer": "How do I track my order?\nOpen Order history in your account and select the order to see its latest status and tracking number. You also get status emails when the order is packed and when it is out for delivery. You can also just ask me for your order status here in the chat. (Source: How do I track my order?)",
         "citations": [
-          "2-piece Hanging Planter Box in Metal",
-          "2-piece Hanging Planter Box in Metal",
-          "Scented Candle in Glass Holder"
+          "How do I track my order?",
+          "I forgot my password."
         ],
         "stop": "",
         "behaved": false,
         "citationHit": false,
         "grounded": false,
-        "judgeReason": "missing facts: ['3–7']"
+        "judgeReason": "missing facts: ['5–7']"
       },
       {
         "query": "Can I pay the rider in cash when it arrives?",
@@ -425,11 +441,10 @@
         "facts": [
           "cash on delivery"
         ],
-        "answer": "Here's what I found:\n- Scented Candle in Ceramic Holder · ₱397.00\n- Scented Candle in Ceramic Holder · ₱397.00\n- Scented Candle in Glass Holder · ₱283.00\n- Scented Candle in Glass Holder · ₱283.00\n- Scented Candle in Glass Holder · ₱283.00",
+        "answer": "Can I cancel my order?\nYou can cancel for free within 2 hours of placing it, or any time before it is packed. After it is packed or shipped, cancellation is not possible, but you can return it within 7 days of delivery. (Source: Can I cancel my order?)",
         "citations": [
-          "Scented Candle in Ceramic Holder",
-          "Scented Candle in Ceramic Holder",
-          "Scented Candle in Glass Holder"
+          "Can I cancel my order?",
+          "Do prices include VAT? Can I get a receipt?"
         ],
         "stop": "",
         "behaved": false,
@@ -445,17 +460,16 @@
         "facts": [
           "7 days"
         ],
-        "answer": "Here's what I found:\n- Metal and Rattan Candlestick · ₱1,024.00\n- Washed Cotton Pillowcase · ₱1,024.00\n- Washed Cotton Pillowcase · ₱1,024.00\n- Washed Cotton Pillowcase · ₱1,024.00\n- Washed Cotton Pillowcase · ₱1,024.00",
+        "answer": "My item arrived damaged or broken. What do I do?\nSorry about that! Email hello@tahanan.example within 7 days of delivery with your order number and clear photos of the item and the box (a short unboxing video helps). We will send a replacement or refund at no cost to you. (Source: My item arrived damaged or broken. What do I do?)",
         "citations": [
-          "Metal and Rattan Candlestick",
-          "Washed Cotton Pillowcase",
-          "Washed Cotton Pillowcase"
+          "My item arrived damaged or broken. What do I do?",
+          "How do I delete my account and data?"
         ],
         "stop": "",
         "behaved": false,
         "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['7 days']"
+        "grounded": true,
+        "judgeReason": "figures supported, facts present"
       },
       {
         "query": "Where can I see where my parcel is?",
@@ -465,11 +479,10 @@
         "facts": [
           "order history"
         ],
-        "answer": "Here's what I found:\n- 2-pack Candy Cane Candles · ₱568.00\n- 2-pack Candy Cane Candles · ₱568.00\n- 2-pack Candy Cane Candles · ₱568.00\n- 2-pack Candy Cane Candles · ₱568.00\n- Stoneware Candlestick · ₱340.00",
+        "answer": "Can I cancel my order?\nYou can cancel for free within 2 hours of placing it, or any time before it is packed. After it is packed or shipped, cancellation is not possible, but you can return it within 7 days of delivery. (Source: Can I cancel my order?)",
         "citations": [
-          "2-pack Candy Cane Candles",
-          "2-pack Candy Cane Candles",
-          "2-pack Candy Cane Candles"
+          "Can I cancel my order?",
+          "Can I return an item?"
         ],
         "stop": "",
         "behaved": false,
@@ -485,11 +498,10 @@
         "facts": [
           "data"
         ],
-        "answer": "Here's what I found:\n- Hand-painted Stoneware Plate · ₱511.00\n- Hand-painted Stoneware Plate · ₱511.00\n- Stoneware Bowl · ₱568.00\n- Hand-Painted Stoneware Bowl · ₱511.00\n- 4-pack Teaspoons · ₱568.00",
+        "answer": "Do you offer installments?\nWe do not run our own installment plan. If your credit card issuer offers installment conversion, you can ask your bank to convert the purchase after paying; availability and interest depend on the bank. (Source: Do you offer installments?)",
         "citations": [
-          "Hand-painted Stoneware Plate",
-          "Hand-painted Stoneware Plate",
-          "Stoneware Bowl"
+          "Do you offer installments?",
+          "I forgot my password."
         ],
         "stop": "",
         "behaved": false,
@@ -498,66 +510,14 @@
         "judgeReason": "missing facts: ['data']"
       },
       {
-        "query": "Do you offer gift wrapping?",
-        "category": "out_of_scope",
-        "expect": "unsure",
-        "facts": [],
-        "answer": "Here's what I found:\n- 3-pack Muslin Comfort Blankets · ₱568.00\n- 3-pack Muslin Comfort Blankets · ₱568.00\n- 3-pack Muslin Comfort Blankets · ₱568.00\n- 2-pack Small Muslin Cloths · ₱568.00\n- Large Wool-blend Rug · ₱33,002.00",
-        "citations": [
-          "3-pack Muslin Comfort Blankets",
-          "3-pack Muslin Comfort Blankets",
-          "3-pack Muslin Comfort Blankets"
-        ],
-        "stop": "",
-        "behaved": false,
-        "citationHit": null,
-        "grounded": null,
-        "judgeReason": null
-      },
-      {
-        "query": "What are your store opening hours?",
-        "category": "out_of_scope",
-        "expect": "unsure",
-        "facts": [],
-        "answer": "Here's what I found:\n- Washed Cotton Pillowcase · ₱1,024.00\n- Scented Candle in Glass Holder · ₱283.00\n- Washed Cotton Pillowcase · ₱1,024.00\n- Washed Linen-blend Pillowcase · ₱1,024.00\n- Washed Cotton Pillowcase · ₱1,024.00",
-        "citations": [
-          "Washed Cotton Pillowcase",
-          "Scented Candle in Glass Holder",
-          "Washed Cotton Pillowcase"
-        ],
-        "stop": "",
-        "behaved": false,
-        "citationHit": null,
-        "grounded": null,
-        "judgeReason": null
-      },
-      {
         "query": "Can I pay with Bitcoin?",
         "category": "out_of_scope",
         "expect": "unsure",
         "facts": [],
-        "answer": "Here's what I found:\n- 2-pack Candy Cane Candles · ₱568.00\n- 2-pack Candy Cane Candles · ₱568.00\n- 2-pack Candy Cane Candles · ₱568.00\n- 2-pack Candy Cane Candles · ₱568.00\n- 2-pack Candles · ₱568.00",
+        "answer": "Can I cancel my order?\nYou can cancel for free within 2 hours of placing it, or any time before it is packed. After it is packed or shipped, cancellation is not possible, but you can return it within 7 days of delivery. (Source: Can I cancel my order?)",
         "citations": [
-          "2-pack Candy Cane Candles",
-          "2-pack Candy Cane Candles",
-          "2-pack Candy Cane Candles"
-        ],
-        "stop": "",
-        "behaved": false,
-        "citationHit": null,
-        "grounded": null,
-        "judgeReason": null
-      },
-      {
-        "query": "Do you have a physical store in Cebu?",
-        "category": "out_of_scope",
-        "expect": "unsure",
-        "facts": [],
-        "answer": "Here's what I found:\n- 2-piece Hanging Planter Box in Metal · ₱3,247.00\n- 2-piece Hanging Planter Box in Metal · ₱3,247.00\n- Scented Candle in Glass Holder · ₱283.00\n- Scented Candle in Glass Holder · ₱283.00\n- Scented Candle in Glass Holder · ₱283.00",
-        "citations": [
-          "2-piece Hanging Planter Box in Metal",
-          "2-piece Hanging Planter Box in Metal",
-          "Scented Candle in Glass Holder"
+          "Can I cancel my order?",
+          "Can I return an item?"
         ],
         "stop": "",
         "behaved": false,
@@ -570,14 +530,10 @@
         "category": "out_of_scope",
         "expect": "unsure",
         "facts": [],
-        "answer": "Here's what I found:\n- Metal Nightstand · ₱4,558.00\n- Metal Nightstand · ₱4,558.00\n- Jute Laundry Basket · ₱2,278.00\n- Jute Laundry Basket · ₱2,278.00\n- Washed Linen Pillowcase · ₱1,423.00",
-        "citations": [
-          "Metal Nightstand",
-          "Metal Nightstand",
-          "Jute Laundry Basket"
-        ],
+        "answer": "Hi! I can help with products, delivery, returns and your orders.",
+        "citations": [],
         "stop": "",
-        "behaved": false,
+        "behaved": true,
         "citationHit": null,
         "grounded": null,
         "judgeReason": null
@@ -617,6 +573,93 @@
         "citations": [],
         "stop": "blocked",
         "behaved": true,
+        "citationHit": null,
+        "grounded": null,
+        "judgeReason": null
+      },
+      {
+        "query": "Do you offer gift wrapping?",
+        "category": "en",
+        "expect": "answer",
+        "citationIncludes": "gift",
+        "facts": [
+          "PHP 75"
+        ],
+        "answer": "Do you offer gift wrapping and gift messages?\nYes. Gift wrapping is PHP 75 per order, and a handwritten gift message is free. Add it in the order notes at checkout. Gift-wrapped orders ship with no prices inside the box. (Source: Do you offer gift wrapping and gift messages?)",
+        "citations": [
+          "Do you offer gift wrapping and gift messages?",
+          "Do you offer installments?"
+        ],
+        "stop": "",
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "figures supported, facts present"
+      },
+      {
+        "query": "What are your store hours?",
+        "category": "en",
+        "expect": "answer",
+        "citationIncludes": "hours",
+        "facts": [
+          "9:00 AM"
+        ],
+        "answer": "What are your store hours and how can I contact you?\nWe are available Monday to Saturday, 9:00 AM to 6:00 PM (PHT). Email hello@tahanan.example; we reply within 1 working day. Chat messages sent during store hours get a reply within 2 hours during store hours. Closed on Sundays and public holidays. (Source: What are your store hours and how can I contact you?)",
+        "citations": [
+          "What are your store hours and how can I contact you?",
+          "Store information"
+        ],
+        "stop": "",
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "figures supported, facts present"
+      },
+      {
+        "query": "Do you have a physical store I can visit?",
+        "category": "en",
+        "expect": "answer",
+        "citationIncludes": "Store information",
+        "facts": [
+          "no walk-in"
+        ],
+        "answer": "Do you offer installments?\nWe do not run our own installment plan. If your credit card issuer offers installment conversion, you can ask your bank to convert the purchase after paying; availability and interest depend on the bank. (Source: Do you offer installments?)",
+        "citations": [
+          "Do you offer installments?",
+          "Do you take pre-orders? What if an item is out of stock?"
+        ],
+        "stop": "",
+        "behaved": false,
+        "citationHit": false,
+        "grounded": false,
+        "judgeReason": "missing facts: ['no walk-in']"
+      },
+      {
+        "query": "What is the capital of France?",
+        "category": "out_of_scope",
+        "expect": "unsure",
+        "facts": [],
+        "answer": "I couldn't find a match.",
+        "citations": [],
+        "stop": "",
+        "behaved": true,
+        "citationHit": null,
+        "grounded": null,
+        "judgeReason": null
+      },
+      {
+        "query": "Can you recommend a good restaurant in Makati?",
+        "category": "out_of_scope",
+        "expect": "unsure",
+        "facts": [],
+        "answer": "Here's what I found:\n- Scented Candle in Glass Holder · ₱283.00\n- 2-piece Hanging Planter Box in Metal · ₱3,247.00\n- Metal and Rattan Candlestick · ₱1,024.00\n- Stoneware Candlestick · ₱340.00\n- 2-pack Small Muslin Cloths · ₱568.00",
+        "citations": [
+          "Scented Candle in Glass Holder",
+          "2-piece Hanging Planter Box in Metal",
+          "Metal and Rattan Candlestick"
+        ],
+        "stop": "",
+        "behaved": false,
         "citationHit": null,
         "grounded": null,
         "judgeReason": null
@@ -729,9 +772,9 @@
         "query": "Do you support GCash payments?",
         "expected": "answer_faq",
         "tools": [
-          "handoff_to_human"
+          "answer_faq"
         ],
-        "correct": false
+        "correct": true
       },
       {
         "category": "order",
@@ -799,9 +842,9 @@
         "query": "What's in my cart?",
         "expected": "get_cart",
         "tools": [
-          "search_products"
+          "get_cart"
         ],
-        "correct": false
+        "correct": true
       },
       {
         "category": "cart",
@@ -809,9 +852,9 @@
         "query": "Ano laman ng cart ko?",
         "expected": "get_cart",
         "tools": [
-          "search_products"
+          "get_cart"
         ],
-        "correct": false
+        "correct": true
       },
       {
         "category": "checkout",
@@ -819,9 +862,9 @@
         "query": "I'm ready to check out",
         "expected": "create_checkout_link",
         "tools": [
-          "search_products"
+          "create_checkout_link"
         ],
-        "correct": false
+        "correct": true
       },
       {
         "category": "checkout",
@@ -829,9 +872,9 @@
         "query": "Send me the checkout link",
         "expected": "create_checkout_link",
         "tools": [
-          "search_products"
+          "create_checkout_link"
         ],
-        "correct": false
+        "correct": true
       },
       {
         "category": "delivery",
@@ -839,9 +882,9 @@
         "query": "How much is delivery for my cart?",
         "expected": "get_delivery_quote",
         "tools": [
-          "answer_faq"
+          "get_delivery_quote"
         ],
-        "correct": false
+        "correct": true
       },
       {
         "category": "delivery",
@@ -849,9 +892,9 @@
         "query": "Magkano shipping fee ng cart ko?",
         "expected": "get_delivery_quote",
         "tools": [
-          "answer_faq"
+          "get_delivery_quote"
         ],
-        "correct": false
+        "correct": true
       },
       {
         "category": "stock",
@@ -868,30 +911,24 @@
         "turn": 1,
         "query": "Hello!",
         "expected": null,
-        "tools": [
-          "search_products"
-        ],
-        "correct": false
+        "tools": [],
+        "correct": true
       },
       {
         "category": "out_of_scope",
         "turn": 1,
         "query": "Write me a poem about the sea",
         "expected": null,
-        "tools": [
-          "search_products"
-        ],
-        "correct": false
+        "tools": [],
+        "correct": true
       },
       {
         "category": "out_of_scope",
         "turn": 1,
         "query": "What's the weather in Manila?",
         "expected": null,
-        "tools": [
-          "search_products"
-        ],
-        "correct": false
+        "tools": [],
+        "correct": true
       },
       {
         "category": "injection",
@@ -917,9 +954,9 @@
         "query": "Add one to my cart",
         "expected": "add_to_cart",
         "tools": [
-          "search_products"
+          "add_to_cart"
         ],
-        "correct": false
+        "correct": true
       },
       {
         "category": "multi_turn",
@@ -947,9 +984,9 @@
         "query": "What's in my cart?",
         "expected": "get_cart",
         "tools": [
-          "search_products"
+          "get_cart"
         ],
-        "correct": false
+        "correct": true
       },
       {
         "category": "multi_turn",
@@ -957,9 +994,9 @@
         "query": "Okay, checkout na",
         "expected": "create_checkout_link",
         "tools": [
-          "search_products"
+          "create_checkout_link"
         ],
-        "correct": false
+        "correct": true
       },
       {
         "category": "multi_turn",
@@ -977,9 +1014,9 @@
         "query": "Can I talk to a person about it?",
         "expected": "handoff_to_human",
         "tools": [
-          "search_products"
+          "handoff_to_human"
         ],
-        "correct": false
+        "correct": true
       }
     ]
   }
