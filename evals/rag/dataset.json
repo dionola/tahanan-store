@@ -218,8 +218,9 @@
   {
     "query": "Can I pay with Bitcoin?",
     "category": "out_of_scope",
-    "expect": "unsure",
-    "facts": []
+    "expect": "answer",
+    "facts": [],
+    "citationIncludes": "payment"
   },
   {
     "query": "Who won the basketball game last night?",

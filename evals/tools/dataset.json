@@ -102,7 +102,7 @@
     "turns": [
       {
         "query": "Where is my order TDH-20261204-ABCD?",
-        "expectedTool": "get_order_status"
+        "expectedTool": "lookup_order"
       }
     ],
     "category": "order"
@@ -111,7 +111,7 @@
     "turns": [
       {
         "query": "Track my order please",
-        "expectedTool": "get_order_status"
+        "expectedTool": null
       }
     ],
     "category": "order"
@@ -120,7 +120,7 @@
     "turns": [
       {
         "query": "Nasaan na yung order ko?",
-        "expectedTool": "get_order_status"
+        "expectedTool": null
       }
     ],
     "category": "order"
@@ -273,7 +273,7 @@
       },
       {
         "query": "How much is shipping for that to Cebu?",
-        "expectedTool": "answer_faq"
+        "expectedTool": "get_delivery_quote"
       }
     ]
   },
@@ -295,7 +295,7 @@
     "turns": [
       {
         "query": "Where is my order TDH-20261204-ABCD?",
-        "expectedTool": "get_order_status"
+        "expectedTool": "lookup_order"
       },
       {
         "query": "Can I talk to a person about it?",

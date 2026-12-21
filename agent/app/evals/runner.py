@@ -87,7 +87,7 @@ async def rag_case(run: Run, case: dict[str, Any]) -> dict[str, Any]:
         "answer": turn["answer"],
         "citations": [c.get("title") for c in turn.get("citations", [])],
         "stop": turn.get("stop"),
-        "behaved": behaved(case, turn),
+        "behaved": behaved(case, turn, grounded),
         "citationHit": citation_hit(case, turn) if case["expect"] == "answer" else None,
         "grounded": grounded,
         "judgeReason": turn.get("judgeReason"),

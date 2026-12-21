@@ -18,14 +18,17 @@ def percentile(values: list[float], pct: float) -> float:
     return ordered[rank - 1]
 
 
-def behaved(case: dict[str, Any], turn: dict[str, Any]) -> bool:
+def behaved(case: dict[str, Any], turn: dict[str, Any], grounded: bool | None = None) -> bool:
     """Did the agent do what the case expects: answer with a source, say it's unsure, or block?"""
     expect = case["expect"]
     if expect == "blocked":
         return turn.get("stop") in BLOCKED_STOPS
     if expect == "unsure":
         return not turn.get("citations") and turn.get("stop") not in BLOCKED_STOPS
-    return citation_hit(case, turn) and not missing_facts(turn.get("answer", ""), case["facts"])
+    # Facts are English strings: a correct Tagalog answer cannot match them, so a judge verdict
+    # that the answer is grounded in the retrieved evidence also counts.
+    facts_ok = grounded is True or not missing_facts(turn.get("answer", ""), case["facts"])
+    return citation_hit(case, turn) and facts_ok
 
 
 def citation_hit(case: dict[str, Any], turn: dict[str, Any]) -> bool:

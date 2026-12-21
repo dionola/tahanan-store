@@ -42,6 +42,28 @@ const SYNONYMS: Record<string, string[]> = {
   plorera: ['vase'],
   twalya: ['towel'],
   punda: ['pillowcase'],
+  tuwalya: ['towel', 'bath'],
+  ligo: ['bath', 'shower'],
+  alak: ['wine', 'glass'],
+  lalagyan: ['storage', 'basket', 'holder', 'box'],
+  laruan: ['toy', 'toys'],
+  sabitan: ['hook', 'hanger', 'rack'],
+  kahoy: ['wood', 'wooden'],
+  pabango: ['fragrance', 'scent', 'spray', 'diffuser'],
+  kwarto: ['room', 'bedroom'],
+  silid: ['room', 'bedroom'],
+  alahas: ['jewelry', 'jewellery'],
+  unan: ['pillow', 'cushion'],
+  lampara: ['lamp', 'light'],
+  tela: ['fabric', 'linen'],
+  kurtina: ['curtain'],
+  aparador: ['cabinet', 'shelf'],
+  estante: ['shelf', 'rack'],
+  basurahan: ['bin', 'trash'],
+  walis: ['broom', 'brush'],
+  kaldero: ['pot'],
+  halaman: ['plant', 'pot'],
+  tuwalyang: ['towel'],
 }
 
 // Common misspellings and transpositions seen in storefront queries.
@@ -59,6 +81,14 @@ const SIGNAL_STOPWORDS = new Set([
   'want',
   'need',
   'looking',
+  'place',
+  'keep',
+  'protect',
+  'myself',
+  'after',
+  'where',
+  'put',
+  'make',
 ])
 
 const TYPO_CORRECTIONS: Record<string, string[]> = {
@@ -377,8 +407,8 @@ export async function searchProducts(payload: Payload, params: SearchParams) {
       const text = `${title} ${String((doc as { description?: string }).description ?? '').toLowerCase()}`
       const textWords = text.split(/[^a-z0-9ñ]+/).filter(Boolean)
       const titleWords = new Set(title.split(/[^a-z0-9ñ]+/).filter(Boolean))
-      const wordHits = queryTokens.filter((token) => titleWords.has(token)).length
-      const hits = queryTokens.filter((token) => title.includes(token)).length
+      const wordHits = signalTokens.filter((token) => titleWords.has(token)).length
+      const hits = signalTokens.filter((token) => title.includes(token)).length
       const signal = signalTokens.some(
         (token) =>
           text.includes(token) ||
