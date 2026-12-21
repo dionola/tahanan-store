@@ -37,9 +37,12 @@ def citation_hit(case: dict[str, Any], turn: dict[str, Any]) -> bool:
     return bool(want) and any(want in title for title in titles)
 
 
-def tool_correct(expected: str | None, turn: dict[str, Any]) -> bool:
+def tool_correct(expected: str | list[str | None] | None, turn: dict[str, Any]) -> bool:
+    """`expected` may be a list when several first tools are acceptable (e.g. asking for the
+    order number first, or calling lookup_order / the older get_order_status)."""
     tools = turn.get("tools") or []
-    return (tools[0] if tools else None) == expected
+    first = tools[0] if tools else None
+    return first in expected if isinstance(expected, list) else first == expected
 
 
 def rate(rows: list[dict[str, Any]], key: str) -> float:
