@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 import { Search, SlidersHorizontal } from 'lucide-react'
 
-import { getCategories } from '../services/categories'
+import { getCategories, getCategoryCounts } from '../services/categories'
 import type { Category } from '../types/product'
 import { CategoryFilter } from './product-filters/CategoryFilter'
 import { FilterSelects } from './product-filters/FilterSelects'
@@ -57,12 +57,10 @@ export function ProductFilters({
 }: Props) {
   const [isOpen, setIsOpen] = useState(defaultOpen)
   const [categories, setCategories] = useState<Category[]>([])
-  const [categorySearch, setCategorySearch] = useState('')
+  const [categoryCounts, setCategoryCounts] = useState<Record<string, number>>({})
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(
     currentFilters?.category ?? initialCategory,
   )
-  const [isCategoryDropdownOpen, setIsCategoryDropdownOpen] = useState(false)
-  const categoryDropdownRef = useRef<HTMLDivElement>(null)
   const [searchValue, setSearchValue] = useState(currentFilters?.search ?? '')
   const [minPrice, setMinPrice] = useState(
     currentFilters?.minPriceCentavos ? String(currentFilters.minPriceCentavos / 100) : '',
@@ -77,6 +75,9 @@ export function ProductFilters({
     getCategories()
       .then(setCategories)
       .catch(() => setCategories([]))
+    getCategoryCounts()
+      .then(setCategoryCounts)
+      .catch(() => setCategoryCounts({}))
   }, [])
 
   useEffect(() => {
@@ -89,21 +90,9 @@ export function ProductFilters({
   useSyncedValue(currentFilters?.sort, setSelectedSort, 'newest')
   useSyncedValue(currentFilters?.inStock, setInStockOnly, false)
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (categoryDropdownRef.current && !categoryDropdownRef.current.contains(event.target as Node)) {
-        setIsCategoryDropdownOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
-
-  const toggleCategory = (slug: string) => {
-    const next = selectedCategory === slug ? undefined : slug
-    setSelectedCategory(next)
-    onFilterChange({ category: next })
-    setIsCategoryDropdownOpen(false)
+  const selectCategory = (slug: string | undefined) => {
+    setSelectedCategory(slug)
+    onFilterChange({ category: slug })
   }
 
   return (
@@ -132,24 +121,15 @@ export function ProductFilters({
         </button>
       </div>
 
-      {isOpen && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mt-8 p-8 bg-secondary animate-in fade-in slide-in-from-top-4 duration-300">
-          <CategoryFilter
-            categories={categories}
-            selectedCategory={selectedCategory}
-            categorySearch={categorySearch}
-            isOpen={isCategoryDropdownOpen}
-            dropdownRef={categoryDropdownRef}
-            onToggleOpen={() => setIsCategoryDropdownOpen((open) => !open)}
-            onSearchChange={setCategorySearch}
-            onToggleCategory={toggleCategory}
-            onClearCategories={() => {
-              setSelectedCategory(undefined)
-              onFilterChange({ category: undefined })
-              setIsCategoryDropdownOpen(false)
-            }}
-          />
+      <CategoryFilter
+        categories={categories}
+        counts={categoryCounts}
+        selectedCategory={selectedCategory}
+        onSelect={selectCategory}
+      />
 
+      {isOpen && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-8 p-8 bg-secondary animate-in fade-in slide-in-from-top-4 duration-300">
           <FilterSelects
             minPrice={minPrice}
             maxPrice={maxPrice}

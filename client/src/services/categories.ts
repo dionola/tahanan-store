@@ -1,1 +1,1 @@
-export { getCategories } from './catalog'
+export { getCategories, getCategoryCounts } from './catalog'

@@ -11,10 +11,15 @@ test('catalog filters by category, stock and price, then sorts', async ({ page }
   await page.goto('/')
   await expect(page.getByRole('heading', { name: /the art of living well/i })).toBeVisible()
 
-  const categoryTrigger = page.getByRole('button', { name: /all categories/i })
-  await categoryTrigger.click()
-  await page.getByRole('button', { name: 'Scented Candles', exact: true }).click()
-  await expect(page.getByPlaceholder('Search categories...')).toHaveCount(0)
+  const group = page.getByRole('group', { name: 'Filter by category' })
+  const allChip = group.getByRole('button', { name: /^All/ })
+  await expect(allChip).toHaveAttribute('aria-pressed', 'true')
+
+  const candles = group.getByRole('button', { name: /^Scented Candles/ })
+  await candles.focus()
+  await page.keyboard.press('Enter')
+  await expect(candles).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).toHaveURL(/category=scented-candles/)
   await expect
     .poll(async () => {
       const titles = await page.locator('#collection h3').allInnerTexts()
@@ -22,9 +27,12 @@ test('catalog filters by category, stock and price, then sorts', async ({ page }
     })
     .toBe(true)
 
-  await page.getByRole('button', { name: /scented candles/i }).first().click()
-  await page.getByRole('button', { name: 'Clear All' }).click()
-  await expect(page.getByRole('button', { name: /all categories/i })).toBeVisible()
+  await page.reload()
+  await expect(group.getByRole('button', { name: /^Scented Candles/ })).toHaveAttribute('aria-pressed', 'true')
+
+  await allChip.click()
+  await expect(allChip).toHaveAttribute('aria-pressed', 'true')
+  await expect(page).not.toHaveURL(/category=/)
 
   const stockSwitch = page.getByRole('switch')
   await stockSwitch.click()

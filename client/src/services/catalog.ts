@@ -143,6 +143,42 @@ export async function getProduct(identifier: string): Promise<Product> {
   return toProduct(result.docs[0])
 }
 
+/**
+ * Number of distinct cards (same collapsing rule as the grid) per category id, from one small
+ * request (title, price and category only). Used for the counts on the category chips.
+ */
+export function countByCategory(
+  docs: Array<{ title: string; priceCentavos: number; category?: number | string | null }>,
+): Record<string, number> {
+  const seen = new Set<string>()
+  const counts: Record<string, number> = {}
+  for (const doc of docs) {
+    if (doc.category === null || doc.category === undefined) continue
+    const key = `${doc.title.trim().toLowerCase()}|${doc.priceCentavos}`
+    if (seen.has(key)) continue
+    seen.add(key)
+    const id = String(doc.category)
+    counts[id] = (counts[id] ?? 0) + 1
+  }
+  return counts
+}
+
+export async function getCategoryCounts(): Promise<Record<string, number>> {
+  const result = await cmsFetch<{
+    docs: Array<{ title: string; priceCentavos: number; category?: number | string | null }>
+  }>('/api/products', {
+    query: {
+      limit: 2000,
+      depth: 0,
+      'select[title]': true,
+      'select[priceCentavos]': true,
+      'select[category]': true,
+      where: JSON.stringify({ status: { equals: 'published' } }),
+    },
+  })
+  return countByCategory(result.docs)
+}
+
 export async function getCategories(): Promise<Category[]> {
   const result = await cmsFetch<PayloadList<Category>>('/api/categories', {
     query: { limit: 100, sort: 'sortOrder', depth: 1 },

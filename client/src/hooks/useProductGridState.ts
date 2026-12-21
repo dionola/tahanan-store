@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Dispatch, RefObject, SetStateAction } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 import { getProducts } from '../services/products'
@@ -15,18 +16,56 @@ interface UseProductGridStateArgs {
   addItem: (productId: string, quantity?: number, variantId?: string) => Promise<void>
 }
 
+function useCategoryUrlSync(
+  category: string | undefined,
+  setFilters: Dispatch<SetStateAction<FilterType>>,
+  gridRef: RefObject<HTMLDivElement | null>,
+) {
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  // URL -> filters (links, back/forward). Scrolls to the grid only when the URL changed the category.
+  useEffect(() => {
+    const fromUrl = searchParams.get('category') ?? undefined
+    if (fromUrl === category) return
+    setFilters((prev) => ({ ...prev, category: fromUrl }))
+    if (fromUrl) {
+      window.setTimeout(() => {
+        gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }, 100)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams])
+
+  // filters -> URL, so a filtered catalog can be shared and survives reload.
+  useEffect(() => {
+    if ((searchParams.get('category') ?? undefined) === category) return
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev)
+        if (category) next.set('category', category)
+        else next.delete('category')
+        return next
+      },
+      { replace: true },
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [category])
+}
+
 export function useProductGridState({ isAuthenticated, addItem }: UseProductGridStateArgs) {
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [filters, setFilters] = useState<FilterType>({})
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(false)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const [wishlistProductIds, setWishlistProductIds] = useState<Set<string>>(new Set())
   const [pendingCartProductIds, setPendingCartProductIds] = useState<Set<string>>(new Set())
-  const [searchParams] = useSearchParams()
+  const [initialParams] = useSearchParams()
+  const [filters, setFilters] = useState<FilterType>(() => ({
+    category: initialParams.get('category') ?? undefined,
+  }))
   const sentinelRef = useRef<HTMLDivElement>(null)
   const productGridRef = useRef<HTMLDivElement>(null)
   const requestId = useRef(0)
@@ -51,15 +90,7 @@ export function useProductGridState({ isAuthenticated, addItem }: UseProductGrid
     ],
   )
 
-  useEffect(() => {
-    const category = searchParams.get('category')
-    if (category) {
-      setFilters((prev) => ({ ...prev, category }))
-      window.setTimeout(() => {
-        productGridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      }, 100)
-    }
-  }, [searchParams])
+  useCategoryUrlSync(filters.category, setFilters, productGridRef)
 
   useEffect(() => {
     resettingRef.current = true

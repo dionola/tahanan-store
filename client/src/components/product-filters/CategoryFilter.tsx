@@ -1,102 +1,80 @@
-import { ChevronDown, Search, X } from 'lucide-react'
+import { useState } from 'react'
 
 import type { Category } from '../../types/product'
-import { Input } from '../ui/input'
-import { Label } from '../ui/label'
-import { getCategoryIcon } from './categoryIcons'
+
+export const VISIBLE_CHIPS = 10
 
 interface CategoryFilterProps {
   categories: Category[]
+  counts: Record<string, number>
   selectedCategory?: string
-  categorySearch: string
-  isOpen: boolean
-  dropdownRef: React.RefObject<HTMLDivElement | null>
-  onToggleOpen: () => void
-  onSearchChange: (value: string) => void
-  onToggleCategory: (slug: string) => void
-  onClearCategories: () => void
+  onSelect: (slug: string | undefined) => void
 }
 
-export function CategoryFilter({
-  categories,
-  selectedCategory,
-  categorySearch,
-  isOpen,
-  dropdownRef,
-  onToggleOpen,
-  onSearchChange,
-  onToggleCategory,
-  onClearCategories,
-}: CategoryFilterProps) {
-  const filtered = categories.filter((category) =>
-    category.title.toLowerCase().includes(categorySearch.toLowerCase()),
-  )
-  const selected = categories.find((category) => category.slug === selectedCategory)
+const chipBase =
+  'inline-flex items-center gap-2 h-9 px-4 border text-[10px] font-bold uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black'
+
+function chipClass(active: boolean): string {
+  return `${chipBase} ${
+    active
+      ? 'bg-black text-white border-black'
+      : 'bg-background text-foreground border-border hover:border-black'
+  }`
+}
+
+/** Black and white chip row: "All" plus the busiest categories, the rest behind "More". */
+export function CategoryFilter({ categories, counts, selectedCategory, onSelect }: CategoryFilterProps) {
+  const [expanded, setExpanded] = useState(false)
+  const withCounts = categories
+    .map((category) => ({ category, count: counts[String(category.id)] ?? 0 }))
+    .filter((entry) => entry.count > 0 || entry.category.slug === selectedCategory)
+    .sort((a, b) => b.count - a.count || a.category.title.localeCompare(b.category.title))
+  const total = Object.values(counts).reduce((sum, count) => sum + count, 0)
+  const collapsed = withCounts.slice(0, VISIBLE_CHIPS)
+  // A selected category outside the first chips stays visible instead of vanishing.
+  const selectedEntry = withCounts.find((entry) => entry.category.slug === selectedCategory)
+  const shown = expanded
+    ? withCounts
+    : selectedEntry && !collapsed.includes(selectedEntry)
+      ? [...collapsed, selectedEntry]
+      : collapsed
+  const hidden = withCounts.length - shown.length
 
   return (
-    <div className="space-y-4">
-      <Label className="text-[10px] font-bold uppercase tracking-widest">Category</Label>
-      <div className="relative" ref={dropdownRef}>
+    <div role="group" aria-label="Filter by category" className="mt-6 flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        aria-pressed={!selectedCategory}
+        onClick={() => onSelect(undefined)}
+        className={chipClass(!selectedCategory)}
+      >
+        All{total > 0 && <span className="opacity-60">{total}</span>}
+      </button>
+      {shown.map(({ category, count }) => {
+        const active = category.slug === selectedCategory
+        return (
+          <button
+            key={category.id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onSelect(active ? undefined : category.slug)}
+            className={chipClass(active)}
+          >
+            {category.title}
+            <span className="opacity-60">{count}</span>
+          </button>
+        )
+      })}
+      {(hidden > 0 || expanded) && withCounts.length > VISIBLE_CHIPS && (
         <button
           type="button"
-          onClick={onToggleOpen}
-          className="w-full flex items-center justify-between px-3 py-2 h-9 rounded-none border border-border bg-background text-xs uppercase font-bold tracking-widest hover:bg-secondary transition-colors"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((open) => !open)}
+          className={`${chipBase} border-dashed border-border text-muted-foreground hover:text-foreground hover:border-black`}
         >
-          <span className={selected ? '' : 'text-muted-foreground'}>
-            {selected ? selected.title : 'All Categories'}
-          </span>
-          <ChevronDown className={`w-4 h-4 transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
+          {expanded ? 'Show fewer' : `${hidden} more`}
         </button>
-        {isOpen && (
-          <div className="absolute bottom-full left-0 right-0 mb-1 bg-background border border-border shadow-lg z-50 max-h-[300px] overflow-hidden flex flex-col">
-            <div className="p-2 border-b border-border">
-              <div className="relative">
-                <Search className="absolute left-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search categories..."
-                  value={categorySearch}
-                  onChange={(event) => onSearchChange(event.target.value)}
-                  className="pl-8 h-8 text-xs rounded-none border-border"
-                />
-              </div>
-            </div>
-            <div className="overflow-y-auto max-h-[250px]">
-              {selectedCategory && (
-                <button
-                  type="button"
-                  onClick={onClearCategories}
-                  className="w-full text-left px-3 py-2 text-xs hover:bg-secondary transition-colors flex items-center gap-2 text-muted-foreground"
-                >
-                  <X className="w-4 h-4 shrink-0" />
-                  <span>Clear All</span>
-                </button>
-              )}
-              {filtered.length === 0 ? (
-                <div className="px-3 py-2 text-xs text-muted-foreground">No categories found</div>
-              ) : (
-                filtered.map((category) => {
-                  const Icon = getCategoryIcon(category.title)
-                  const isSelected = selectedCategory === category.slug
-                  return (
-                    <button
-                      key={category.id}
-                      type="button"
-                      onClick={() => onToggleCategory(category.slug)}
-                      className={`w-full text-left px-3 py-2 text-xs hover:bg-secondary transition-colors flex items-center gap-2 ${isSelected ? 'bg-secondary' : ''}`}
-                    >
-                      <div className={`w-4 h-4 border border-border flex items-center justify-center shrink-0 ${isSelected ? 'bg-black border-black' : ''}`}>
-                        {isSelected && <span className="text-white text-[10px]">✓</span>}
-                      </div>
-                      <Icon className="w-4 h-4 shrink-0" />
-                      <span>{category.title}</span>
-                    </button>
-                  )
-                })
-              )}
-            </div>
-          </div>
-        )}
-      </div>
+      )}
     </div>
   )
 }
