@@ -347,13 +347,29 @@ function sortRanked(ranked: RankedEntry[], sort: SearchParams['sort']): void {
   )
 }
 
+/** "towels" also matches the title "Bath Towel". */
+export function singular(word: string): string {
+  if (/(?:ss|us|is)$/.test(word) || word.length < 4) return word
+  if (/(?:ch|sh|x|ss)es$/.test(word)) return word.slice(0, -2)
+  return word.replace(/s$/, '')
+}
+
+/** "pink cushon" is looked up as "cushon": the color would only blur the match. */
+export function withoutColors(query: string, colors: Array<{ word: string }>): string {
+  const words = new Set(colors.map((entry) => entry.word))
+  const rest = query.split(/\s+/).filter((word) => !words.has(word.toLowerCase()))
+  return rest.join(' ').trim() || query
+}
+
 /**
  * A color in the query is a filter when something fits it: "green lamp" shows lamps that come in
  * green. With no such product the color is ignored rather than returning nothing.
  */
 export function keepAskedColor<T extends { noun: boolean; color: boolean }>(entries: T[], asked: boolean): T[] {
   if (!asked) return entries
-  const matching = entries.filter((entry) => entry.color && entry.noun)
+  // A misspelled or translated product word is in no title: trust what retrieval found.
+  const named = entries.some((entry) => entry.noun)
+  const matching = entries.filter((entry) => entry.color && (entry.noun || !named))
   return matching.length > 0 ? matching : entries
 }
 
@@ -380,13 +396,14 @@ function filterWhere(params: SearchParams): Record<string, unknown> {
   return where
 }
 
+function retrieve(phrase: string) {
+  return Promise.all([ftsResults(phrase), trigramResults(phrase), vectorResults(phrase)])
+}
+
 export async function searchProducts(payload: Payload, params: SearchParams) {
   const normalized = normalizeQuery(await expandQuery(params.q))
-  const [fts, trigram, vector] = await Promise.all([
-    ftsResults(normalized),
-    trigramResults(normalized),
-    vectorResults(normalized),
-  ])
+  const askedColors = queryColors(tokens(params.q))
+  const [fts, trigram, vector] = await retrieve(withoutColors(normalized, askedColors))
   const strong =
     params.mode === 'fts'
       ? new Set<number>()
@@ -417,7 +434,6 @@ export async function searchProducts(payload: Payload, params: SearchParams) {
     .map(([id]) => id)
   const queryTokens = tokens(normalized)
   // "green lamp": "lamp" finds the products, "green" then picks among them (see keepAskedColor).
-  const askedColors = queryColors(tokens(params.q))
   const colorWords = new Set(askedColors.map((entry) => entry.word))
   const allSignals = queryTokens.filter((token) => !SIGNAL_STOPWORDS.has(token))
   const nounTokens = allSignals.filter((token) => !colorWords.has(token))
@@ -445,8 +461,8 @@ export async function searchProducts(payload: Payload, params: SearchParams) {
       const text = `${title} ${String((doc as { description?: string }).description ?? '').toLowerCase()}`
       const textWords = text.split(/[^a-z0-9ñ]+/).filter(Boolean)
       const titleWords = new Set(title.split(/[^a-z0-9ñ]+/).filter(Boolean))
-      const wordHits = signalTokens.filter((token) => titleWords.has(token)).length
-      const hits = signalTokens.filter((token) => title.includes(token)).length
+      const wordHits = signalTokens.filter((token) => titleWords.has(token) || titleWords.has(singular(token))).length
+      const hits = signalTokens.filter((token) => title.includes(singular(token))).length
       const signal = signalTokens.some(
         (token) =>
           text.includes(token) ||

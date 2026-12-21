@@ -6,7 +6,7 @@ import { orderCard } from '../src/agentApi/orders'
 import { productImageUrl } from '../src/agentApi/views'
 import { COLOR_FAMILIES, queryColors, variantHasColor } from '../src/lib/colors'
 import { colorText } from '../src/search/indexer'
-import { keepAskedColor } from '../src/search/search'
+import { keepAskedColor, singular, withoutColors } from '../src/search/search'
 import type { CatalogProduct } from '../src/seed/catalogImport'
 import { type CatalogGroups, groupCatalog } from '../src/seed/groupCatalog'
 
@@ -38,9 +38,33 @@ describe('keepAskedColor', () => {
     expect(keepAskedColor([redLamp, greenTowel, greenLamp], true)).toEqual([greenLamp])
   })
 
-  it('falls back to every match when nothing comes in that color, or no color was asked', () => {
+  it('falls back to every match when nothing comes in that color', () => {
     expect(keepAskedColor([redLamp, greenTowel], true)).toEqual([redLamp, greenTowel])
+  })
+
+  it('still applies the color when the product word is misspelled', () => {
+    const [pink, blue] = [{ id: 4, noun: false, color: true }, { id: 5, noun: false, color: false }]
+    expect(keepAskedColor([blue, pink], true)).toEqual([pink])
+  })
+
+  it('changes nothing when no color was asked', () => {
     expect(keepAskedColor([redLamp, greenLamp], false)).toHaveLength(2)
+  })
+})
+
+describe('singular', () => {
+  it('drops a plural ending and leaves other words alone', () => {
+    expect(['towels', 'boxes', 'dishes', 'vases', 'glass', 'canvas', 'rug'].map(singular)).toEqual([
+      'towel', 'box', 'dish', 'vase', 'glass', 'canva', 'rug',
+    ])
+  })
+})
+
+describe('withoutColors', () => {
+  it('searches for the product words, and for the color when it is all there is', () => {
+    expect(withoutColors('pink cushon', [{ word: 'pink' }])).toBe('cushon')
+    expect(withoutColors('Green', [{ word: 'green' }])).toBe('Green')
+    expect(withoutColors('table lamp', [])).toBe('table lamp')
   })
 })
 
