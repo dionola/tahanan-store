@@ -142,3 +142,26 @@ test('agent env values are ones the agent accepts (agent/app/config.py)', async 
   const providers = literal(configPy.match(/ProviderName = Literal\[([^\]]+)\]/))
   assert.ok(providers.includes(env.LLM_PROVIDER), `LLM_PROVIDER=${env.LLM_PROVIDER}`)
 })
+
+test('spend guard attaches a Bedrock/Transcribe deny to the named roles only', () => {
+  const guarded = buildApp(
+    new cdk.App({ context: { budgetEmail: 'ops@example.com', guardedRoles: 'RoleA,RoleB' } }),
+  )
+  const t = Template.fromStack(guarded.node.findChild('Tahanan-Budget') as cdk.Stack)
+  t.hasResourceProperties('AWS::Budgets::BudgetsAction', {
+    ActionType: 'APPLY_IAM_POLICY',
+    ApprovalModel: 'AUTOMATIC',
+    NotificationType: 'ACTUAL',
+    ActionThreshold: { Type: 'PERCENTAGE', Value: 90 },
+    Definition: { IamActionDefinition: Match.objectLike({ Roles: ['RoleA', 'RoleB'] }) },
+  })
+  t.hasResourceProperties('AWS::IAM::ManagedPolicy', {
+    PolicyDocument: Match.objectLike({
+      Statement: [Match.objectLike({ Effect: 'Deny', Action: Match.arrayWith(['bedrock:InvokeModel*']) })],
+    }),
+  })
+})
+
+test('no spend guard resources without guardedRoles', () => {
+  template('Budget').resourceCountIs('AWS::Budgets::BudgetsAction', 0)
+})

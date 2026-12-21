@@ -107,6 +107,9 @@ export class AgentStack extends cdk.Stack {
         BEDROCK_GUARDRAIL_ID: guardrail.attrGuardrailId,
         BEDROCK_GUARDRAIL_VERSION: guardrailVersion.attrVersion,
         TRUSTED_PROXY_HOPS: '1',
+        // Abuse caps (agent/app/config.py). The daily budget is the wallet cap for the whole shop agent.
+        DAILY_BUDGET_USD: String(config.agentDailyBudgetUsd),
+        RATE_LIMIT_IP_PER_MINUTE: '10',
         DB_POOL_MAX: '2',
       },
     })

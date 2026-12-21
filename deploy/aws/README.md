@@ -35,6 +35,8 @@ earlier under the old prefix keeps working with `-c prefix=dionola`.
 | `publicUrl` | placeholder | Public site URL (CMS CORS/redirects) |
 | `llmModel`, `foundationModel` | Claude Haiku 5.5 global profile | Bedrock inference profile / model for the agent (IAM is scoped to exactly these) |
 | `llmPriceInputPerMtok`, `llmPriceOutputPerMtok` | see `lib/config.ts` | Used for the agent's daily spend cap; check current Bedrock prices |
+| `guardedRoles`, `guardPercent` | none, 90 | Comma list of existing Lambda role names the budget action may deny Bedrock/Transcribe on, and the % of actual spend that triggers it. No action is created without `guardedRoles` (see `SECURITY.md`) |
+| `agentDailyBudgetUsd` | `0.25` | Whole-shop daily model spend cap enforced by the agent |
 | `monthlyBudgetUsd`, `auroraMaxAcu`, `agentReservedConcurrency`, `region`, `prefix` | see `lib/config.ts` | |
 
 ## Prerequisites

@@ -14,9 +14,15 @@ export type DeployConfig = {
   llmPriceInputPerMtok: string
   llmPriceOutputPerMtok: string
   agentReservedConcurrency?: number
+  /** Hard daily model spend for the whole shop agent (it refuses chats past this). */
+  agentDailyBudgetUsd: number
   auroraMaxAcu: number
   /** Public-demo switches (mock payments, demo sign-in, no Turnstile). OFF unless `-c demoMode=true`. */
   demoMode: boolean
+  /** Existing Lambda role names the spend guard may cut off from Bedrock/Transcribe (`-c guardedRoles=a,b`). */
+  guardedRoles: string[]
+  /** Percent of the monthly budget (ACTUAL spend) at which the guard fires. */
+  guardPercent: number
 }
 
 export function readConfig(app: App): DeployConfig {
@@ -37,9 +43,12 @@ export function readConfig(app: App): DeployConfig {
     foundationModel: ctx('foundationModel') ?? 'anthropic.claude-haiku-5-5',
     llmPriceInputPerMtok: ctx('llmPriceInputPerMtok') ?? '0.10',
     llmPriceOutputPerMtok: ctx('llmPriceOutputPerMtok') ?? '0.50',
+    agentDailyBudgetUsd: Number(ctx('agentDailyBudgetUsd') ?? 0.25),
     agentReservedConcurrency: reserved ? Number(reserved) : undefined,
     auroraMaxAcu: Number(ctx('auroraMaxAcu') ?? 2),
     demoMode: String(ctx('demoMode') ?? 'false') === 'true',
+    guardedRoles: (ctx('guardedRoles') ?? '').split(',').map((r) => r.trim()).filter(Boolean),
+    guardPercent: Number(ctx('guardPercent') ?? 90),
   }
 }
 

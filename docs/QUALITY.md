@@ -51,6 +51,13 @@ the final tree of this branch. "Pass" below means the command was run and exited
 - S3 buckets: no versioning, AWS-managed encryption instead of CMK; buckets hold rebuildable content.
 - CloudFront: no WAF, no access logging, default-certificate TLS policy (needs a custom domain): out of scope for a demo; listed in the README limitations.
 
+### Cost abuse controls (2026-12-21)
+CDK tests assert the budget action (`APPLY_IAM_POLICY`, automatic, 90% actual, only the named roles) and that no
+action exists without `guardedRoles`. Verified live: `aws budgets describe-budget-actions-for-budget` lists the action
+in `STANDBY` for the two Lambda roles. The action itself has not fired (it needs about $9 of spend). The agent's
+existing limits (`agent/tests/test_abuse.py`) were exercised live: 12 turns on one chat session in a minute gave
+4 normal answers then the "Too many messages" refusal.
+
 ## Running everything
 
 CI (`.github/workflows/ci.yml`) runs the code gates, e2e + Lighthouse + ZAP + evals, and the security
