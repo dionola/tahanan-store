@@ -43,3 +43,7 @@ Known gaps, in rough priority order. Anything not listed here is either done or 
 - [ ] Turnstile and Google sign-in are off in the demo.
 - [ ] Manual screen-reader pass (only automated axe checks so far).
 - [ ] Lighthouse and OWASP ZAP gates have only run in CI, not locally.
+
+## Storefront polish
+
+- [ ] Redesign the catalog category filter. It is a multi-select dropdown that opens upward over the search bar and looks rough. Use a clean chip row or a side list with counts, keyboard accessible, and keep the URL in sync.
