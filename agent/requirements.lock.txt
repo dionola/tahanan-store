@@ -310,9 +310,9 @@ langsmith==0.16.8 \
     --hash=sha256:d018e8ac397371e57e57c192763d88f00165fc37b521b55926970445ce10d304 \
     --hash=sha256:f19eff665883d8395938fa42dfc714b4eaa70ad5ed2a2ff4f8615fabb1d2babb
     # via langchain-core
-openai==3.65.0 \
-    --hash=sha256:953c1ec4eb649e41f34fce91cba613b92179bcd2d2eda63cf039f6697ac1215c \
-    --hash=sha256:aa1549ac5fca834d2dce3d03974d11d4592b683dc458fb7a122806cc0d466144
+openai==3.68.0 \
+    --hash=sha256:02f47b83d2cb76bc9b6717a41910d142ab5e99c5e1eeed66b1577bcb09f400aa \
+    --hash=sha256:a04a68c6806814da43fef48d889533437f7407b0ac676444447604b6032e006a
     # via ph-commerce-agent
 opentelemetry-api==1.46.1 \
     --hash=sha256:070965952c8c5c5fe4784b19c1a413aaa9d4f9e0651bc3cbac4aa8a74888acd9 \
