@@ -144,7 +144,10 @@ async function ftsResults(normalized: string): Promise<Ranked[]> {
 
 type TrigramRanked = Ranked & { wordSimilarity: number }
 
-/** Typo-tolerant title matches; `%` uses the title trigram index (migration 20261206). */
+/**
+ * Typo-tolerant title matches: `%` compares the whole title, `<%` its closest word, so "cushon"
+ * also finds "Printed Cotton Cushion Cover". Both use the title trigram index (migration 20261206).
+ */
 async function trigramResults(normalized: string): Promise<TrigramRanked[]> {
   if (!normalized) return []
   const result = await searchPool().query<TrigramRanked>(
@@ -153,7 +156,8 @@ async function trigramResults(normalized: string): Promise<TrigramRanked[]> {
             word_similarity($1, coalesce(title, '')) AS "wordSimilarity"
        FROM search.content_chunks
       WHERE source_type = 'product'
-        AND coalesce(title, '') % $1
+        AND (coalesce(title, '') % $1 OR $1 <% coalesce(title, ''))
+      ORDER BY rank
       LIMIT 50`,
     [normalized],
   )
