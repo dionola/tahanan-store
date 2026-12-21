@@ -8,7 +8,13 @@ from langgraph.checkpoint.memory import InMemorySaver
 from app.abuse.guard import Caller, Guard
 from app.abuse.store import MemoryStore
 from app.agent.cms import CmsClient
-from app.agent.graph import BUDGET_MESSAGE, EMPTY_REPLY_MESSAGE, THREAD_LIMIT_MESSAGE, build_graph
+from app.agent.graph import (
+    BUDGET_MESSAGE,
+    EMPTY_REPLY_MESSAGE,
+    FOUND_MESSAGE,
+    THREAD_LIMIT_MESSAGE,
+    build_graph,
+)
 from app.agent.identity import verify_identity
 from app.agent.mock_model import router_responder
 from app.agent.service import TurnDeps, collect_turn, run_turn
@@ -311,3 +317,19 @@ async def test_empty_model_reply_recovers_on_retry() -> None:
 
     events = await turn(build_graph(InMemorySaver()), "hi", provider(flaky))
     assert text_of(events).strip() == "Hello there."
+
+
+def _always_search(request: ChatRequest) -> list[StreamEvent]:
+    call = ToolCall(f"s{len(request.messages)}", "search_products", {"query": "candle"})
+    return [ToolCallEvent(call), StopEvent("tool_use")]
+
+
+@respx.mock
+async def test_budget_stop_after_finding_products_is_friendly(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake_cms.install(respx.mock)
+    monkeypatch.setattr(settings, "agent_max_model_calls_per_turn", 2)
+    events = await turn(build_graph(InMemorySaver()), "candles", provider(_always_search))
+    assert text_of(events) == FOUND_MESSAGE
+    assert events[-1]["stop"] == "budget"

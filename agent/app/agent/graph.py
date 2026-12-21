@@ -35,6 +35,7 @@ EMPTY_REPLY_MESSAGE = (
     "Sorry, I couldn't put an answer together just now. Could you try asking again, "
     "or would you like me to connect you to a person?"
 )
+FOUND_MESSAGE = "Here are the closest matches I found. Tell me if you'd like something different."
 THREAD_LIMIT_MESSAGE = (
     "This conversation has reached its limit. Please start a new chat, or ask for a person."
 )
@@ -304,7 +305,9 @@ async def over_budget(state: AgentState, runtime: Runtime[TurnContext]) -> dict[
     calls = from_dict(state["messages"][-1]).tool_calls
     skipped = ToolOutcome({"error": "skipped: turn budget reached"})
     closing = [_tool_message(c.id, c.name, skipped) for c in calls]
-    return {"stop": "budget", "messages": [*closing, _say(runtime, BUDGET_MESSAGE)]}
+    found = bool((state.get("cards") or {}).get("products"))
+    say = _say(runtime, FOUND_MESSAGE if found else BUDGET_MESSAGE)
+    return {"stop": "budget", "messages": [*closing, say]}
 
 
 def after_start(state: AgentState) -> str:
