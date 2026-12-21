@@ -1,6 +1,6 @@
 # Tahanan: AI-assisted e-commerce storefront
 
-[![CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CI](https://github.com/dionola/tahanan-store/actions/workflows/ci.yml/badge.svg)](https://github.com/dionola/tahanan-store/actions/workflows/ci.yml)
 
 Tahanan is a Philippine home-goods shop built as a full-stack reference project: a React
 storefront, a Payload CMS commerce backend, and a LangGraph shopping assistant that can search the
