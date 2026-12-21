@@ -14,15 +14,28 @@ const PAGES = { home: '/', product: '/product/wool-blend-throw-38', about: '/abo
 // Performance is recorded, gated loosely: CI runners and laptops vary a lot.
 export const FLOORS = { performance: 0.6, accessibility: 0.95, 'best-practices': 0.9, seo: 0.9 }
 
+// `npx` resolves Lighthouse's floating transitive ranges at run time, so a package published
+// minutes earlier can 404 (ETARGET) before the registry has propagated it. That is an
+// infrastructure failure, not a score failure: retry it, and say so in the log.
+const ATTEMPTS = 3
+function runWithRetry(args) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      execFileSync('npx', args, { stdio: ['ignore', 'ignore', 'inherit'] })
+      return
+    } catch (error) {
+      if (attempt >= ATTEMPTS) throw error
+      console.error(`Lighthouse run failed (attempt ${attempt}/${ATTEMPTS}, status ${error.status}); retrying`)
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15_000 * attempt)
+    }
+  }
+}
+
 function audit(name, url) {
   const output = path.join(OUT_DIR, `${name}.json`)
   const chromeFlags = '--headless=new --no-sandbox --disable-dev-shm-usage'
-  execFileSync(
-    'npx',
-    ['--yes', LIGHTHOUSE, url, '--quiet', '--preset=desktop', '--output=json', `--output-path=${output}`,
-      `--chrome-flags=${chromeFlags}`, `--only-categories=${Object.keys(FLOORS).join(',')}`],
-    { stdio: ['ignore', 'ignore', 'inherit'] },
-  )
+  runWithRetry(['--yes', LIGHTHOUSE, url, '--quiet', '--preset=desktop', '--output=json', `--output-path=${output}`,
+    `--chrome-flags=${chromeFlags}`, `--only-categories=${Object.keys(FLOORS).join(',')}`])
   const report = JSON.parse(readFileSync(output, 'utf8'))
   return Object.fromEntries(Object.keys(FLOORS).map((key) => [key, report.categories[key].score]))
 }
