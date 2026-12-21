@@ -18,7 +18,7 @@ dependencies = [
   "langgraph-checkpoint-postgres>=3.2.1",
   "psycopg[binary]>=3.3.9",
   "pyjwt>=2.15.1",
-  "sentry-sdk[fastapi]>=2.77.0,<3",
+  "sentry-sdk[fastapi]>=2.77.0,<4",
 ]
 
 [project.optional-dependencies]
