@@ -33,7 +33,8 @@ export async function awsJson<T>(opts: {
   const now = new Date()
   const amzDate = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
   const date = amzDate.slice(0, 8)
-  const canonicalPath = opts.path.split('/').map((s) => encode(encode(decodeURIComponent(s)))).join('/')
+  // The path is sent as given (a raw ':' in a model id stays raw), so the canonical form is one encoding of it.
+  const canonicalPath = opts.path.split('/').map((s) => encode(s)).join('/')
   const headers: Record<string, string> = {
     'content-type': 'application/json',
     host: opts.host,
