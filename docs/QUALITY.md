@@ -29,8 +29,9 @@ the final tree of this branch. "Pass" below means the command was run and exited
 | Accessibility | `e2e/a11y.spec.ts` (axe WCAG 2.2 A/AA) | pass | part of the e2e run above |
 | Lighthouse / OWASP ZAP | `scripts/quality/lighthouse.mjs`, `scripts/quality/zap.sh` | **not run** | CI-only (needs the production build served and Docker ZAP image) |
 | Search / agent evals (real) | `pnpm eval:search`, `pnpm eval:agent` | pass, see [Real-model evals](#real-model-evals-2026-12-21) | Run against the live demo with Bedrock Nova 2 Lite, Cohere Embed v3 and S3 Vectors. CI still runs them with the mock model and hash embeddings |
-| Live smoke | `pnpm smoke` | pass | Playwright against https://ecommerce.dionola.com; weekly in `smoke-live.yml` |
-| Stripe / PayMongo test mode | `cms/tests/stripe.test.ts`, `paymongo.test.ts` | pass (mocks) | Unit-tested against the providers' API shapes with fakes. **Not yet run against real Stripe or PayMongo sandboxes**: no test keys were available (see TODO.md) |
+| Live smoke | `pnpm smoke` | pass | Playwright against https://ecommerce.dionola.com (custom domain on CloudFront with an ACM certificate); weekly in `smoke-live.yml` |
+| Stripe test mode (real sandbox) | `E2E_STRIPE=1 pnpm exec playwright test -c playwright.live.config.ts stripe-checkout` | pass | Against https://ecommerce.dionola.com with the sandbox key from SSM: hosted Checkout, server-side verification on return, webhook, and cancel issuing a real Stripe refund. Opt-in only; `sk_live_` keys are refused in demo mode |
+| PayMongo test mode | `cms/tests/paymongo.test.ts` | pass (mocks) | Unit-tested against PayMongo's API shape with fakes; **not run against the real sandbox**, and live settlement needs business approval (see TODO.md) |
 
 ## Security and dependencies
 
@@ -57,7 +58,7 @@ the final tree of this branch. "Pass" below means the command was run and exited
 CDK tests assert the budget action (`APPLY_IAM_POLICY`, automatic, 90% actual, only the named roles) and that no
 action exists without `guardedRoles`. Verified live: `aws budgets describe-budget-actions-for-budget` lists the action
 in `STANDBY` for the two Lambda roles. The action itself has not fired (it needs about $9 of spend). The agent's
-existing limits (`agent/tests/test_abuse.py`) were exercised live: 12 turns on one chat session in a minute gave
+existing limits (`agent/tests/test_abuse.py`: 20 requests/min per IP, 8/min and 150/day per session; model budget $0.25/day) were exercised live: 12 turns on one chat session in a minute gave
 4 normal answers then the "Too many messages" refusal.
 
 ## Running everything

@@ -11,9 +11,9 @@ cloud account (deterministic mock model, local Postgres) and deploys to AWS serv
 
 **https://ecommerce.dionola.com** (also served at https://d2khcqbozqwq7.cloudfront.net, static pages only).
 Try the shopping assistant (bottom right), search in English, Tagalog or Taglish ("kandila", "tuwalya pang ligo"),
-and check out as a guest. Online payment runs in **test mode**: the demo offers a GCash mock, and card or GCash
-through Stripe and PayMongo sandboxes once their test keys are set (Stripe test card `4242 4242 4242 4242`).
-No real money moves. Demo video: [docs/assets/assistant.mp4](docs/assets/assistant.mp4) (30 seconds).
+filter by category chips (with counts, synced to the URL), and check out as a guest. Online payment runs in
+**test mode**: card checkout goes through Stripe's hosted page with the test card `4242 4242 4242 4242`, and
+the demo also offers a mock GCash and cash on delivery. No real money moves. Demo video: [docs/assets/assistant.mp4](docs/assets/assistant.mp4) (30 seconds).
 
 | | |
 |---|---|
@@ -22,8 +22,9 @@ No real money moves. Demo video: [docs/assets/assistant.mp4](docs/assets/assista
 | ![Admin](docs/assets/admin.jpg) | |
 
 > **Status.** The code is tested and deployed to AWS (CloudFront, Lambda, Aurora, S3 Vectors, Bedrock).
-> Stripe and PayMongo test mode are implemented and verified against fakes; live PayMongo settlement and
-> the Meta channels are not done. See [TODO.md](TODO.md) and [Limitations](#limitations).
+> Stripe test-mode checkout is verified end to end on the live site (hosted Checkout, server-side
+> verification on return, webhook, and a cancel that issues a real Stripe refund). PayMongo is a test-mode
+> adapter only; live PayMongo settlement (needs business approval) and the Meta channels are not done. See [TODO.md](TODO.md) and [Limitations](#limitations).
 
 ## Architecture
 
@@ -57,12 +58,12 @@ No real money moves. Demo video: [docs/assets/assistant.mp4](docs/assets/assista
 
 ## Features
 
-- **Storefront:** catalog with filters and Taglish-tolerant search, product pages, reviews, wishlist, cart, guest and signed-in checkout (cash on delivery, Stripe or PayMongo test mode, demo mock), order tracking, FAQ, shipping and returns pages.
+- **Storefront:** catalog with category chips (counts, URL-synced), price/sort/stock filters and Taglish-tolerant search with Nova 2 Lite query rewriting, product pages, reviews, wishlist, cart, guest and signed-in checkout (cash on delivery, Stripe or PayMongo test mode, demo mock), order tracking, FAQ, shipping and returns pages.
 - **Search:** hybrid full-text + trigram + vector search. Vector store is pgvector locally or Amazon S3 Vectors in AWS; embeddings are a local hash model (tests) or Cohere Embed Multilingual v3 on Bedrock.
 - **Assistant:** a model-driven tool-calling agent. Products are shown as image cards with price, stock and links; order lookups render as order cards.
 - **Order self-service:** look up an order, cancel it, change the shipping address or re-order. Changes are two-step: the tool returns a preview and the CMS applies it only after an explicit confirmation from the shopper's own session.
 - **Knowledge base:** returns, shipping, payment and FAQ content lives in CMS collections, is indexed, and answers cite their source page. Below a confidence threshold the assistant says it is unsure and offers a human.
-- **Safety:** card/OTP/prompt-injection checks, Bedrock guardrail, a verifier that rewrites any price or stock figure not present in a tool result, Postgres rate limits, a daily spend cap and a kill switch.
+- **Safety:** card/OTP/prompt-injection checks, Bedrock guardrail, a verifier that rewrites any price or stock figure not present in a tool result, Postgres rate limits (20 requests per minute per IP, 8 per minute and 150 per day per chat session), a daily model budget of $0.25 and a kill switch. An AWS Budgets action attaches a deny policy to the Lambda roles at 90% of the $10 monthly budget.
 - **Admin:** Payload admin for catalog, orders, refunds, promos, reviews, policies, FAQs and audit logs.
 - **Channels:** signed Meta (Messenger/Instagram) webhook handling with a queue and worker (tested with fakes only).
 
@@ -123,11 +124,11 @@ sets them only when you deploy with `-c demoMode=true`. Never use that flag for 
 
 ## Limitations
 
-- Stripe and PayMongo are tested with fakes, not yet against their real sandboxes (no test keys were available); live PayMongo needs business activation. Google sign-in, Turnstile and a Meta app have never been connected.
+- Stripe test mode is verified against the real sandbox (`e2e/stripe-checkout.spec.ts`, run only with `E2E_STRIPE=1`); no real money has moved. PayMongo is implemented and unit-tested with fakes only, and live settlement needs business approval. Google sign-in, Turnstile and a Meta app have never been connected.
 - The catalog is a recovered fixture of H&M-sourced products whose images are proxied from the source CDN; a real shop would host its own images.
 - The demo database is internet-reachable (TLS-only, no NAT or proxy, to stay near zero cost). CMS secrets are Lambda environment variables. There is no WAF, CloudFront logging or CloudFront response-headers policy in the stack.
 - Lambda function URLs are public by design (the browser streams chat directly); abuse protection is in the application layer.
-- Real-model results (Nova 2 Lite, Cohere, S3 Vectors) are in [docs/QUALITY.md](docs/QUALITY.md): Taglish search recall 0.88, paraphrase only 0.38. CI evals still use the mock model. The judge is the same model, so groundedness is lenient.
+- Real-model results (Nova 2 Lite, Cohere, S3 Vectors) are in [docs/QUALITY.md](docs/QUALITY.md): search recall@5 on the live catalog is 0.989 over 94 queries (Taglish 0.875; paraphrase 0.375 before Nova 2 Lite query rewriting, 1.00 after, but that set has only 8 queries and I could read them while designing the prompt). Agent evals: RAG 0.97, citation 0.96, tool accuracy 0.94, injection, out-of-scope and groundedness 1.00; Nova judges its own answers and the labels changed between runs, so read these as indicative. CI evals still use the mock model.
 - No manual screen-reader pass has been done; automated axe checks only.
 - Alternative cloud targets (Azure, GCP, Vercel) were explored and removed; some provider adapters for them remain in the code, unused by the AWS deploy.
 

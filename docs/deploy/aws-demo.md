@@ -4,7 +4,7 @@ CloudFront serves the static storefront (S3) and the CMS (Lambda container, func
 agent is a separate Lambda container (Bedrock chat model + guardrail). Data is Aurora Serverless
 v2 (0-2 ACU, pauses). Search vectors live in S3 Vectors (Cohere Embed Multilingual v3, 1024-d, cosine).
 
-Stacks (ap-southeast-1): `Tahanan-Budget` (US$10/month e-mail alerts), `Tahanan-Data`,
+Stacks (ap-southeast-1): `Tahanan-Budget` (US$10/month e-mail alerts, plus an action that attaches a deny policy to the Lambda roles at 90% of the budget), `Tahanan-Data`,
 `Tahanan-Agent`, `Tahanan-Web`. The first public demo was deployed under the earlier prefix
 `dionola`; pass `-c prefix=dionola` to keep updating those stacks.
 
@@ -30,7 +30,7 @@ The demo has no payment provider and no Google sign-in, so the CMS has three opt
 
 ## Known limits of the demo
 No Lambda concurrency caps (new-account quota is 10); CMS secrets are Lambda env vars; Turnstile
-and Google sign-in are off; a custom domain is optional; real-model evals are manual (`evals-real.yml`).
+and Google sign-in are off; the live demo uses the custom domain https://ecommerce.dionola.com (CloudFront + ACM); real-model evals are manual (`evals-real.yml`).
 
 ## Keeping the demo clean
 
@@ -43,14 +43,15 @@ and Google sign-in are off; a custom domain is optional; real-model evals are ma
 - Deploy with `cdk deploy -e Dionola-Agent Dionola-Web ...` (`-e` = exclusively). Without it CDK also
   deploys `Dionola-Data`, whose current template would replace the Aurora cluster (new master user name).
 
-## Optional custom domain
-Off by default. Request an ACM certificate in us-east-1 (DNS validated), then deploy `Dionola-Web` with
+## Custom domain
+The live demo runs at https://ecommerce.dionola.com this way; it is off unless you pass the flags. Request an ACM certificate in us-east-1 (DNS validated), then deploy `Dionola-Web` with
 `-c domain=shop.example.com -c certificateArn=<cert arn> -c hostedZoneId=Z... -c hostedZoneName=example.com -c publicUrl=https://shop.example.com`.
 This adds the alias and A/AAAA records. `publicUrl` must be the same origin: the CMS (CORS, CSRF, cookies) and the agent
 (CORS, from SSM) trust that one origin, and the client must be rebuilt with `VITE_CMS_URL` set to it.
 The `*.cloudfront.net` URL keeps serving the static pages but its API calls are cross-origin, so use the custom domain.
 
 ## Payment providers (Stripe and PayMongo test mode)
+Stripe test mode is verified end to end on the live demo (hosted Checkout, return verification, webhook, cancel with a real refund); PayMongo is a test-mode adapter only and live settlement needs business approval. `e2e/stripe-checkout.spec.ts` runs only with `E2E_STRIPE=1`; the sandbox key is `/dionola/cms/stripe_secret_key` in SSM.
 The CMS reads payment settings from SSM SecureStrings at runtime (`STRIPE_SSM_PREFIX=/<prefix>/cms`, set by the
 CDK; the role may read only these names). Nothing is stored in the function environment or the template.
 Create any of them, no redeploy needed (a container picks changes up on its next cold start, at most a minute

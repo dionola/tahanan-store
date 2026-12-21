@@ -9,9 +9,11 @@ Known gaps, in rough priority order. Anything not listed here is either done or 
   keys) is implemented and unit-tested against PayMongo's API shape. Taking real money needs PayMongo
   to verify the business and activate the account; that is a business process, not a code change.
   Live PayMongo refunds are issued through the same API (`/v1/refunds`) once activated.
-- [ ] Paste Stripe and PayMongo **test** keys into SSM (see docs/deploy/aws-demo.md, "Payment
-  providers") and run `E2E_STRIPE=1 pnpm exec playwright test -c playwright.live.config.ts stripe-checkout`
-  once. Until then both providers are verified with fakes only, not against the real sandboxes.
+- [x] Stripe test mode verified end to end on https://ecommerce.dionola.com: hosted Checkout,
+  server-side verification on return, webhook, and cancel issuing a real Stripe refund. The spec
+  (`E2E_STRIPE=1 pnpm exec playwright test -c playwright.live.config.ts stripe-checkout`) runs only on
+  request; the sandbox key is in SSM `/dionola/cms/stripe_secret_key` and `sk_live_` keys are refused in
+  demo mode. PayMongo test keys have not been exercised against the real sandbox.
 - [ ] Partial refunds (only full refunds are supported today).
 - [ ] Guard against a double stock decrement when a webhook and the return-page verification mark
   the same order paid at the same instant (both check the status first, but there is no row lock).
@@ -24,9 +26,12 @@ Known gaps, in rough priority order. Anything not listed here is either done or 
 
 ## Search and assistant quality
 
-- [ ] Search eval sets are small (8 Taglish, 8 paraphrase queries). Grow them before trusting the
-  0.875 / 1.00 recall in [docs/QUALITY.md](docs/QUALITY.md); one- and two-word Tagalog queries
-  ("lalagyan ng alahas") are not query-expanded and remain the weak spot.
+- [ ] Search eval sets are small (8 Taglish, 8 paraphrase queries, and the paraphrase queries were
+  visible while the Nova 2 Lite query rewrite was designed). Grow them before trusting the 0.875 / 1.00
+  recall in [docs/QUALITY.md](docs/QUALITY.md); one- and two-word Tagalog queries ("lalagyan ng
+  alahas") are not rewritten (3+ content words only) and remain the weak spot.
+- [ ] Redesign the category chip row: it works (counts, URL sync) but looks cluttered with many
+  categories and a "More" button.
 - [ ] Hide catalog duplicates: the imported catalog contains the same product several times,
   which crowds vector results and shows repeated cards.
 - [ ] A reranker (Cohere Rerank on Bedrock) over the fused results.
