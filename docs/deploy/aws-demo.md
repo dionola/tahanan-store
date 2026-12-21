@@ -30,7 +30,7 @@ The demo has no payment provider and no Google sign-in, so the CMS has three opt
 
 ## Known limits of the demo
 No Lambda concurrency caps (new-account quota is 10); CMS secrets are Lambda env vars; Turnstile
-and Google sign-in are off; no custom domain; real-model evals are manual (`evals-real.yml`).
+and Google sign-in are off; a custom domain is optional; real-model evals are manual (`evals-real.yml`).
 
 ## Keeping the demo clean
 
@@ -42,3 +42,10 @@ and Google sign-in are off; no custom domain; real-model evals are manual (`eval
   45 to 345 days old, a handful of recent ones) with a one-off SQL update.
 - Deploy with `cdk deploy -e Dionola-Agent Dionola-Web ...` (`-e` = exclusively). Without it CDK also
   deploys `Dionola-Data`, whose current template would replace the Aurora cluster (new master user name).
+
+## Optional custom domain
+Off by default. Request an ACM certificate in us-east-1 (DNS validated), then deploy `Dionola-Web` with
+`-c domain=shop.example.com -c certificateArn=<cert arn> -c hostedZoneId=Z... -c hostedZoneName=example.com -c publicUrl=https://shop.example.com`.
+This adds the alias and A/AAAA records. `publicUrl` must be the same origin: the CMS (CORS, CSRF, cookies) and the agent
+(CORS, from SSM) trust that one origin, and the client must be rebuilt with `VITE_CMS_URL` set to it.
+The `*.cloudfront.net` URL keeps serving the static pages but its API calls are cross-origin, so use the custom domain.

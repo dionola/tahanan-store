@@ -2,12 +2,15 @@ import * as path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import * as cdk from 'aws-cdk-lib'
+import * as acm from 'aws-cdk-lib/aws-certificatemanager'
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront'
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins'
 import * as ecrAssets from 'aws-cdk-lib/aws-ecr-assets'
 import * as iam from 'aws-cdk-lib/aws-iam'
 import * as lambda from 'aws-cdk-lib/aws-lambda'
 import * as logs from 'aws-cdk-lib/aws-logs'
+import * as route53 from 'aws-cdk-lib/aws-route53'
+import * as targets from 'aws-cdk-lib/aws-route53-targets'
 import * as s3 from 'aws-cdk-lib/aws-s3'
 import * as s3vectors from 'aws-cdk-lib/aws-s3vectors'
 import * as s3deploy from 'aws-cdk-lib/aws-s3-deployment'
@@ -143,7 +146,18 @@ export class WebStack extends cdk.Stack {
       maxTtl: cdk.Duration.days(30),
       enableAcceptEncodingGzip: true,
     })
+    // Optional custom domain, off by default (the repo stays generic): -c domain=shop.example.com
+    // -c certificateArn=<us-east-1 ACM cert> -c hostedZoneId=Z... -c hostedZoneName=example.com
+    // Pair it with -c publicUrl=https://shop.example.com so the CMS, CORS and the agent use that origin.
+    const domain = this.node.tryGetContext('domain') as string | undefined
+    const certificateArn = this.node.tryGetContext('certificateArn') as string | undefined
+    const hostedZoneId = this.node.tryGetContext('hostedZoneId') as string | undefined
+    const hostedZoneName = this.node.tryGetContext('hostedZoneName') as string | undefined
+    const customDomain = domain && certificateArn
     const cdn = new cloudfront.Distribution(this, 'Cdn', {
+      ...(customDomain
+        ? { domainNames: [domain], certificate: acm.Certificate.fromCertificateArn(this, 'DomainCert', certificateArn) }
+        : {}),
       priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
       defaultRootObject: 'index.html',
       defaultBehavior: {
@@ -168,6 +182,12 @@ export class WebStack extends cdk.Stack {
         '/media/*': cmsBehavior,
       },
     })
+    if (customDomain && hostedZoneId && hostedZoneName) {
+      const zone = route53.HostedZone.fromHostedZoneAttributes(this, 'Zone', { hostedZoneId, zoneName: hostedZoneName })
+      const target = route53.RecordTarget.fromAlias(new targets.CloudFrontTarget(cdn))
+      new route53.ARecord(this, 'AliasA', { zone, recordName: domain, target })
+      new route53.AaaaRecord(this, 'AliasAaaa', { zone, recordName: domain, target })
+    }
     const clientDist = path.join(here, '../../../client/dist')
     new s3deploy.BucketDeployment(this, 'StorefrontFiles', {
       sources: [s3deploy.Source.asset(clientDist)],
@@ -176,7 +196,7 @@ export class WebStack extends cdk.Stack {
       distributionPaths: ['/*'],
     })
 
-    const url = `https://${cdn.distributionDomainName}`
+    const url = publicUrl ?? `https://${cdn.distributionDomainName}`
     new ssm.StringParameter(this, 'CmsUrlParam', { parameterName: ssmPath(config, 'agent', 'cms_url'), stringValue: url })
     new ssm.StringParameter(this, 'ClientUrlParam', { parameterName: ssmPath(config, 'agent', 'client_url'), stringValue: url })
     new cdk.CfnOutput(this, 'SiteUrl', { value: url })
