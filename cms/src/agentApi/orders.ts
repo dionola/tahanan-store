@@ -273,11 +273,11 @@ async function requireConfirmation(
   if (!token) {
     return signOrderConfirmation({ act, order: String(order.id), sid: identity.sid, fp: fingerprint(order, extra) })
   }
-  const claims = await verifyOrderConfirmation(token)
-  if (!claims || claims.act !== act || claims.order !== String(order.id) || claims.sid !== identity.sid) {
+  const claims = await verifyOrderConfirmation(token, identity.sid)
+  if (!claims || claims.act !== act || claims.order !== String(order.id)) {
     throw new AgentError('That confirmation is not valid or has expired. Please start again.', 409)
   }
-  if (claims.fp !== fingerprint(order, extra)) {
+  if (claims.fp !== fingerprint(order, extra).slice(0, 8)) {
     throw new AgentError('This order changed since you were asked to confirm. Please review it and start again.', 409)
   }
   return null

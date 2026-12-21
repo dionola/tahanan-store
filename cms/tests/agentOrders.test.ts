@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import { signOrderToken } from '../src/commerce/orderToken'
-import { newSessionId, signOrderConfirmation } from '../src/agentApi/identity'
+import { newSessionId, signOrderConfirmation, verifyOrderConfirmation } from '../src/agentApi/identity'
 import {
   cancelAgentOrder,
   changeOrderAddress,
@@ -199,6 +199,16 @@ describe('change shipping address (two-step)', () => {
     await expect(run(payload, { confirmationToken: 'junk' })).rejects.toThrow('not valid')
     const cancelToken = await signOrderConfirmation({ act: 'cancel', order: '5', sid: 's1', fp: 'x' })
     await expect(run(payload, { confirmationToken: cancelToken })).rejects.toThrow('not valid')
+  })
+
+  it('uses a compact confirmation token that expires after 5 to 10 minutes', async () => {
+    const t0 = Date.UTC(2026, 11, 21, 7, 0, 0)
+    const token = await signOrderConfirmation({ act: 'cancel', order: '71', sid: 'sess', fp: 'abcdef0123456789' }, t0)
+    expect(token.length).toBeLessThan(60)
+    expect(await verifyOrderConfirmation(token, 'sess', t0 + 60_000)).toEqual({ act: 'cancel', order: '71', fp: 'abcdef01' })
+    expect(await verifyOrderConfirmation(token, 'other', t0 + 60_000)).toBeNull()
+    expect(await verifyOrderConfirmation(token, 'sess', t0 + 11 * 60_000)).toBeNull()
+    expect(await verifyOrderConfirmation(`${token}.x`, 'sess', t0)).toBeNull()
   })
 
   it('refuses once the order is packed, shipped or cancelled', async () => {

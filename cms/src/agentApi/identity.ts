@@ -1,4 +1,4 @@
-import { randomBytes, timingSafeEqual } from 'crypto'
+import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
 
 import { jwtVerify, SignJWT } from 'jose'
 
@@ -90,23 +90,37 @@ export function validServiceToken(header: string | null): boolean {
 /** Short-lived, single-state confirmation for a destructive order action (see orders.ts). */
 export type OrderConfirmation = { act: 'cancel' | 'address'; order: string; sid: string; fp: string }
 
-export async function signOrderConfirmation(claims: OrderConfirmation): Promise<string> {
-  return new SignJWT({ ...claims, typ: 'order-confirm' })
-    .setProtectedHeader({ alg: 'HS256' })
-    .setIssuedAt()
-    .setExpirationTime('10m')
-    .sign(key())
+const CONFIRM_WINDOW_MS = 5 * 60_000 // a token is valid for this window and the next (5 to 10 minutes)
+
+function confirmMac(act: string, order: string, sid: string, fp: string, window: string): string {
+  return createHmac('sha256', key()).update([act, order, sid, fp, window].join('|')).digest('base64url').slice(0, 22)
 }
 
-export async function verifyOrderConfirmation(token: string): Promise<OrderConfirmation | null> {
-  try {
-    const { payload } = await jwtVerify(token, key(), { algorithms: ['HS256'] })
-    const { act, order, sid, fp } = payload as Record<string, unknown>
-    if (payload.typ !== 'order-confirm') return null
-    if ((act !== 'cancel' && act !== 'address') || typeof order !== 'string') return null
-    if (typeof sid !== 'string' || typeof fp !== 'string') return null
-    return { act, order, sid, fp }
-  } catch {
-    return null
-  }
+/**
+ * A compact token (about 45 characters) so the model can copy it back reliably; the long JWT it
+ * replaced was often mangled. Format: act.order.fingerprint.window.mac. The MAC binds it to the
+ * chat session, so it only works for the shopper who saw the preview.
+ */
+export async function signOrderConfirmation(claims: OrderConfirmation, now = Date.now()): Promise<string> {
+  const fp = claims.fp.slice(0, 8)
+  const window = Math.floor(now / CONFIRM_WINDOW_MS).toString(36)
+  const mac = confirmMac(claims.act, claims.order, claims.sid, fp, window)
+  return [claims.act === 'cancel' ? 'c' : 'a', claims.order, fp, window, mac].join('.')
+}
+
+/** The claims in a token that was issued for this session and is still fresh, else null. */
+export async function verifyOrderConfirmation(
+  token: string,
+  sid: string,
+  now = Date.now(),
+): Promise<Omit<OrderConfirmation, 'sid'> | null> {
+  const [kind, order, fp, window, mac, extra] = token.trim().split('.')
+  if (extra !== undefined || !order || !fp || !window || !mac || (kind !== 'c' && kind !== 'a')) return null
+  const act = kind === 'c' ? 'cancel' : 'address'
+  const age = Math.floor(now / CONFIRM_WINDOW_MS) - parseInt(window, 36)
+  if (!(age >= 0 && age <= 1)) return null
+  const expected = Buffer.from(confirmMac(act, order, sid, fp, window))
+  const given = Buffer.from(mac)
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null
+  return { act, order, fp }
 }
