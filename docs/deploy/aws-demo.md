@@ -31,3 +31,14 @@ The demo has no payment provider and no Google sign-in, so the CMS has three opt
 ## Known limits of the demo
 No Lambda concurrency caps (new-account quota is 10); CMS secrets are Lambda env vars; Turnstile
 and Google sign-in are off; no custom domain; real-model evals are manual (`evals-real.yml`).
+
+## Keeping the demo clean
+
+- After test runs, clear orders, carts, chats and notifications without touching the catalog,
+  knowledge base or search index: `pnpm --dir cms demo:reset-orders`, then `pnpm --dir cms stock:reset`
+  (set `DATABASE_URL` and `DATABASE_SSL_CA_FILE` for Aurora; the reset deletes row by row and takes minutes).
+- The NEW badge shows only for products created in the last 30 days. The imported catalog is all
+  created on import day, so for a believable demo backdate `products.created_at` (most products
+  45 to 345 days old, a handful of recent ones) with a one-off SQL update.
+- Deploy with `cdk deploy -e Dionola-Agent Dionola-Web ...` (`-e` = exclusively). Without it CDK also
+  deploys `Dionola-Data`, whose current template would replace the Aurora cluster (new master user name).
