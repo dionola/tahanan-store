@@ -128,7 +128,7 @@ sets them only when you deploy with `-c demoMode=true`. Never use that flag for 
 - The catalog is a recovered fixture of H&M-sourced products whose images are proxied from the source CDN; a real shop would host its own images.
 - The demo database is internet-reachable (TLS-only, no NAT or proxy, to stay near zero cost). CMS secrets are Lambda environment variables. There is no WAF, CloudFront logging or CloudFront response-headers policy in the stack.
 - Lambda function URLs are public by design (the browser streams chat directly); abuse protection is in the application layer.
-- Real-model results (Nova 2 Lite, Cohere, S3 Vectors) are in [docs/QUALITY.md](docs/QUALITY.md): search recall@5 on the live catalog is 0.989 over 94 queries (Taglish 0.875; paraphrase 0.375 before Nova 2 Lite query rewriting, 1.00 after, but that set has only 8 queries and I could read them while designing the prompt). Agent evals: RAG 0.97, citation 0.96, tool accuracy 0.94, injection, out-of-scope and groundedness 1.00; Nova judges its own answers and the labels changed between runs, so read these as indicative. CI evals still use the mock model.
+- The evaluation harness for search and the agent lives in `evals/` and [docs/QUALITY.md](docs/QUALITY.md). CI evals use the mock model.
 - No manual screen-reader pass has been done; automated axe checks only.
 - Alternative cloud targets (Azure, GCP, Vercel) were explored and removed; some provider adapters for them remain in the code, unused by the AWS deploy.
 
