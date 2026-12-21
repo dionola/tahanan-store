@@ -22,12 +22,27 @@ test.describe('stripe test-mode checkout', () => {
     await page.getByRole('button', { name: 'CONTINUE TO PAYMENT' }).click()
 
     await page.waitForURL(/checkout\.stripe\.com/, { timeout: 60_000 })
-    await page.locator('#email').fill('e2e@example.com').catch(() => undefined)
-    await page.locator('#cardNumber').fill('4242424242424242')
-    await page.locator('#cardExpiry').fill('12 / 34')
-    await page.locator('#cardCvc').fill('123')
-    await page.locator('#billingName').fill('E2E Customer')
-    await page.locator('.SubmitButton').click()
+    // The hosted page renders its fields inside Stripe-owned iframes (as of 2026), so find them by
+    // placeholder in whichever frame holds them instead of relying on element ids.
+    await page.waitForURL(/checkout\.stripe\.com/)
+    const find = async (pick: (f: import('@playwright/test').Frame) => import('@playwright/test').Locator, what: string) => {
+      const deadline = Date.now() + 40_000
+      while (Date.now() < deadline) {
+        for (const frame of page.frames()) {
+          const loc = pick(frame).first()
+          if (await loc.isVisible().catch(() => false)) return loc
+        }
+        await page.waitForTimeout(500)
+      }
+      throw new Error(`Stripe element not found: ${what}`)
+    }
+    const field = (placeholder: RegExp) => find((f) => f.getByPlaceholder(placeholder), String(placeholder))
+    await (await field(/you@example\.com/)).fill('e2e@example.com')
+    await (await field(/card number/i)).fill('4242424242424242')
+    await (await field(/MM \/ YY/)).fill('1234')
+    await (await field(/security code|cvc/i)).fill('123')
+    await (await field(/first and last name/i)).fill('E2E Customer')
+    await (await find((f) => f.getByRole('button', { name: /^Pay/ }), 'Pay button')).click()
 
     await page.waitForURL(/\/checkout\/return/, { timeout: 90_000 })
     await expect(page.getByText('ORDER CONFIRMED')).toBeVisible()
