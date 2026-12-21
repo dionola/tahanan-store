@@ -4,6 +4,8 @@ import { getPayload } from 'payload'
 import config from '../payload.config'
 import { searchPool } from '../search/db'
 
+// --keep-search: clear orders, carts and chats only (keeps the search index and the catalog).
+const keepSearch = process.argv.includes('--keep-search')
 const payload = await getPayload({ config })
 const collections = [
   'conversations',
@@ -37,6 +39,10 @@ for (const collection of collections) {
   console.log(`${collection}: ${deleted} deleted`)
 }
 
-await searchPool().query('TRUNCATE TABLE search.content_chunks')
-console.log('Demo data reset. Run `pnpm seed` and `pnpm --dir cms search:reindex`.')
+if (keepSearch) {
+  console.log('Orders, carts and chats cleared; catalog, knowledge base and search index kept.')
+} else {
+  await searchPool().query('TRUNCATE TABLE search.content_chunks')
+  console.log('Demo data reset. Run `pnpm seed` and `pnpm --dir cms search:reindex`.')
+}
 process.exit(0)

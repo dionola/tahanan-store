@@ -26,6 +26,7 @@
     "import:v1-orders": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/import-v1-orders.ts",
     "images:check": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/check-images.ts",
     "storefront:apply": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/apply-storefront.ts",
+    "demo:reset-orders": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/reset.ts --keep-search",
     "stock:reset": "cross-env NODE_OPTIONS=--no-deprecation tsx src/seed/reset-stock.ts",
     "channels:worker": "cross-env NODE_OPTIONS=--no-deprecation tsx src/channels/runWorker.ts"
   },
