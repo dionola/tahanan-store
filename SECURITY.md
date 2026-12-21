@@ -38,5 +38,5 @@ layers. Caps live in `agent/app/config.py`; the deployed values are set in `depl
 ## Practices
 - Secrets only in environment/SSM, never in git; `.env*` files are ignored (`.env.example` holds placeholders).
 - CI runs gitleaks, Semgrep, bandit, `pnpm audit`, `pip-audit` and Trivy (see [docs/QUALITY.md](docs/QUALITY.md)).
-- Dependencies are locked (`pnpm-lock.yaml`, `agent/uv.lock`, hashed `agent/requirements.lock.txt`); pnpm enforces a
+- Dependencies are locked (`pnpm-lock.yaml`, `agent/uv.lock`, both with hashes); pnpm enforces a
   7-day minimum release age, `trustPolicy: no-downgrade` and `blockExoticSubdeps`. GitHub Actions are pinned to commit SHAs.

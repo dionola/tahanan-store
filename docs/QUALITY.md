@@ -21,7 +21,7 @@ the final tree of this branch. "Pass" below means the command was run and exited
 | Agent types | `uv run mypy --config-file mypy.ini app` | pass | Fixed 2 `union-attr` errors in `_confirm_card` |
 | Function length | `python scripts/check_function_length.py agent/app agent/tests` | pass | <= 100 lines |
 | Agent tests + coverage | `uv run pytest --cov=app --cov-fail-under=90` | pass | 156 passed / 2 skipped without Postgres, 97.7%; with a pgvector container 158 passed, 99.3% |
-| Locked requirements | `uv export ... | diff - agent/requirements.lock.txt` | pass | Docker deps equal `uv.lock` |
+| Locked requirements | `docker build agent` | pass | The image installs from `uv.lock` (`--locked`, `--require-hashes`) |
 | CDK types and tests | `pnpm --dir deploy/aws lint && pnpm --dir deploy/aws test` | pass | 12 tests incl. new demo-switch test; needs `client/dist` (build the client first) |
 | CDK synth | `cdk synth -c budgetEmail=ci@example.com -q` | pass | Prints warnings, including the intentional public RDS endpoint (ADR 0014) |
 | Postgres migrations | `pnpm --dir cms migrate` on an empty pgvector:pg17 + `import:fixture`, `seed`, `search:index` | pass | 897 products, 1017 embedding jobs processed |
@@ -42,7 +42,7 @@ the final tree of this branch. "Pass" below means the command was run and exited
 | Semgrep | `semgrep scan --config p/default --config p/typescript --config p/python --config p/owasp-top-ten --error` | pass | Fixed `missing-user` in `deploy/aws/cms-lambda.Dockerfile` (now `USER node`, base image pinned by digest) and the dependabot cooldown finding |
 | bandit | `uvx bandit -r agent/app -ll` | pass | Low-severity only: two empty-string "passwords", one `random` use for jitter, one user-facing message containing the word "password". Accepted |
 | pnpm audit | `pnpm audit` (prod and dev) | pass, 0 vulnerabilities | Before: 19 (11 high), all via dev tooling. Fixed with `pnpm.overrides` (D124). The supply-chain policy (`minimumReleaseAge`, `trustPolicy: no-downgrade`, `blockExoticSubdeps`) is unchanged |
-| pip-audit | `uvx pip-audit -r agent/requirements.lock.txt --require-hashes --disable-pip` | **4 accepted** | `orjson 3.13.0` PYSEC-2026-4403..4406, no fixed version published. Ignored in CI by id with a note (D125); remove when fixed |
+| pip-audit | `uv export ... -o /tmp/req.txt`, then `uvx pip-audit -r /tmp/req.txt --require-hashes --disable-pip` | **4 accepted** | `orjson 3.13.0` PYSEC-2026-4403..4406, no fixed version published. Ignored in CI by id with a note (D125); remove when fixed |
 | Trivy config | `trivy config --severity HIGH,CRITICAL .` | pass | Dockerfiles and repo config |
 | Trivy filesystem | `trivy fs --scanners vuln,secret --severity HIGH,CRITICAL .` | pass | lockfiles and secrets |
 | Trivy on synthesized CloudFormation | `trivy config deploy/aws/cdk.out` | findings, non-gating | Fixed: SQS queues now SSE-encrypted, Aurora backup retention 7 days. Accepted with reason below |

@@ -8,11 +8,13 @@ updates:
     groups:
       payload: { patterns: ["payload", "@payloadcms/*"] }
       aws-cdk: { patterns: ["aws-cdk*", "constructs"] }
-  - package-ecosystem: pip
+  - package-ecosystem: uv   # updates agent/uv.lock, the only Python lock file
     directory: /agent
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
     cooldown: { default-days: 7 }
+    groups:
+      agent-minor: { update-types: ["minor", "patch"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

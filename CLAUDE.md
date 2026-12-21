@@ -25,16 +25,16 @@ Catalog fixture data and `cms/src/seed/` (they build the catalog content), and t
 | Agent complexity ≤ 5 | ruff `C901` (`max-complexity = 5` in `agent/pyproject.toml`) |
 | Functions ≤ 100 lines | `python scripts/check_function_length.py agent/app agent/tests` |
 | Agent tests ≥ 90% | `cd agent && uv run pytest --cov=app --cov-fail-under=90` (set `TEST_DATABASE_URL` to also test Postgres memory) |
-| Locked Docker deps | `agent/requirements.lock.txt` must equal `uv export --frozen --no-dev --no-emit-project` |
+| Locked Docker deps | `agent/Dockerfile` exports `agent/uv.lock` (`--locked`) and installs it with `--require-hashes`; CI builds the image and imports the app |
 | Secrets | gitleaks (history and tree) |
 | SAST | Semgrep `p/default,p/typescript,p/python,p/owasp-top-ten`; bandit on `agent/app` |
-| Python CVEs | `uvx pip-audit -r agent/requirements.lock.txt --require-hashes --disable-pip` |
+| Python CVEs | `uv export --project agent --locked --no-dev --no-emit-project --no-header --format requirements-txt -o /tmp/req.txt`, then `uvx pip-audit -r /tmp/req.txt --require-hashes --disable-pip` |
 | AWS IaC | `pnpm --filter deploy-aws test` and `cdk synth -c budgetEmail=ci@example.com -q` |
 | Accessibility | `e2e/a11y.spec.ts` (axe WCAG 2.2 A/AA; serious and critical fail) |
 | Lighthouse | `node scripts/quality/lighthouse.mjs` against `vite preview` (floors in the script) |
 | OWASP ZAP | `scripts/quality/zap.sh` (FAIL rules in `.zap/rules.tsv`) |
 
-After changing agent dependencies: `uv lock && uv export --frozen --no-dev --no-emit-project --no-header --format requirements-txt -o requirements.lock.txt`.
+After changing agent dependencies: `uv lock` (the Dockerfile installs from `uv.lock`).
 
 ## Project skills (`.claude/skills/`)
 `add-tool` (agent tool), `add-eval-case` (eval datasets), `add-endpoint` (CMS routes). Each ends with the gates its change must pass.

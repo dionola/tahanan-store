@@ -8,7 +8,7 @@ Four cheap checks that run on every pull request:
 | **gitleaks** | Did anyone commit a secret (API key, token, password), now or in history? |
 | **Semgrep** | Does the code contain a known-dangerous pattern (TLS checks off, path traversal, unpinned CI actions, root containers)? This is SAST: static application security testing. |
 | **pip-audit** / `pnpm audit` | Does any dependency version have a published vulnerability (CVE/PYSEC/GHSA)? |
-| **Lock files** (`uv.lock`, `requirements.lock.txt` with hashes, `pnpm-lock.yaml` + `--frozen-lockfile`) | Will CI and the Docker image install exactly the versions we tested, byte for byte? |
+| **Lock files** (`uv.lock` with hashes, `pnpm-lock.yaml` + `--frozen-lockfile`) | Will CI and the Docker image install exactly the versions we tested, byte for byte? |
 
 ## Why it's used here
 The audit found unpinned installs in the Dockerfile, `--no-frozen-lockfile` in CI and no secret

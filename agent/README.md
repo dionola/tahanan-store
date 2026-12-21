@@ -13,4 +13,4 @@ uv run uvicorn app.main:app --reload --port 8002
 Endpoints: `GET /health`, `POST /chat` (SSE), `POST /chat/sync`.
 
 Checks: `uv run ruff check app tests && uv run ruff format --check app tests && uv run mypy --config-file mypy.ini app && uv run pytest --cov=app --cov-fail-under=90`.
-After changing dependencies: `uv lock && uv export --frozen --no-dev --no-emit-project --no-header --format requirements-txt -o requirements.lock.txt` (the Dockerfile installs that hashed file).
+After changing dependencies: `uv lock` (the Dockerfile exports it to hashed requirements and installs those).
