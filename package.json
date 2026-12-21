@@ -1,0 +1,57 @@
+{
+  "name": "tahanan",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "packageManager": "pnpm@10.27.0",
+  "scripts": {
+    "dev:client": "pnpm --dir client dev",
+    "dev:cms": "pnpm --dir cms dev",
+    "build:client": "pnpm --dir client build",
+    "build:cms": "pnpm --dir cms build",
+    "seed": "pnpm --dir cms seed",
+    "demo:reset": "pnpm --dir cms demo:reset",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:e2e": "playwright test",
+    "eval:search": "node evals/search/run.mjs",
+    "eval:agent": "uv run --directory agent python -m app.evals.runner",
+    "dev:agent": "cd agent && .venv/bin/uvicorn app.main:app --reload --port 8002",
+    "test:agent": "cd agent && .venv/bin/pytest -q",
+    "lint:agent": "cd agent && .venv/bin/ruff check app tests && .venv/bin/mypy --config-file mypy.ini app",
+    "eval:compare": "uv run --directory agent python -m app.evals.compare"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "@tailwindcss/oxide",
+      "unrs-resolver"
+    ],
+    "overrides": {
+      "browserslist": "^4.28.7",
+      "cross-spawn": "^7.1.1",
+      "dompurify": "^3.5.1",
+      "happy-dom": "^21.0.4",
+      "js-yaml": "^4.3.2",
+      "nanoid": "^3.3.18",
+      "postcss": "^8.5.23",
+      "source-map-js": "^1.2.2",
+      "vite": "^7.3.7",
+      "esbuild": "^0.25.0",
+      "baseline-browser-mapping": "^2.11.0",
+      "brace-expansion@<2": "^1.1.21",
+      "brace-expansion@>=4": "^5.0.12",
+      "minimatch@>=7 <11.0.8": "^11.0.8",
+      "zod@<4.6.6": "^4.6.6",
+      "semver@>=7 <7.8.6": "^7.8.6",
+      "semver@>=6 <6.3.2": "^6.3.2",
+      "@babel/core@<7.29.6": "^7.29.6"
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

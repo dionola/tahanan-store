@@ -1,0 +1,11 @@
+# Only the lock file and app/ go into the image (see Dockerfile).
+.venv
+tests
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.coverage
+htmlcov
+**/__pycache__
+.env
+.env.*

@@ -1,0 +1,9 @@
+packages:
+  - client
+  - cms
+  - deploy/aws
+
+# Supply-chain hardening (see docs/DECISIONS.md D7)
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+blockExoticSubdeps: true

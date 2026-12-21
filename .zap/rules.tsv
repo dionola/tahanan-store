@@ -1,0 +1,20 @@
+# OWASP ZAP baseline rules (scripts/quality/zap.sh). FAIL = must stay fixed; WARN = reported;
+# IGNORE = accepted, with the reason. Format: <rule id>\t<FAIL|WARN|IGNORE>\t<note>
+10038	FAIL	Content Security Policy header not set
+10020	FAIL	Missing anti-clickjacking header
+10021	FAIL	X-Content-Type-Options header missing
+10063	FAIL	Permissions-Policy header not set
+10037	FAIL	Server leaks X-Powered-By
+10036	FAIL	Server leaks version via Server header
+10010	FAIL	Cookie without HttpOnly flag
+10054	FAIL	Cookie without SameSite attribute
+10017	FAIL	Cross-domain JavaScript source file inclusion
+10098	FAIL	Cross-domain misconfiguration (CORS)
+10023	FAIL	Information disclosure: debug error messages
+90022	FAIL	Application error disclosure
+10062	FAIL	PII disclosure
+10055	WARN	CSP issues: storefront keeps style-src 'unsafe-inline' (Radix, Google sign-in); CMS admin CSP limits framing/plugins/base only (ADR 0015)
+90004	WARN	COEP/COOP/CORP: COEP would block Google/Turnstile iframes; COOP same-origin-allow-popups for Google sign-in; no CORP on the CMS (storefront loads its images)
+10109	IGNORE	Modern web application (informational)
+10049	IGNORE	Cacheability (informational)
+10027	IGNORE	Suspicious comments in framework bundles (informational)

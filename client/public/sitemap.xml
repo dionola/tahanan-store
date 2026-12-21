@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://tahanan.example/</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://tahanan.example/about</loc></url>
+  <url><loc>https://tahanan.example/shipping</loc></url>
+  <url><loc>https://tahanan.example/returns</loc></url>
+  <url><loc>https://tahanan.example/contact</loc></url>
+</urlset>

@@ -1,0 +1,19 @@
+# Repo-root build context (cms/Dockerfile). The agent image uses agent/.dockerignore.
+**/node_modules
+**/.next
+**/dist
+**/coverage
+**/.venv
+**/__pycache__
+**/.env
+**/.env.*
+!**/.env.example
+**/media
+.git
+agent
+evals/results
+test-results
+playwright-report
+deploy/aws/cdk.out
+deploy/**/.terraform
+deploy/**/*.tfstate*

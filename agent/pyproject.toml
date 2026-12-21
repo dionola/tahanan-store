@@ -1,0 +1,57 @@
+[project]
+name = "ph-commerce-agent"
+version = "0.1.0"
+description = "LangGraph shopping assistant for tahanan"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.120",
+  "uvicorn[standard]>=0.34.0",
+  "pydantic>=2.10.0",
+  "pydantic-settings>=2.7.0",
+  "httpx>=0.28.0",
+  "langgraph>=0.2.60",
+  "boto3>=1.35.0",
+  "python-dotenv>=1.0.0",
+  "langfuse>=2.57.0",
+  "openai>=3.65.0",
+  "google-genai>=3.7.0",
+  "langgraph-checkpoint-postgres>=3.2.1",
+  "psycopg[binary]>=3.3.9",
+  "pyjwt>=2.15.1",
+  "sentry-sdk[fastapi]>=2.77.0,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.25.0",
+  "respx>=0.22.0",
+  "ruff>=0.9.0",
+  "mypy>=1.14.0",
+  "pytest-cov>=6.0.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "C901", "PLR0915"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 5
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+# Startup target: FastAPI on Vercel (deploy/startup).
+[tool.vercel]
+entrypoint = "app.main:app"

@@ -1,0 +1,10 @@
+# Generated or vendored content
+pnpm-lock.yaml
+agent/uv.lock
+agent/requirements.lock.txt
+cms/src/migrations/
+cms/src/payload-types.ts
+cms/src/app/(payload)/admin/importMap.js
+# Local one-off catalog import/seed tools; they create the catalog content that v2 must not
+# change, and never run in a deployed app (docs/DECISIONS.md D8).
+cms/src/seed/
