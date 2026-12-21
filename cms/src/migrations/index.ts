@@ -13,6 +13,8 @@ import * as migration_20261205_vector_search from './20261205_vector_search';
 import * as migration_20261206_title_trigram from './20261206_title_trigram';
 import * as migration_20261206_channel_jobs from './20261206_channel_jobs';
 
+import * as migration_20261222_color_variants from './20261222_color_variants';
+
 export const migrations = [
   {
     up: migration_20261204_084607_initial.up,
@@ -83,5 +85,10 @@ export const migrations = [
     up: migration_20261206_channel_jobs.up,
     down: migration_20261206_channel_jobs.down,
     name: '20261206_channel_jobs',
+  },
+  {
+    up: migration_20261222_color_variants.up,
+    down: migration_20261222_color_variants.down,
+    name: '20261222_color_variants',
   },
 ];

@@ -15,7 +15,7 @@ export function ProductCard({ product }: { product: ChatProduct }) {
   const add = async () => {
     setState('adding')
     try {
-      await addItem(String(product.id), 1)
+      await addItem(String(product.id), 1, product.variantId)
       setState('added')
     } catch {
       setState('failed')
@@ -40,6 +40,7 @@ export function ProductCard({ product }: { product: ChatProduct }) {
           <p className="line-clamp-2 min-h-[2rem] text-[11px] font-bold uppercase leading-tight tracking-wider">
             {product.title}
           </p>
+          {product.color && <p className="text-[10px] text-muted-foreground">{product.color}</p>}
           <p className="text-xs">
             <span className="font-bold">{product.price}</span>
             {product.compareAtPrice && (

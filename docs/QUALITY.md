@@ -24,7 +24,7 @@ the final tree of this branch. "Pass" below means the command was run and exited
 | Locked requirements | `docker build agent` | pass | The image installs from `uv.lock` (`--locked`, `--require-hashes`) |
 | CDK types and tests | `pnpm --dir deploy/aws lint && pnpm --dir deploy/aws test` | pass | 12 tests incl. new demo-switch test; needs `client/dist` (build the client first) |
 | CDK synth | `cdk synth -c budgetEmail=ci@example.com -q` | pass | Prints warnings, including the intentional public RDS endpoint (ADR 0014) |
-| Postgres migrations | `pnpm --dir cms migrate` on an empty pgvector:pg17 + `import:fixture`, `seed`, `search:index` | pass | 897 products, 1017 embedding jobs processed |
+| Postgres migrations | `pnpm --dir cms migrate` on an empty pgvector:pg17 + `import:fixture`, `seed`, `search:index` | pass | 300 products (897 source rows), embedding jobs processed |
 | End-to-end | `pnpm test:e2e` (Playwright, Chromium, local stack, mock model) | **17 of 18 pass** | `catalog-search.spec.ts` fails: proxied catalog images do not load in this environment (they depend on the external image host). Unrelated to the code under test; not fixed |
 | Accessibility | `e2e/a11y.spec.ts` (axe WCAG 2.2 A/AA) | pass | part of the e2e run above |
 | Lighthouse / OWASP ZAP | `scripts/quality/lighthouse.mjs`, `scripts/quality/zap.sh` | **not run** | CI-only (needs the production build served and Docker ZAP image) |

@@ -4,7 +4,7 @@ export async function addFirstProduct(page: Page) {
   await addProduct(page, TEST_PRODUCT_SLUG)
 }
 
-export const TEST_PRODUCT_SLUG = 'wool-blend-throw-38'
+export const TEST_PRODUCT_SLUG = 'wool-blend-throw-261'
 
 export async function addProduct(page: Page, slug: string) {
   await page.goto(`/product/${slug}`)

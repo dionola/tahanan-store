@@ -16,6 +16,8 @@ export type VariantInput = {
   name?: string | null
   priceCentavos?: number | null
   stock?: number | null
+  sku?: string | null
+  color?: string | null
 }
 
 export type ProductInput = {
@@ -26,7 +28,7 @@ export type ProductInput = {
   priceCentavos?: number | null
   variants?: VariantInput[] | null
   compareAtCentavos?: number | null
-  externalImages?: Array<{ url?: string | null; isMain?: boolean | null }> | null
+  externalImages?: Array<{ url?: string | null; isMain?: boolean | null; variantSku?: string | null }> | null
   images?: Array<{ url?: string | null } | number> | null
 }
 
@@ -44,10 +46,14 @@ export function externalImageUrl(base: string, raw: string): string {
   return `${base}/api/store/image?url=${encodeURIComponent(raw)}`
 }
 
-export function productImageUrl(product: ProductInput): string | null {
+/** The card photo; with a SKU, the photo of that color when there is one. */
+export function productImageUrl(product: ProductInput, sku?: string | null): string | null {
   const base = cmsBase()
   const external = (product.externalImages ?? []).filter((image) => image?.url)
-  const main = external.find((image) => image.isMain) ?? external[0]
+  const main =
+    (sku ? external.find((image) => image.variantSku === sku) : undefined) ??
+    external.find((image) => image.isMain) ??
+    external[0]
   if (main?.url) {
     return /^https?:\/\//.test(main.url)
       ? externalImageUrl(base, main.url)

@@ -1,20 +1,23 @@
 import { ProductCard } from "./ProductCard"
 import { ProductListItem } from "./ProductListItem"
-import type { Product } from "../../types/product"
+import type { Product, ProductVariant } from "../../types/product"
+import type { ColorHint } from "../../types/variants"
 
 interface ProductGridContentProps {
   products: Product[]
   viewMode: "grid" | "list"
+  colorHint?: ColorHint
   isAuthenticated: boolean
   wishlistProductIds: Set<string>
   pendingCartProductIds: Set<string>
   onToggleWishlist: (event: React.MouseEvent, productId: string) => void
-  onAddToCart: (product: Product, quantity?: number) => void
+  onAddToCart: (product: Product, quantity?: number, variant?: ProductVariant) => void
 }
 
 export function ProductGridContent({
   products,
   viewMode,
+  colorHint,
   isAuthenticated,
   wishlistProductIds,
   pendingCartProductIds,
@@ -26,8 +29,9 @@ export function ProductGridContent({
       {products.map((product) =>
         viewMode === "grid" ? (
           <ProductCard
-            key={product.id}
+            key={`${product.id}-${colorHint?.family ?? ""}-${colorHint?.search ?? ""}`}
             product={product}
+            colorHint={colorHint}
             isAuthenticated={isAuthenticated}
             isWishlisted={wishlistProductIds.has(product.id)}
             isAddingToCart={pendingCartProductIds.has(product.id)}
@@ -36,8 +40,9 @@ export function ProductGridContent({
           />
         ) : (
           <ProductListItem
-            key={product.id}
+            key={`${product.id}-${colorHint?.family ?? ""}-${colorHint?.search ?? ""}`}
             product={product}
+            colorHint={colorHint}
             isAuthenticated={isAuthenticated}
             isWishlisted={wishlistProductIds.has(product.id)}
             isAddingToCart={pendingCartProductIds.has(product.id)}

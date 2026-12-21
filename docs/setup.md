@@ -62,7 +62,8 @@ pnpm seed
 pnpm --dir cms search:index
 ```
 
-The fixture contains the 897-product v1 catalog with its external image URLs and no
+The fixture contains the 897-row v1 catalog, imported as 300 products with their colors as variants
+(`cms/src/seed/fixtures/catalog-groups.json`), with its external image URLs and no
 customer data. It is the same catalog the search eval is scored against.
 
 To populate the admin dashboard with the v1 order history, run the order importer after

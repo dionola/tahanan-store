@@ -140,12 +140,12 @@ function absolute(url: string | null | undefined): string | null {
   return /^https?:\/\//.test(url) ? url : `${cmsUrl()}${url.startsWith('/') ? '' : '/'}${url}`
 }
 
-function productImage(product: Doc): string | null {
+function productImage(product: Doc, sku: string): string | null {
   const images = Array.isArray(product.images) ? (product.images as unknown[]) : []
   const media = images.find((entry) => entry && typeof entry === 'object') as { url?: string } | undefined
   if (media?.url) return absolute(media.url)
-  const external = Array.isArray(product.externalImages) ? (product.externalImages as Array<{ url?: string; isMain?: boolean }>) : []
-  const raw = (external.find((entry) => entry.isMain) ?? external[0])?.url
+  const external = Array.isArray(product.externalImages) ? (product.externalImages as Array<{ url?: string; isMain?: boolean; variantSku?: string }>) : []
+  const raw = (external.find((entry) => entry.variantSku === sku) ?? external.find((entry) => entry.isMain) ?? external[0])?.url
   // External catalog images go through the CMS image proxy (hotlinking is blocked by the source).
   return raw ? externalImageUrl(cmsUrl(), raw) : null
 }
@@ -168,7 +168,7 @@ export function orderCard(order: Doc) {
     return {
       title: variant && variant !== 'Default' ? `${title} (${variant})` : title,
       qty: Number(item.quantity ?? 0),
-      image: productImage(product),
+      image: productImage(product, String(item.sku ?? '')),
       url: product.slug ? `${clientUrl()}/product/${String(product.slug)}` : null,
     }
   })

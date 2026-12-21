@@ -17,6 +17,9 @@ export interface ProductVariant {
   stock: number
   isDefault?: boolean
   options?: Array<{ name: string; value: string }>
+  color?: string
+  colorFamily?: string
+  swatch?: string
 }
 
 export interface PayloadCategory {
@@ -44,7 +47,7 @@ export interface PayloadProduct {
   featured?: boolean
   createdAt: string
   images?: PayloadMedia[]
-  externalImages?: Array<{ url: string; isMain?: boolean }>
+  externalImages?: Array<{ url: string; isMain?: boolean; variantSku?: string | null }>
   variants?: ProductVariant[]
   category?: PayloadCategory | string | null
   brand?: PayloadBrand | string | null
@@ -56,6 +59,8 @@ export interface ProductImage {
   url: string
   is_main: boolean
   alt?: string
+  /** SKU of the color this photo shows. */
+  variantSku?: string
 }
 
 export interface Product {
@@ -109,6 +114,7 @@ export function toProduct(doc: PayloadProduct): Product {
       url: imageURL(image.url),
       is_main: Boolean(image.isMain) || index === 0,
       alt: doc.title,
+      variantSku: image.variantSku ?? undefined,
     }))
     .sort((left, right) => Number(right.is_main) - Number(left.is_main))
   const images = externalImages.length > 0 ? externalImages : mediaImages
@@ -147,6 +153,8 @@ export interface Category {
   slug: string
   description?: string | null
   image?: PayloadMedia | null
+  parent?: { id: string | number } | string | number | null
+  sortOrder?: number
 }
 
 export interface Banner {

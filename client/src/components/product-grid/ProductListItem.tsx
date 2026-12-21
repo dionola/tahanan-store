@@ -1,33 +1,43 @@
+import { useState } from "react"
 import { Link } from "react-router-dom"
 import { Heart, Loader2 } from "lucide-react"
 import { ProductImage } from "../ProductImage"
 import { ProductStatusBadge } from "../ProductStatusBadge"
 import { formatCurrency } from "../../lib/currency"
-import type { Product } from "../../types/product"
+import type { Product, ProductVariant } from "../../types/product"
+import { type ColorHint, colorVariants, pickVariant, productPath, variantImages } from "../../types/variants"
+import { ColorDots } from "./ColorDots"
 
 interface ProductListItemProps {
   product: Product
+  /** Color the shopper filtered by or typed; the card opens on it. */
+  colorHint?: ColorHint
   isAuthenticated: boolean
   isWishlisted: boolean
   isAddingToCart: boolean
   onToggleWishlist: (event: React.MouseEvent, productId: string) => void
-  onAddToCart: (product: Product, quantity?: number) => void
+  onAddToCart: (product: Product, quantity?: number, variant?: ProductVariant) => void
 }
 
 export function ProductListItem({
   product,
+  colorHint,
   isAuthenticated,
   isWishlisted,
   isAddingToCart,
   onToggleWishlist,
   onAddToCart,
 }: ProductListItemProps) {
+  const [chosen, setChosen] = useState<ProductVariant>()
+  const variant = chosen ?? pickVariant(product, colorHint)
+  const image = variantImages(product, variant)[0]
+  const inStock = variant ? variant.stock > 0 : product.inStock
   return (
     <div className="group flex gap-8 border-b border-border pb-8">
-      <Link to={`/product/${product.slug}`} className="flex-shrink-0 w-48 h-64 overflow-hidden bg-secondary relative group/image">
+      <Link to={productPath(product, variant)} className="flex-shrink-0 w-48 h-64 overflow-hidden bg-secondary relative group/image">
         <ProductImage
-          src={product.mainImage}
-          alt={product.name}
+          src={image}
+          alt={variant?.color ? `${product.name}, ${variant.color}` : product.name}
           className="w-full h-full object-cover group-hover:scale-105 transition-all duration-700 ease-out"
         />
         <ProductStatusBadge statuses={product.statuses || []} />
@@ -51,7 +61,7 @@ export function ProductListItem({
       </Link>
       <div className="flex-1 flex flex-col justify-between">
         <div>
-          <Link to={`/product/${product.slug}`} className="block">
+          <Link to={productPath(product, variant)} className="block">
             <h3 className="text-2xl font-bold uppercase tracking-tight group-hover:underline decoration-2 underline-offset-4 mb-2">
               {product.name}
             </h3>
@@ -64,19 +74,25 @@ export function ProductListItem({
               </p>
             )}
           </Link>
+          <ColorDots
+            productName={product.name}
+            variants={colorVariants(product)}
+            selectedId={variant?.id}
+            onSelect={setChosen}
+          />
         </div>
         <div className="flex items-center justify-between">
-          <p className="font-bold text-2xl tracking-tighter">{formatCurrency(product.price)}</p>
+          <p className="font-bold text-2xl tracking-tighter">{formatCurrency(variant?.priceCentavos ?? product.price)}</p>
           <button
             onClick={(event) => {
               event.preventDefault()
-              if (!product.inStock || isAddingToCart) return
-              onAddToCart(product, 1)
+              if (!inStock || isAddingToCart) return
+              onAddToCart(product, 1, variant)
             }}
-            disabled={!product.inStock || isAddingToCart}
+            disabled={!inStock || isAddingToCart}
             className="bg-black text-white px-6 py-2 text-xs font-bold uppercase tracking-widest hover:bg-zinc-800 transition-colors disabled:bg-zinc-300 disabled:text-zinc-500 disabled:cursor-not-allowed"
           >
-            {isAddingToCart ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : product.inStock ? "Add to Cart" : "Out of Stock"}
+            {isAddingToCart ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : inStock ? "Add to Cart" : "Out of Stock"}
           </button>
         </div>
       </div>

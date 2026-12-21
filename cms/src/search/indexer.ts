@@ -19,7 +19,9 @@ type ProductDoc = {
   id: number
   title?: string
   slug?: string
+  status?: string
   description?: string
+  variants?: Array<{ color?: string | null; colorFamily?: string | null }>
   tags?: Array<{ tag?: string }>
   brand?: { name?: string } | number
   category?: { title?: string } | number
@@ -38,6 +40,15 @@ type TextDoc = {
   category?: string
 }
 
+/** "Colors: Sage green, Burnt orange", plus the family when the name does not say it. */
+export function colorText(variants: ProductDoc['variants']): string | undefined {
+  const names = (variants ?? []).flatMap(({ color, colorFamily }) => {
+    if (!color) return []
+    return !colorFamily || color.toLowerCase().includes(colorFamily.toLowerCase()) ? [color] : [`${color} (${colorFamily.toLowerCase()})`]
+  })
+  return names.length > 0 ? `Colors: ${[...new Set(names)].join(', ')}` : undefined
+}
+
 function productChunks(product: ProductDoc): Chunk[] {
   const brand = typeof product.brand === 'object' ? product.brand?.name : undefined
   const category = typeof product.category === 'object' ? product.category?.title : undefined
@@ -45,6 +56,7 @@ function productChunks(product: ProductDoc): Chunk[] {
   const text = [
     product.title,
     product.description,
+    colorText(product.variants),
     category,
     brand,
     tags,
@@ -111,7 +123,8 @@ async function loadChunks(
       depth: 1,
       overrideAccess: true,
     })) as unknown as ProductDoc | null
-    return product ? productChunks(product) : []
+    // Archived and draft products never show in search, so they must not take up result slots.
+    return product?.status === 'published' ? productChunks(product) : []
   }
   const collection =
     sourceType === 'faq' ? 'faqs' : sourceType === 'policy' ? 'policies' : 'pages'

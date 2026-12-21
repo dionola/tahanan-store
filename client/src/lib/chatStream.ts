@@ -13,6 +13,9 @@ export interface ChatProduct {
   compareAtPrice?: string
   inStock: boolean
   image?: string | null
+  /** The color shown on the card, when the shopper asked for one. */
+  variantId?: string
+  color?: string
 }
 
 export interface ChatOrderItem {

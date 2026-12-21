@@ -29,7 +29,7 @@ describe('ProductCards', () => {
     const link = screen.getByRole('link', { name: /Abaca Basket, ₱1,250.00/ })
     expect(link.getAttribute('href')).toBe('/product/abaca-basket')
     fireEvent.click(screen.getByRole('button', { name: 'Add Abaca Basket to bag' }))
-    expect(addItem).toHaveBeenCalledWith('7', 1)
+    expect(addItem).toHaveBeenCalledWith('7', 1, undefined)
     expect(await screen.findByText('Added')).toBeTruthy()
     expect((screen.getByRole('button', { name: 'Add Sold Out to bag' }) as HTMLButtonElement).disabled).toBe(true)
   })

@@ -10,7 +10,7 @@ import path from 'node:path'
 const LIGHTHOUSE = 'lighthouse@13.6.0' // pinned; ≥7 days old (D7)
 const BASE_URL = (process.env.BASE_URL ?? 'http://localhost:5174').replace(/\/$/, '')
 const OUT_DIR = process.env.LH_OUT ?? 'test-results/lighthouse'
-const PAGES = { home: '/', product: '/product/wool-blend-throw-38', about: '/about', checkout: '/checkout' }
+const PAGES = { home: '/', product: '/product/wool-blend-throw-261', about: '/about', checkout: '/checkout' }
 // Performance is recorded, gated loosely: CI runners and laptops vary a lot.
 export const FLOORS = { performance: 0.6, accessibility: 0.95, 'best-practices': 0.9, seo: 0.9 }
 

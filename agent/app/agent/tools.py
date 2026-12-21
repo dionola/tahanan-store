@@ -1,7 +1,8 @@
-"""The assistant's 10 tools. Arguments are Pydantic models with extra="forbid"; identity is
+"""The assistant's tools. Arguments are Pydantic models with extra="forbid"; identity is
 never an argument: it travels in the CMS client's headers (see cms.py)."""
 
 import json
+import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
@@ -19,7 +20,14 @@ class Args(BaseModel):
 
 
 class SearchArgs(Args):
-    query: str = Field(min_length=1, max_length=200, description="What the shopper is looking for")
+    query: str = Field(
+        min_length=1,
+        max_length=200,
+        description=(
+            "The product the shopper wants, in their own words, with the color if they named one "
+            "('green lamp', 'ilaw'). Leave out prices and filler words."
+        ),
+    )
     max_results: int = Field(default=5, ge=1, le=8)
     max_price_php: int | None = Field(
         default=None, ge=1, le=1_000_000, description="Upper price limit in pesos, if given"
@@ -152,21 +160,37 @@ def _media_image(images: list[Any], base: str) -> str | None:
     return urls[0] if urls[0].startswith("http") else f"{base}{urls[0]}"
 
 
-def _image_url(doc: dict[str, Any]) -> str | None:
+def _asked_variant(doc: dict[str, Any], query: str) -> dict[str, Any] | None:
+    """The variant whose color the shopper named, in stock if possible."""
+    words = set(re.findall(r"[a-z]{3,}", query.lower().replace("grey", "gray")))
+    best: dict[str, Any] | None = None
+    best_score = (0, False)
+    for variant in doc.get("variants") or []:
+        named = f"{variant.get('color') or ''} {variant.get('colorFamily') or ''}".lower()
+        hits = len(words & set(re.findall(r"[a-z]{3,}", named)))
+        score = (hits, int(variant.get("stock") or 0) > 0)
+        if hits and score > best_score:
+            best, best_score = variant, score
+    return best
+
+
+def _image_url(doc: dict[str, Any], sku: str | None = None) -> str | None:
     """Absolute card image URL, same preference order as the storefront (legacy external
     images through the CMS proxy first, then the first uploaded media file)."""
     base = settings.cms_url.rstrip("/")
     direct = doc.get("image")
     if isinstance(direct, str) and direct:
         return direct
-    return _external_image(doc.get("externalImages") or [], base) or _media_image(
-        doc.get("images") or [], base
-    )
+    external = doc.get("externalImages") or []
+    own = [i for i in external if sku and isinstance(i, dict) and i.get("variantSku") == sku]
+    return _external_image(own or external, base) or _media_image(doc.get("images") or [], base)
 
 
-def _product_card(doc: dict[str, Any]) -> dict[str, Any]:
+def _product_card(doc: dict[str, Any], query: str = "") -> dict[str, Any]:
     slug = str(doc.get("slug", ""))
-    cents = int(doc.get("priceCentavos") or 0)
+    variant = _asked_variant(doc, query)
+    cents = int((variant or doc).get("priceCentavos") or 0)
+    colors = [v["color"] for v in doc.get("variants") or [] if v.get("color")]
     card: dict[str, Any] = {
         "id": doc.get("id"),
         "title": doc.get("title"),
@@ -175,8 +199,16 @@ def _product_card(doc: dict[str, Any]) -> dict[str, Any]:
         "price": peso(cents),
         "priceCentavos": cents,
         "inStock": bool(doc.get("inStock")),
-        "image": _image_url(doc),
+        "image": _image_url(doc, str(variant["sku"]) if variant and variant.get("sku") else None),
     }
+    if len(colors) > 1:
+        card["colors"] = colors[:12]
+    if variant:
+        color = str(variant["color"])
+        card["color"] = color
+        card["variantId"] = str(variant.get("id") or "")
+        card["inStock"] = int(variant.get("stock") or 0) > 0
+        card["url"] += "?color=" + re.sub(r"[^a-z0-9]+", "-", color.lower()).strip("-")
     compare = int(doc.get("compareAtCentavos") or 0)
     if compare > cents:
         card["compareAtPrice"] = peso(compare)
@@ -188,7 +220,7 @@ def _cite(items: list[dict[str, Any]], limit: int = 3) -> list[dict[str, str]]:
 
 
 def _dedupe_variants(cards: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
-    """The catalog lists colour/size variants as separate products: keep one per title+price."""
+    """Different products can share a title and price: keep one of each so results stay varied."""
     seen: set[tuple[str, int]] = set()
     out: list[dict[str, Any]] = []
     for card in cards:
@@ -208,7 +240,9 @@ async def search_products(args: SearchArgs, cms: CmsClient) -> ToolOutcome:
         if php is not None:
             params[key] = php * 100
     body = await cms.request("GET", "/api/store/search", params=params)
-    products = _dedupe_variants([_product_card(d) for d in body.get("docs", [])], args.max_results)
+    products = _dedupe_variants(
+        [_product_card(d, args.query) for d in body.get("docs", [])], args.max_results
+    )
     return ToolOutcome(
         {"products": products, "count": len(products)}, _cite(products), cards=products
     )

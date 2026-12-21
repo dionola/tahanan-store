@@ -11,7 +11,7 @@ test('a submitted review stays hidden until an admin approves it', async ({ page
   const reviewTitle = `Lovely finish ${Date.now()}`
 
   await signInMock(page, email)
-  await page.goto('/product/3-pack-glass-mini-vases-999')
+  await page.goto('/product/3-pack-glass-mini-vases-980')
   await expect(page.getByRole('heading', { name: /3-pack glass mini vases/i })).toBeVisible()
 
   await page.getByRole('button', { name: '5 stars' }).click()

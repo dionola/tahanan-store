@@ -1,47 +1,67 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { Category } from '../../types/product'
-import { CategoryFilter, VISIBLE_CHIPS } from './CategoryFilter'
+import { CategoryFilter } from './CategoryFilter'
+import { ColorFilter } from './ColorFilter'
 
-const make = (n: number): Category[] =>
-  Array.from({ length: n }, (_, i) => ({ id: String(i + 1), title: `Cat ${i + 1}`, slug: `cat-${i + 1}` }) as Category)
+afterEach(cleanup)
+
+const categories = [
+  { id: 1, title: 'Lighting', slug: 'lighting' },
+  { id: 2, title: 'Table lamps', slug: 'table-lamps', parent: 1 },
+  { id: 3, title: 'Floor lamps', slug: 'floor-lamps', parent: 1 },
+  { id: 4, title: 'Bath', slug: 'bath' },
+] as unknown as Category[]
+
+function show(selected?: string, counts: Record<string, number> = { '2': 5, '3': 4 }) {
+  const onSelect = vi.fn()
+  render(<CategoryFilter categories={categories} counts={counts} selectedCategory={selected} onSelect={onSelect} />)
+  return onSelect
+}
 
 describe('CategoryFilter', () => {
-  it('shows All plus counted chips, hides empty categories, and reports selection', () => {
+  it('starts with departments only and hides empty ones', () => {
+    const onSelect = show()
+    expect(screen.getByRole('button', { name: 'All 9' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByRole('button', { name: /Bath/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Table lamps/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Lighting 9' }))
+    expect(onSelect).toHaveBeenCalledWith('lighting')
+  })
+
+  it('opens the department of a chosen type, and a second press returns to the department', () => {
+    const onSelect = show('table-lamps')
+    const types = screen.getByRole('group', { name: 'Types of Lighting' })
+    const chosen = within(types).getByRole('button', { name: 'Table lamps 5' })
+    expect(chosen).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Lighting 9' })).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(chosen)
+    expect(onSelect).toHaveBeenCalledWith('lighting')
+    fireEvent.click(within(types).getByRole('button', { name: 'Floor lamps 4' }))
+    expect(onSelect).toHaveBeenLastCalledWith('floor-lamps')
+  })
+
+  it('keeps the chosen department visible when a color leaves it empty', () => {
+    show('bath')
+    expect(screen.getByRole('button', { name: /Bath/ })).toBeVisible()
+  })
+})
+
+describe('ColorFilter', () => {
+  it('offers the colors in stock of the current category and toggles', () => {
     const onSelect = vi.fn()
-    render(
-      <CategoryFilter
-        categories={make(3)}
-        counts={{ "1": 5, "2": 9 }}
-        selectedCategory="cat-1"
-        onSelect={onSelect}
-      />,
-    )
-    expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'false')
-    expect(screen.queryByRole('button', { name: /^Cat 30/ })).toBeNull()
-    expect(screen.getByRole('button', { name: /^Cat 15/ })).toHaveAttribute('aria-pressed', 'true')
-    // busiest first: Cat 2 (9) before Cat 1 (5); textContent includes the count
-    const labels = screen.getAllByRole('button').map((b) => b.textContent)
-    expect(labels.indexOf('Cat 29')).toBeLessThan(labels.indexOf('Cat 15'))
-    fireEvent.click(screen.getByRole('button', { name: /^Cat 29/ }))
-    expect(onSelect).toHaveBeenCalledWith('cat-2')
-    fireEvent.click(screen.getByRole('button', { name: /^Cat 15/ }))
-    expect(onSelect).toHaveBeenCalledWith(undefined)
-    fireEvent.click(screen.getByRole('button', { name: /^All/ }))
+    const { rerender } = render(<ColorFilter counts={{ Green: 3 }} onSelect={onSelect} />)
+    expect(screen.queryByRole('button', { name: /Red/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Green, 3 products' }))
+    expect(onSelect).toHaveBeenCalledWith('Green')
+    rerender(<ColorFilter counts={{ Green: 3 }} selectedColor="Green" onSelect={onSelect} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Green, 3 products' }))
     expect(onSelect).toHaveBeenLastCalledWith(undefined)
   })
 
-  it('collapses long lists behind a toggle and keeps the selected chip visible', () => {
-    const count = VISIBLE_CHIPS + 5
-    const counts = Object.fromEntries(make(count).map((c, i) => [c.id, count - i]))
-    render(
-      <CategoryFilter categories={make(count)} counts={counts} selectedCategory={`cat-${count}`} onSelect={() => {}} />,
-    )
-    expect(screen.getByRole('button', { name: new RegExp(`^Cat ${count}\\d`) })).toBeVisible()
-    expect(screen.queryByRole('button', { name: /^Cat 12\d/ })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /more/ }))
-    expect(screen.getByRole('button', { name: /^Cat 12\d/ })).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Show fewer' })).toHaveAttribute('aria-expanded', 'true')
+  it('renders nothing when the catalog has no colors', () => {
+    const { container } = render(<ColorFilter counts={{}} onSelect={() => {}} />)
+    expect(container).toBeEmptyDOMElement()
   })
 })

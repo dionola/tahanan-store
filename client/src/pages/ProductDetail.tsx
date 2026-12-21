@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Heart, Loader2, Minus, Plus } from 'lucide-react'
 
 import { Button } from '../components/ui/button'
@@ -21,6 +21,9 @@ import { useSeo } from '../lib/seo'
 import { getProduct } from '../services/products'
 import { addToWishlist, getWishlist, removeFromWishlist } from '../services/wishlists'
 import { defaultVariant, type Product, type ProductVariant } from '../types/product'
+import { variantFromSlug, variantImages } from '../types/variants'
+import { colorSlug } from '../lib/colors'
+import { VariantPicker } from '../components/product/VariantPicker'
 import { ProductReviews } from '../components/product/ProductReviews'
 
 function Skeleton() {
@@ -42,6 +45,7 @@ function Skeleton() {
 export default function ProductDetail() {
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
   const [quantity, setQuantity] = useState(1)
@@ -62,7 +66,7 @@ export default function ProductDetail() {
     getProduct(slug)
       .then((next) => {
         setProduct(next)
-        setVariant(defaultVariant(next) ?? null)
+        setVariant(variantFromSlug(next, new URLSearchParams(window.location.search).get('color')) ?? defaultVariant(next) ?? null)
         setQuantity(1)
       })
       .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load product'))
@@ -82,10 +86,22 @@ export default function ProductDetail() {
     api.on('select', () => setCurrent(api.selectedScrollSnap()))
   }, [api])
 
-  const images = useMemo(() => {
-    if (!product) return []
-    return product.images.length > 0 ? product.images.map((image) => image.url) : [product.mainImage]
-  }, [product])
+  const images = useMemo(() => (product ? variantImages(product, variant) : []), [product, variant])
+
+  // Back/forward between colors of the same product.
+  const colorParam = searchParams.get('color')
+  useEffect(() => {
+    const fromUrl = product && variantFromSlug(product, colorParam)
+    if (fromUrl) setVariant(fromUrl)
+  }, [product, colorParam])
+
+  const selectVariant = (next: ProductVariant) => {
+    setVariant(next)
+    setQuantity(1)
+    api?.scrollTo(0, true)
+    setCurrent(0)
+    if (next.color) setSearchParams({ color: colorSlug(next.color) }, { replace: true })
+  }
 
   const price = variant?.priceCentavos ?? product?.price ?? 0
   const stock = variant?.stock ?? 0
@@ -96,13 +112,13 @@ export default function ProductDetail() {
         ? {
             title: `${product.name} — Tahanan`,
             description: product.description,
-            image: product.mainImage,
+            image: images[0],
             jsonLd: {
               '@context': 'https://schema.org',
               '@type': 'Product',
               name: product.name,
               description: product.description,
-              image: product.images.map((image) => image.url),
+              image: images,
               offers: {
                 '@type': 'Offer',
                 priceCurrency: 'PHP',
@@ -113,7 +129,7 @@ export default function ProductDetail() {
             },
           }
         : { title: 'Product — Tahanan' },
-    [product, price, stock],
+    [product, price, stock, images],
   )
   useSeo(seo)
 
@@ -196,7 +212,7 @@ export default function ProductDetail() {
                   <div className="aspect-[3/4] bg-secondary overflow-hidden">
                     <ProductImage
                       src={image}
-                      alt={`${product.name} — view ${index + 1}`}
+                      alt={`${product.name}${variant?.color ? `, ${variant.color}` : ''}, view ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -272,32 +288,7 @@ export default function ProductDetail() {
               {product.description}
             </p>
 
-            {product.variants.length > 1 && (
-              <div className="mt-8">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] mb-3">Variant</p>
-                <div className="flex flex-wrap gap-2">
-                  {product.variants.map((entry) => (
-                    <button
-                      key={entry.id}
-                      onClick={() => {
-                        setVariant(entry)
-                        setQuantity(1)
-                      }}
-                      className={cn(
-                        'border px-4 py-2 text-xs font-bold uppercase tracking-widest transition-colors',
-                        entry.id === variant?.id
-                          ? 'border-black bg-black text-white'
-                          : 'border-border hover:border-black',
-                        entry.stock === 0 && 'opacity-40',
-                      )}
-                      disabled={entry.stock === 0}
-                    >
-                      {entry.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            <VariantPicker product={product} selected={variant} onSelect={selectVariant} />
 
             <div className="mt-8 flex items-center justify-between border-y border-border py-6">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em]">Quantity</span>

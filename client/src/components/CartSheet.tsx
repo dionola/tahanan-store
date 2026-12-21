@@ -6,6 +6,7 @@ import { useCart } from '../contexts/CartContext'
 import { ProductImage } from './ProductImage'
 import { formatCurrency } from '../lib/currency'
 import { toProduct } from '../types/product'
+import { productPath, variantImages } from '../types/variants'
 import { Button } from './ui/button'
 import { ScrollArea } from './ui/scroll-area'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from './ui/sheet'
@@ -81,6 +82,7 @@ export function CartSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
               <div className="py-8 space-y-12">
                 {items.map((item) => {
                   const product = toProduct(item.product)
+                  const variant = product.variants.find((entry) => String(entry.id) === String(item.variantId))
                   const isPending = pendingItemId === item.id
                   return (
                     <div key={item.id} className={`flex gap-6 transition-opacity ${isPending ? 'opacity-60' : ''}`}>
@@ -90,10 +92,10 @@ export function CartSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
                         className="w-24 aspect-[3/4] bg-secondary overflow-hidden cursor-pointer disabled:cursor-wait"
                         onClick={() => {
                           onClose()
-                          navigate(`/product/${product.slug}`)
+                          navigate(productPath(product, variant))
                         }}
                       >
-                        <ProductImage src={product.mainImage} alt={product.name} className="w-full h-full object-cover" />
+                        <ProductImage src={variantImages(product, variant)[0]} alt={product.name} className="w-full h-full object-cover" />
                       </button>
                       <div className="flex-1 flex flex-col justify-between py-1">
                         <div>
@@ -102,7 +104,7 @@ export function CartSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
                               type="button"
                               onClick={() => {
                                 onClose()
-                                navigate(`/product/${product.slug}`)
+                                navigate(productPath(product, variant))
                               }}
                               className="text-left text-xs font-bold uppercase tracking-tight hover:underline"
                             >

@@ -3,6 +3,7 @@ import { Loader2 } from 'lucide-react'
 import { formatCurrency } from '../../lib/currency'
 import type { CartItem } from '../../services/customer'
 import { toProduct } from '../../types/product'
+import { variantImages } from '../../types/variants'
 import { ProductImage } from '../ProductImage'
 import { Button } from '../ui/button'
 
@@ -35,9 +36,10 @@ export function CheckoutSummary({
         <h2 className="text-xs font-bold uppercase tracking-[0.3em] mb-4">Order summary</h2>
         {items.map((item) => {
           const product = toProduct(item.product)
+          const variant = product.variants.find((entry) => String(entry.id) === String(item.variantId))
           return (
             <div key={item.id} className="flex gap-3">
-              <ProductImage src={product.mainImage} alt={product.name} className="w-14 h-16 object-cover" />
+              <ProductImage src={variantImages(product, variant)[0]} alt={product.name} className="w-14 h-16 object-cover" />
               <div className="flex-1 text-xs">
                 <p className="font-bold uppercase">{product.name}</p>
                 <p className="text-muted-foreground">{item.variantName} · ×{item.quantity}</p>

@@ -1,79 +1,74 @@
-import { useState } from 'react'
-
 import type { Category } from '../../types/product'
-
-export const VISIBLE_CHIPS = 10
+import { type CategoryNode, categoryTree } from './facets'
 
 interface CategoryFilterProps {
   categories: Category[]
+  /** Products per category id, for the other filters in effect. */
   counts: Record<string, number>
   selectedCategory?: string
   onSelect: (slug: string | undefined) => void
 }
 
-const chipBase =
-  'inline-flex items-center gap-2 h-9 px-4 border text-[10px] font-bold uppercase tracking-widest transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black'
+const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black'
 
-function chipClass(active: boolean): string {
-  return `${chipBase} ${
-    active
-      ? 'bg-black text-white border-black'
-      : 'bg-background text-foreground border-border hover:border-black'
-  }`
-}
-
-/** Black and white chip row: "All" plus the busiest categories, the rest behind "More". */
+/** Two levels: departments as tabs, then the product types of the chosen department. */
 export function CategoryFilter({ categories, counts, selectedCategory, onSelect }: CategoryFilterProps) {
-  const [expanded, setExpanded] = useState(false)
-  const withCounts = categories
-    .map((category) => ({ category, count: counts[String(category.id)] ?? 0 }))
-    .filter((entry) => entry.count > 0 || entry.category.slug === selectedCategory)
-    .sort((a, b) => b.count - a.count || a.category.title.localeCompare(b.category.title))
-  const total = Object.values(counts).reduce((sum, count) => sum + count, 0)
-  const collapsed = withCounts.slice(0, VISIBLE_CHIPS)
-  // A selected category outside the first chips stays visible instead of vanishing.
-  const selectedEntry = withCounts.find((entry) => entry.category.slug === selectedCategory)
-  const shown = expanded
-    ? withCounts
-    : selectedEntry && !collapsed.includes(selectedEntry)
-      ? [...collapsed, selectedEntry]
-      : collapsed
-  const hidden = withCounts.length - shown.length
+  const tree = categoryTree(categories, counts)
+  const isInside = (node: CategoryNode) =>
+    node.category.slug === selectedCategory || node.types.some((type) => type.category.slug === selectedCategory)
+  const active = tree.find(isInside)
+  const departments = tree.filter((node) => node.count > 0 || node === active)
+  const types = active?.types.filter((type) => type.count > 0 || type.category.slug === selectedCategory) ?? []
+  const total = tree.reduce((sum, node) => sum + node.count, 0)
+
+  const tab = (selected: boolean) =>
+    `shrink-0 whitespace-nowrap border-b-2 pb-3 pt-1 text-sm font-bold transition-colors ${focus} ${
+      selected ? 'border-black' : 'border-transparent text-muted-foreground hover:text-foreground'
+    }`
+  const chip = (selected: boolean) =>
+    `inline-flex h-9 items-center gap-2 border px-4 text-xs font-semibold transition-colors ${focus} ${
+      selected ? 'border-black bg-black text-white' : 'border-border bg-background hover:border-black'
+    }`
 
   return (
-    <div role="group" aria-label="Filter by category" className="mt-6 flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        aria-pressed={!selectedCategory}
-        onClick={() => onSelect(undefined)}
-        className={chipClass(!selectedCategory)}
+    <div className="mt-8">
+      <div
+        role="group"
+        aria-label="Filter by department"
+        className="flex gap-7 overflow-x-auto border-b border-border [scrollbar-width:none]"
       >
-        All{total > 0 && <span className="opacity-60">{total}</span>}
-      </button>
-      {shown.map(({ category, count }) => {
-        const active = category.slug === selectedCategory
-        return (
-          <button
-            key={category.id}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onSelect(active ? undefined : category.slug)}
-            className={chipClass(active)}
-          >
-            {category.title}
-            <span className="opacity-60">{count}</span>
-          </button>
-        )
-      })}
-      {(hidden > 0 || expanded) && withCounts.length > VISIBLE_CHIPS && (
-        <button
-          type="button"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((open) => !open)}
-          className={`${chipBase} border-dashed border-border text-muted-foreground hover:text-foreground hover:border-black`}
-        >
-          {expanded ? 'Show fewer' : `${hidden} more`}
+        <button type="button" aria-pressed={!selectedCategory} onClick={() => onSelect(undefined)} className={tab(!selectedCategory)}>
+          All {total > 0 && <span className="ml-1 font-normal">{total}</span>}
         </button>
+        {departments.map((node) => (
+          <button
+            key={node.category.id}
+            type="button"
+            aria-pressed={node === active}
+            onClick={() => onSelect(node.category.slug)}
+            className={tab(node === active)}
+          >
+            {node.category.title} <span className="ml-1 font-normal">{node.count}</span>
+          </button>
+        ))}
+      </div>
+      {active && types.length > 0 && (
+        <div role="group" aria-label={`Types of ${active.category.title}`} className="mt-4 flex flex-wrap gap-2">
+          {types.map(({ category, count }) => {
+            const selected = category.slug === selectedCategory
+            return (
+              <button
+                key={category.id}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => onSelect(selected ? active.category.slug : category.slug)}
+                className={chip(selected)}
+              >
+                {category.title} <span className="font-normal">{count}</span>
+              </button>
+            )
+          })}
+        </div>
       )}
     </div>
   )

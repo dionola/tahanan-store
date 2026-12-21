@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 
+import { queryColors, variantHasColor } from '../lib/colors'
 import { searchPool } from './db'
 import { tokens } from './embedding'
 import { embeddingProvider, embedQuery, reranker } from './providers'
@@ -290,7 +291,10 @@ async function rerankHits(query: string, hits: RagHit[], topK: number): Promise<
 
 export type SearchParams = {
   q: string
+  /** Category slug: a product type or a whole department. */
   category?: string
+  /** Color family from the color filter, e.g. "Green". */
+  color?: string
   minPriceCentavos?: number
   maxPriceCentavos?: number
   inStock?: boolean
@@ -313,6 +317,9 @@ type RankedEntry = {
   titleHits: number
   exact: number
   score: number
+  /** Matches the product words of the query, colors aside. */
+  noun: boolean
+  color: boolean
 }
 
 function sortRanked(ranked: RankedEntry[], sort: SearchParams['sort']): void {
@@ -338,6 +345,39 @@ function sortRanked(ranked: RankedEntry[], sort: SearchParams['sort']): void {
       right.titleHits - left.titleHits ||
       right.score - left.score,
   )
+}
+
+/**
+ * A color in the query is a filter when something fits it: "green lamp" shows lamps that come in
+ * green. With no such product the color is ignored rather than returning nothing.
+ */
+export function keepAskedColor<T extends { noun: boolean; color: boolean }>(entries: T[], asked: boolean): T[] {
+  if (!asked) return entries
+  const matching = entries.filter((entry) => entry.color && entry.noun)
+  return matching.length > 0 ? matching : entries
+}
+
+/** The storefront's filters as a Payload query. */
+function filterWhere(params: SearchParams): Record<string, unknown> {
+  const where: Record<string, unknown> = { status: { equals: 'published' } }
+  if (params.category) {
+    where.or = [
+      { 'category.slug': { equals: params.category } },
+      { 'category.parent.slug': { equals: params.category } },
+    ]
+  }
+  if (params.color) where.and = [{ 'variants.colorFamily': { equals: params.color } }]
+  if (params.minPriceCentavos !== undefined) {
+    where.priceCentavos = { greater_than_equal: params.minPriceCentavos }
+  }
+  if (params.maxPriceCentavos !== undefined) {
+    where.priceCentavos = {
+      ...(where.priceCentavos as object),
+      less_than_equal: params.maxPriceCentavos,
+    }
+  }
+  if (params.inStock) where.inStock = { equals: true }
+  return where
 }
 
 export async function searchProducts(payload: Payload, params: SearchParams) {
@@ -375,33 +415,30 @@ export async function searchProducts(payload: Payload, params: SearchParams) {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 100)
     .map(([id]) => id)
-  if (ids.length === 0) return { docs: [], totalDocs: 0 }
+  const queryTokens = tokens(normalized)
+  // "green lamp": "lamp" finds the products, "green" then picks among them (see keepAskedColor).
+  const askedColors = queryColors(tokens(params.q))
+  const colorWords = new Set(askedColors.map((entry) => entry.word))
+  const allSignals = queryTokens.filter((token) => !SIGNAL_STOPWORDS.has(token))
+  const nounTokens = allSignals.filter((token) => !colorWords.has(token))
+  const signalTokens = nounTokens.length > 0 ? nounTokens : allSignals
 
-  const where: Record<string, unknown> = {
-    id: { in: ids },
-    status: { equals: 'published' },
+  // Just "green" is the color filter, not a text match.
+  const colorOnly = nounTokens.length === 0 && askedColors.length > 0
+  if (ids.length === 0 && !colorOnly) return { docs: [], totalDocs: 0 }
+  const where = {
+    ...filterWhere(params),
+    ...(colorOnly
+      ? { 'variants.colorFamily': { in: askedColors.map((entry) => entry.family) } }
+      : { id: { in: ids } }),
   }
-  if (params.category) where['category.slug'] = { equals: params.category }
-  if (params.minPriceCentavos !== undefined) {
-    where.priceCentavos = { greater_than_equal: params.minPriceCentavos }
-  }
-  if (params.maxPriceCentavos !== undefined) {
-    where.priceCentavos = {
-      ...(where.priceCentavos as object),
-      less_than_equal: params.maxPriceCentavos,
-    }
-  }
-  if (params.inStock) where.inStock = { equals: true }
-
   const result = await payload.find({
     collection: 'products',
     where: where as never,
-    limit: 100,
+    limit: colorOnly ? 300 : 100,
     depth: 2,
     overrideAccess: true,
   })
-  const queryTokens = tokens(normalized)
-  const signalTokens = queryTokens.filter((token) => !SIGNAL_STOPWORDS.has(token))
   const ranked = [...result.docs]
     .map((doc) => {
       const title = String((doc as { title?: string }).title ?? '').toLowerCase()
@@ -421,9 +458,13 @@ export async function searchProducts(payload: Payload, params: SearchParams) {
           ),
       )
       const exact = normalized && title.includes(normalized) ? 1 : 0
+      const variants = (doc as { variants?: Array<{ color?: string | null; colorFamily?: string | null }> }).variants ?? []
+      const color = askedColors.some((asked) => variants.some((variant) => variantHasColor(variant, asked)))
       return {
         doc,
-        signal,
+        color,
+        noun: colorOnly || hits > 0,
+        signal: signal || (colorOnly && color),
         // A whole-word title hit is stronger than a partial one: "lamp" should
         // prefer "Metal Table Lamp" over "Linen Lampshade".
         wordHits,
@@ -440,7 +481,8 @@ export async function searchProducts(payload: Payload, params: SearchParams) {
     // Keep only candidates with at least one real query token in the title or
     // description.
     .filter((entry) => entry.signal || strong.has(Number(entry.doc.id)))
-  sortRanked(ranked as RankedEntry[], params.sort)
-  const docs = ranked.map((entry) => entry.doc)
+  const kept = keepAskedColor(ranked as RankedEntry[], askedColors.length > 0)
+  sortRanked(kept, params.sort)
+  const docs = kept.map((entry) => entry.doc)
   return { docs, totalDocs: docs.length }
 }

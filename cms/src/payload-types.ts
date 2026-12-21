@@ -366,6 +366,10 @@ export interface Product {
     | {
         url: string;
         isMain?: boolean | null;
+        /**
+         * SKU of the color this photo shows. Empty: shown for every variant.
+         */
+        variantSku?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -379,6 +383,18 @@ export interface Product {
     priceCentavos: number;
     stock: number;
     weightGrams?: number | null;
+    /**
+     * Color name shown to shoppers, e.g. Sage green.
+     */
+    color?: string | null;
+    /**
+     * Used by the color filter: White, Beige, Brown, Black, Gray, Green, Blue, Pink, Red, Orange, Yellow, Purple, Gold, Silver, Clear, Multicolor.
+     */
+    colorFamily?: string | null;
+    /**
+     * Swatch color as #rrggbb.
+     */
+    swatch?: string | null;
     options?:
       | {
           name: string;
@@ -1148,6 +1164,7 @@ export interface ProductsSelect<T extends boolean = true> {
     | {
         url?: T;
         isMain?: T;
+        variantSku?: T;
         id?: T;
       };
   images?: T;
@@ -1159,6 +1176,9 @@ export interface ProductsSelect<T extends boolean = true> {
         priceCentavos?: T;
         stock?: T;
         weightGrams?: T;
+        color?: T;
+        colorFamily?: T;
+        swatch?: T;
         options?:
           | T
           | {

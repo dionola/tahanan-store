@@ -17,6 +17,7 @@ export function ProductGrid({ defaultFiltersOpen = false }: { defaultFiltersOpen
     viewMode,
     wishlistProductIds,
     pendingCartProductIds,
+    total,
     hasMore,
     isLoadingMore,
     sentinelRef,
@@ -39,6 +40,9 @@ export function ProductGrid({ defaultFiltersOpen = false }: { defaultFiltersOpen
       <div className="flex justify-between items-end mb-12">
         <div>
           <h2 className="text-4xl font-bold tracking-tighter uppercase">Catalog</h2>
+          <p role="status" className="mt-2 h-5 text-sm text-muted-foreground">
+            {total !== null && `${total} ${total === 1 ? "product" : "products"}`}
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -83,6 +87,7 @@ export function ProductGrid({ defaultFiltersOpen = false }: { defaultFiltersOpen
         <ProductGridContent
           products={products}
           viewMode={viewMode}
+          colorHint={{ family: filters.color, search: filters.search }}
           isAuthenticated={isAuthenticated}
           wishlistProductIds={wishlistProductIds}
           pendingCartProductIds={pendingCartProductIds}

@@ -42,7 +42,7 @@ test.describe('stripe test-mode checkout', () => {
     await (await field(/MM \/ YY/)).fill('1234')
     await (await field(/security code|cvc/i)).fill('123')
     await (await field(/first and last name/i)).fill('E2E Customer')
-    await (await find((f) => f.getByRole('button', { name: /^Pay/ }), 'Pay button')).click()
+    await (await find((f) => f.getByRole('button', { name: /^Pay$/ }), 'Pay button')).click()
 
     await page.waitForURL(/\/checkout\/return/, { timeout: 90_000 })
     await expect(page.getByText('ORDER CONFIRMED')).toBeVisible()

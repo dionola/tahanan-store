@@ -124,3 +124,48 @@ async def test_too_long_street_gets_a_plain_instruction() -> None:
     )
     outcome = await run_tool(call, CmsClient("token"))
     assert "too long (at most 160 characters)" in str(outcome.data["error"])
+
+
+LAMP = {
+    "id": 5,
+    "title": "Metal Table Lamp",
+    "slug": "metal-table-lamp",
+    "priceCentavos": 284800,
+    "inStock": True,
+    "externalImages": [
+        {"url": "https://image.hm.com/red.jpg", "isMain": True, "variantSku": "R"},
+        {"url": "https://image.hm.com/sage.jpg", "variantSku": "S"},
+        {"url": "https://image.hm.com/dark.jpg", "variantSku": "D"},
+    ],
+    "variants": [
+        {"id": "r", "sku": "R", "color": "Red", "colorFamily": "Red", "stock": 2},
+        {"id": "s", "sku": "S", "color": "Sage green", "colorFamily": "Green", "stock": 0},
+        {"id": "d", "sku": "D", "color": "Dark green", "colorFamily": "Green", "stock": 4},
+    ],
+}
+
+
+@pytest.mark.parametrize(
+    ("query", "color", "image", "in_stock"),
+    [
+        ("green lamp", "Dark green", "dark.jpg", True),
+        ("sage green lamp", "Sage green", "sage.jpg", False),
+        ("table lamp", None, "red.jpg", True),
+        ("blue lamp", None, "red.jpg", True),
+    ],
+)
+@respx.mock
+async def test_cards_show_the_color_the_shopper_asked_for(
+    cms: CmsClient, query: str, color: str | None, image: str, in_stock: bool
+) -> None:
+    respx.get(url__regex=r".*/api/store/search.*").mock(
+        return_value=httpx.Response(200, json={"docs": [LAMP]})
+    )
+    outcome = await run_tool(call("search_products", query=query), cms)
+    card = outcome.cards[0]
+    assert card.get("color") == color
+    assert card["image"].endswith(image)
+    assert card["inStock"] is in_stock
+    assert card["colors"] == ["Red", "Sage green", "Dark green"]
+    if color:
+        assert card["url"].endswith("?color=" + color.lower().replace(" ", "-"))

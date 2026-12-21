@@ -188,6 +188,7 @@ export async function searchEndpoint(req: PayloadRequest): Promise<Response> {
     const result = await searchProducts(req.payload, {
       q,
       category: params?.get('category') ?? undefined,
+      color: params?.get('color') ?? undefined,
       minPriceCentavos: params?.get('minPriceCentavos')
         ? Number(params.get('minPriceCentavos'))
         : undefined,

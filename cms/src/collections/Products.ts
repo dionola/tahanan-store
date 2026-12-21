@@ -6,6 +6,7 @@ import { auditAfterChange, auditAfterDelete } from '../hooks/audit'
 import { productTotals } from '../hooks/productTotals'
 import { embeddingAfterChange, embeddingAfterDelete } from '../search/hooks'
 import { slugFieldHook } from '../hooks/slugField'
+import { COLOR_FAMILIES } from '../lib/colors'
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -105,6 +106,11 @@ export const Products: CollectionConfig = {
       fields: [
         { name: 'url', type: 'text', required: true },
         { name: 'isMain', type: 'checkbox', defaultValue: false },
+        {
+          name: 'variantSku',
+          type: 'text',
+          admin: { description: 'SKU of the color this photo shows. Empty: shown for every variant.' },
+        },
       ],
     },
     {
@@ -126,6 +132,16 @@ export const Products: CollectionConfig = {
         { name: 'priceCentavos', type: 'number', required: true, min: 0 },
         { name: 'stock', type: 'number', required: true, min: 0, defaultValue: 0 },
         { name: 'weightGrams', type: 'number', min: 0 },
+        { name: 'color', type: 'text', admin: { description: 'Color name shown to shoppers, e.g. Sage green.' } },
+        {
+          name: 'colorFamily',
+          type: 'text',
+          index: true,
+          validate: (value: unknown) =>
+            !value || (COLOR_FAMILIES as readonly string[]).includes(String(value)) || `One of: ${COLOR_FAMILIES.join(', ')}`,
+          admin: { description: `Used by the color filter: ${COLOR_FAMILIES.join(', ')}.` },
+        },
+        { name: 'swatch', type: 'text', admin: { description: 'Swatch color as #rrggbb.' } },
         {
           name: 'options',
           type: 'array',

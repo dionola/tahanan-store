@@ -7,7 +7,7 @@ import { useDebouncedValue } from './useDebouncedValue'
 import { addToWishlist, getWishlist, removeFromWishlist } from '../services/wishlists'
 import { toast } from '../components/ui/toaster'
 import type { ProductFilters as FilterType } from '../components/ProductFilters'
-import { defaultVariant, type Product } from '../types/product'
+import { defaultVariant, type Product, type ProductVariant } from '../types/product'
 
 type ViewMode = 'grid' | 'list'
 
@@ -16,19 +16,21 @@ interface UseProductGridStateArgs {
   addItem: (productId: string, quantity?: number, variantId?: string) => Promise<void>
 }
 
-function useCategoryUrlSync(
-  category: string | undefined,
+/** Keeps one filter and its URL parameter in step, so a filtered catalog can be shared and survives reload. */
+function useUrlFilter(
+  name: 'category' | 'color',
+  value: string | undefined,
   setFilters: Dispatch<SetStateAction<FilterType>>,
-  gridRef: RefObject<HTMLDivElement | null>,
+  gridRef?: RefObject<HTMLDivElement | null>,
 ) {
   const [searchParams, setSearchParams] = useSearchParams()
 
-  // URL -> filters (links, back/forward). Scrolls to the grid only when the URL changed the category.
+  // URL -> filter (links, back/forward). Scrolls to the grid only when the URL made the change.
   useEffect(() => {
-    const fromUrl = searchParams.get('category') ?? undefined
-    if (fromUrl === category) return
-    setFilters((prev) => ({ ...prev, category: fromUrl }))
-    if (fromUrl) {
+    const fromUrl = searchParams.get(name) ?? undefined
+    if (fromUrl === value) return
+    setFilters((prev) => ({ ...prev, [name]: fromUrl }))
+    if (fromUrl && gridRef) {
       window.setTimeout(() => {
         gridRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }, 100)
@@ -36,20 +38,15 @@ function useCategoryUrlSync(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams])
 
-  // filters -> URL, so a filtered catalog can be shared and survives reload.
+  // filter -> URL. Reads the live URL, so clearing both filters at once does not restore one.
   useEffect(() => {
-    if ((searchParams.get('category') ?? undefined) === category) return
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        if (category) next.set('category', category)
-        else next.delete('category')
-        return next
-      },
-      { replace: true },
-    )
+    const current = new URLSearchParams(window.location.search)
+    if ((current.get(name) ?? undefined) === value) return
+    if (value) current.set(name, value)
+    else current.delete(name)
+    setSearchParams(current, { replace: true })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [category])
+  }, [value])
 }
 
 export function useProductGridState({ isAuthenticated, addItem }: UseProductGridStateArgs) {
@@ -58,6 +55,7 @@ export function useProductGridState({ isAuthenticated, addItem }: UseProductGrid
   const [error, setError] = useState<string | null>(null)
   const [page, setPage] = useState(1)
   const [hasMore, setHasMore] = useState(false)
+  const [total, setTotal] = useState<number | null>(null)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
   const [wishlistProductIds, setWishlistProductIds] = useState<Set<string>>(new Set())
@@ -65,6 +63,7 @@ export function useProductGridState({ isAuthenticated, addItem }: UseProductGrid
   const [initialParams] = useSearchParams()
   const [filters, setFilters] = useState<FilterType>(() => ({
     category: initialParams.get('category') ?? undefined,
+    color: initialParams.get('color') ?? undefined,
   }))
   const sentinelRef = useRef<HTMLDivElement>(null)
   const productGridRef = useRef<HTMLDivElement>(null)
@@ -74,6 +73,7 @@ export function useProductGridState({ isAuthenticated, addItem }: UseProductGrid
   const effectiveFilters = useMemo(
     () => ({
       category: filters.category,
+      color: filters.color,
       minPriceCentavos: filters.minPriceCentavos,
       maxPriceCentavos: filters.maxPriceCentavos,
       inStock: filters.inStock,
@@ -82,6 +82,7 @@ export function useProductGridState({ isAuthenticated, addItem }: UseProductGrid
     }),
     [
       filters.category,
+      filters.color,
       filters.minPriceCentavos,
       filters.maxPriceCentavos,
       filters.inStock,
@@ -90,13 +91,15 @@ export function useProductGridState({ isAuthenticated, addItem }: UseProductGrid
     ],
   )
 
-  useCategoryUrlSync(filters.category, setFilters, productGridRef)
+  useUrlFilter('category', filters.category, setFilters, productGridRef)
+  useUrlFilter('color', filters.color, setFilters)
 
   useEffect(() => {
     resettingRef.current = true
     setPage(1)
     setLoading(true)
     setProducts([])
+    setTotal(null)
     setError(null)
   }, [effectiveFilters])
 
@@ -119,6 +122,7 @@ export function useProductGridState({ isAuthenticated, addItem }: UseProductGrid
         if (id !== requestId.current) return
         setProducts((prev) => (page === 1 ? response.products : [...prev, ...response.products]))
         setHasMore(response.hasMore)
+        setTotal(response.total)
       } catch (err) {
         if (controller.signal.aborted || id !== requestId.current) return
         setError(err instanceof Error ? err.message : 'Failed to load products')
@@ -172,14 +176,14 @@ export function useProductGridState({ isAuthenticated, addItem }: UseProductGrid
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
 
-  const handleAddToCart = async (product: Product, quantity = 1) => {
+  const handleAddToCart = async (product: Product, quantity = 1, chosen?: ProductVariant) => {
     setPendingCartProductIds((prev) => new Set(prev).add(product.id))
     try {
-      const variant = defaultVariant(product)
+      const variant = chosen ?? defaultVariant(product)
       await addItem(product.id, quantity, variant?.id)
       toast({
         title: 'Added to cart',
-        description: `${product.name} has been added to your cart`,
+        description: `${product.name}${variant?.color ? `, ${variant.color},` : ''} has been added to your cart`,
         variant: 'success',
       })
     } catch (err) {
@@ -240,6 +244,7 @@ export function useProductGridState({ isAuthenticated, addItem }: UseProductGrid
     viewMode,
     wishlistProductIds,
     pendingCartProductIds,
+    total,
     hasMore,
     isLoadingMore,
     sentinelRef,

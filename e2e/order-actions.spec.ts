@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { addProduct, fillCheckoutAddress, startCheckout } from './helpers'
 
 test('a confirmed order can be reordered and downloaded as a PDF receipt', async ({ page, request }) => {
-  await addProduct(page, 'wool-blend-throw-38')
+  await addProduct(page, 'wool-blend-throw-261')
   await startCheckout(page)
   await fillCheckoutAddress(page, { email: `reorder-${Date.now()}@example.com` })
   await page.getByRole('button', { name: /Cash on delivery/ }).click()

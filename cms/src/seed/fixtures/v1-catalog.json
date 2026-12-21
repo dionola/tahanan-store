@@ -1014,16 +1014,7 @@
     "description": "King/queen duvet cover set in soft, cool and comfortable cotton muslin. Duvet cover fastens at foot end with concealed metal snap fasteners. Two pillowcases with envelope opening. Thread count 250. You too can help the environment and make fashion more sustainable. Bring unwanted clothes or home textiles to any H&M store and they will be reworn, reused or recycled. Tumble dry medium Only non-chlorine bleach when needed Machine wash warm High iron Can be dry cleaned",
     "category": "Duvet Cover Sets",
     "priceCentavos": 512800,
-    "externalImages": [
-      {
-        "url": "https://image.hm.com/assets/hm/92/41/9241073a2534f2a96c921f78b82df39f3de36df0.jpg?imwidth=2160",
-        "isMain": true
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/d5/47/d547a4051b6fad3479c26da5521860765e33906c.jpg?imwidth=2160",
-        "isMain": false
-      }
-    ],
+    "externalImages": [],
     "variants": [
       {
         "name": "Default",
@@ -3437,7 +3428,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/cc/44/cc44664b68c0b97add3781bf074879b4fb1e556a.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       }
     ],
     "variants": [
@@ -3491,7 +3482,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/cc/44/cc44664b68c0b97add3781bf074879b4fb1e556a.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       }
     ],
     "variants": [
@@ -4669,12 +4660,7 @@
     "description": "Timeless cushion cover in a woven linen and cotton blend with stitching at sides. Concealed zipper at back. You too can help the environment and make fashion more sustainable. Bring unwanted clothes or home textiles to any H&M store and they will be reworn, reused or recycled. Only non-chlorine bleach when needed Machine wash cool High iron Line dry Can be dry cleaned",
     "category": "Pillow Covers",
     "priceCentavos": 56800,
-    "externalImages": [
-      {
-        "url": "https://image.hm.com/assets/hm/70/34/703443251db168e74ea356c04fa5a69625b7bea2.jpg?imwidth=2160",
-        "isMain": true
-      }
-    ],
+    "externalImages": [],
     "variants": [
       {
         "name": "Default",
@@ -4911,27 +4897,11 @@
         "isMain": true
       },
       {
-        "url": "https://image.hm.com/assets/hm/5a/22/5a22e99466a17f6e069d084e1475b8333664724e.jpg?imwidth=2160",
-        "isMain": false
-      },
-      {
         "url": "https://image.hm.com/assets/hm/eb/d8/ebd819cba88fa048f70635f6711f1f8a467ab7b2.jpg?imwidth=2160",
         "isMain": false
       },
       {
-        "url": "https://image.hm.com/assets/hm/b4/60/b46056389c5c84aaeda0a3999cfa786201c23f1d.jpg?imwidth=2160",
-        "isMain": false
-      },
-      {
         "url": "https://image.hm.com/assets/hm/fd/45/fd45006425eb3898bad332977fec8f9c0ccefb86.jpg?imwidth=2160",
-        "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/6b/d3/6bd37d62850e75ad6809efab0a9900c0819c8f24.jpg?imwidth=2160",
-        "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/b4/2f/b42fb6e36ba4813f949f9b266e1c8ab3ba5e0289.jpg?imwidth=2160",
         "isMain": false
       },
       {
@@ -4994,7 +4964,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/99/98/99983bc7027a4bebf111dcd0c91d6a3318d3a4d9.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       },
       {
         "url": "https://image.hm.com/assets/hm/0d/c3/0dc37f889564d1ba56875bd10b4c2a07f0be08ea.jpg?imwidth=2160",
@@ -8904,10 +8874,6 @@
       {
         "url": "https://image.hm.com/assets/hm/f1/3d/f13d6befba267bf5914709fe9425c7fc8ec66d29.jpg?imwidth=2160",
         "isMain": true
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/cb/4f/cb4f586e73b30bb72fe12196407daad9d79e490b.jpg?imwidth=2160",
-        "isMain": false
       }
     ],
     "variants": [
@@ -9557,7 +9523,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/39/25/3925fc330b33dce793cd2b481d235dbe759c01aa.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       }
     ],
     "variants": [
@@ -10613,10 +10579,6 @@
       {
         "url": "https://image.hm.com/assets/hm/40/15/4015e2c190fd8f79e93eb9d67741970f331d7a26.jpg?imwidth=2160",
         "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/62/4f/624ff39e479f61a3a8f7056bc2ebd22b3f300db4.jpg?imwidth=2160",
-        "isMain": false
       }
     ],
     "variants": [
@@ -11298,7 +11260,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/51/f7/51f795ea0aa58dcc04589f41780595640444bb9e.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       }
     ],
     "variants": [
@@ -11761,10 +11723,6 @@
       {
         "url": "https://image.hm.com/assets/hm/57/b6/57b607275d84365d3eddd24be094817d9b174706.jpg?imwidth=2160",
         "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/c9/38/c93896d102fc775efa7e953067844d7d69f9da69.jpg?imwidth=2160",
-        "isMain": false
       }
     ],
     "variants": [
@@ -11827,10 +11785,6 @@
       {
         "url": "https://image.hm.com/assets/hm/7e/2c/7e2c7127af7087751a034efcc35e17277c97cbeb.jpg?imwidth=2160",
         "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/0b/9d/0b9dea830ecd6d90bc3196aa9cb1f24813983c08.jpg?imwidth=2160",
-        "isMain": false
       }
     ],
     "variants": [
@@ -11892,10 +11846,6 @@
       },
       {
         "url": "https://image.hm.com/assets/hm/fb/13/fb13ac8c5b5e1f3d9becdd9e260b0a97807f2668.jpg?imwidth=2160",
-        "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/62/4f/624ff39e479f61a3a8f7056bc2ebd22b3f300db4.jpg?imwidth=2160",
         "isMain": false
       }
     ],
@@ -12361,7 +12311,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/69/ca/69cad3f5bafe2313c854fedcac150644ff2096fe.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       }
     ],
     "variants": [
@@ -12651,7 +12601,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/0a/96/0a96679410d170670193be046cd71f594f8ab8c7.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       }
     ],
     "variants": [
@@ -13032,10 +12982,6 @@
       {
         "url": "https://image.hm.com/assets/hm/f8/e8/f8e8f7d3370337bd3308b58e8f3d4dcfb52429d7.jpg?imwidth=2160",
         "isMain": true
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/62/4f/624ff39e479f61a3a8f7056bc2ebd22b3f300db4.jpg?imwidth=2160",
-        "isMain": false
       }
     ],
     "variants": [
@@ -13112,7 +13058,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/09/62/0962171aca49007e917ce449152db1274267a116.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       },
       {
         "url": "https://image.hm.com/assets/hm/c4/e4/c4e4396519617f8a29510676093aca381b7b3dab.jpg?imwidth=2160",
@@ -13865,10 +13811,6 @@
       {
         "url": "https://image.hm.com/assets/hm/78/1d/781d11080aab19e80c7587f01445600f472b3a09.jpg?imwidth=2160",
         "isMain": true
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/ce/44/ce44a58b4e99706dd78eb9fa1b7ba7937f4bd2b5.jpg?imwidth=2160",
-        "isMain": false
       },
       {
         "url": "https://image.hm.com/assets/hm/aa/bc/aabc4ccd34ceff795379a00009b576c123867910.jpg?imwidth=2160",
@@ -15685,7 +15627,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/02/f6/02f65f34957847644866101aef7b4c09d9c612c9.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       },
       {
         "url": "https://image.hm.com/assets/hm/99/5e/995e6f215f64b92a39995fdc0a2b282dac38b769.jpg?imwidth=2160",
@@ -15821,10 +15763,6 @@
       },
       {
         "url": "https://image.hm.com/assets/hm/a1/76/a176daf60676a687b56f6897e22debb7f66857f8.jpg?imwidth=2160",
-        "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/0b/9d/0b9dea830ecd6d90bc3196aa9cb1f24813983c08.jpg?imwidth=2160",
         "isMain": false
       }
     ],
@@ -17148,10 +17086,6 @@
       {
         "url": "https://image.hm.com/assets/hm/a1/a5/a1a589a9375bbb993152dcbbf49c82e888828ad4.jpg?imwidth=2160",
         "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/62/4f/624ff39e479f61a3a8f7056bc2ebd22b3f300db4.jpg?imwidth=2160",
-        "isMain": false
       }
     ],
     "variants": [
@@ -17271,10 +17205,6 @@
       },
       {
         "url": "https://image.hm.com/assets/hm/51/7a/517a75c482b78c030d6327fe856a0eb419345512.jpg?imwidth=2160",
-        "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/46/03/460388e276a911a6c0b48b2f7aeb9bd3913c57e2.jpg?imwidth=2160",
         "isMain": false
       }
     ],
@@ -18093,10 +18023,6 @@
       {
         "url": "https://image.hm.com/assets/hm/97/c1/97c1fe21b8b1d5018b3a924f42e45776ce8d1ed9.jpg?imwidth=2160",
         "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/62/4f/624ff39e479f61a3a8f7056bc2ebd22b3f300db4.jpg?imwidth=2160",
-        "isMain": false
       }
     ],
     "variants": [
@@ -18123,10 +18049,6 @@
       },
       {
         "url": "https://image.hm.com/assets/hm/22/91/2291591b1fc06e169178122bd84c2ca25fe1bb20.jpg?imwidth=2160",
-        "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/46/03/460388e276a911a6c0b48b2f7aeb9bd3913c57e2.jpg?imwidth=2160",
         "isMain": false
       }
     ],
@@ -19535,10 +19457,6 @@
       {
         "url": "https://image.hm.com/assets/hm/a0/9f/a09f3f4f62400664059766df4c3bc52c00375740.jpg?imwidth=2160",
         "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/46/03/460388e276a911a6c0b48b2f7aeb9bd3913c57e2.jpg?imwidth=2160",
-        "isMain": false
       }
     ],
     "variants": [
@@ -19714,10 +19632,6 @@
       {
         "url": "https://image.hm.com/assets/hm/3b/ff/3bffa9622e4e55c802fde4ad735ceeeadfc5f1b2.jpg?imwidth=2160",
         "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/46/03/460388e276a911a6c0b48b2f7aeb9bd3913c57e2.jpg?imwidth=2160",
-        "isMain": false
       }
     ],
     "variants": [
@@ -19767,7 +19681,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/77/28/7728a554f6c84f6113e0000c7a7fca2484098c80.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       }
     ],
     "variants": [
@@ -21016,7 +20930,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/d6/62/d6628398068b306b01a78ef8065dc4ee7297901f.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       },
       {
         "url": "https://image.hm.com/assets/hm/0b/c8/0bc84e232e2f3a1248cbf6797b68b500b6d0844b.jpg?imwidth=2160",
@@ -21510,7 +21424,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/42/72/4272385f539e5b54065fac9e77d691949faf44ef.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       },
       {
         "url": "https://image.hm.com/assets/hm/37/2a/372ad5c505c8dc40ae885784c531c6d9355e3d50.jpg?imwidth=2160",
@@ -22840,10 +22754,6 @@
       },
       {
         "url": "https://image.hm.com/assets/hm/ad/4b/ad4bf5f34e454187024783ef7d8e1a667d09fc89.jpg?imwidth=2160",
-        "isMain": false
-      },
-      {
-        "url": "https://image.hm.com/assets/hm/46/03/460388e276a911a6c0b48b2f7aeb9bd3913c57e2.jpg?imwidth=2160",
         "isMain": false
       }
     ],
@@ -25849,7 +25759,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/9a/2d/9a2d56f38f6acb75fdb9063c3ff1149bbc45a0e8.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       },
       {
         "url": "https://image.hm.com/assets/hm/57/0d/570dfed9dfdcc34e387e5f9bd94944975c370b66.jpg?imwidth=2160",
@@ -26399,7 +26309,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/0b/58/0b589c28af4a91d7a299d96c186b8c4e8d1b8fd9.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       },
       {
         "url": "https://image.hm.com/assets/hm/11/dd/11dd00719df4e7ca5e79a58e44a034287d09214a.jpg?imwidth=2160",
@@ -26562,7 +26472,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/dc/47/dc479265069ce44f6b1f9a39b960fa092c6a809e.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       },
       {
         "url": "https://image.hm.com/assets/hm/df/ca/dfca396c760e6e168df309e8afaa2916680a7429.jpg?imwidth=2160",
@@ -26841,7 +26751,7 @@
     "externalImages": [
       {
         "url": "https://image.hm.com/assets/hm/ff/35/ff3514caa12c5afb2ebf6780eb55e7d0c5024309.jpg?imwidth=2160",
-        "isMain": false
+        "isMain": true
       }
     ],
     "variants": [

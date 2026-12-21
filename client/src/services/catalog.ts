@@ -20,6 +20,8 @@ type PayloadList<T> = {
 export interface ProductFilters {
   search?: string
   category?: string
+  /** Color family, e.g. "Green". */
+  color?: string
   minPriceCentavos?: number
   maxPriceCentavos?: number
   inStock?: boolean
@@ -36,27 +38,10 @@ export interface ProductPage {
   hasMore: boolean
 }
 
-/**
- * The imported catalog lists colour/size variants as separate products with the same title and
- * price. Show one card per title+price on each page (like the shopping agent does). The page
- * total is reduced by what was hidden on that page, so counts stay close without a server change.
- */
-export function collapseVariants(products: Product[]): Product[] {
-  const seen = new Set<string>()
-  return products.filter((product) => {
-    const key = `${product.title.trim().toLowerCase()}|${product.price}`
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
-}
-
 function toPage(result: PayloadList<PayloadProduct>): ProductPage {
-  const all = result.docs.map(toProduct)
-  const products = collapseVariants(all)
   return {
-    products,
-    total: Math.max(products.length, result.totalDocs - (all.length - products.length)),
+    products: result.docs.map(toProduct),
+    total: result.totalDocs,
     page: result.page,
     limit: result.limit,
     hasMore: result.hasNextPage,
@@ -65,7 +50,17 @@ function toPage(result: PayloadList<PayloadProduct>): ProductPage {
 
 function productWhere(filters: ProductFilters): Record<string, unknown> {
   const where: Record<string, unknown> = { status: { equals: 'published' } }
-  if (filters.category) where['category.slug'] = { equals: filters.category }
+  const and: Array<Record<string, unknown>> = []
+  if (filters.category) {
+    // A product type ("table-lamps") or a whole department ("lighting").
+    and.push({
+      or: [
+        { 'category.slug': { equals: filters.category } },
+        { 'category.parent.slug': { equals: filters.category } },
+      ],
+    })
+  }
+  if (filters.color) where['variants.colorFamily'] = { equals: filters.color }
   if (filters.inStock) where['variants.stock'] = { greater_than: 0 }
   const price: Record<string, number> = {}
   if (filters.minPriceCentavos !== undefined) {
@@ -76,12 +71,15 @@ function productWhere(filters: ProductFilters): Record<string, unknown> {
   }
   if (Object.keys(price).length > 0) where.priceCentavos = price
   if (filters.search) {
-    where.or = [
-      { title: { like: filters.search } },
-      { description: { like: filters.search } },
-      { 'tags.tag': { like: filters.search } },
-    ]
+    and.push({
+      or: [
+        { title: { like: filters.search } },
+        { description: { like: filters.search } },
+        { 'tags.tag': { like: filters.search } },
+      ],
+    })
   }
+  if (and.length > 0) where.and = and
   return where
 }
 
@@ -105,6 +103,7 @@ export async function getProducts(
       query: {
         q: filters.search,
         category: filters.category,
+        color: filters.color,
         minPriceCentavos: filters.minPriceCentavos,
         maxPriceCentavos: filters.maxPriceCentavos,
         inStock: filters.inStock,
@@ -143,45 +142,30 @@ export async function getProduct(identifier: string): Promise<Product> {
   return toProduct(result.docs[0])
 }
 
-/**
- * Number of distinct cards (same collapsing rule as the grid) per category id, from one small
- * request (title, price and category only). Used for the counts on the category chips.
- */
-export function countByCategory(
-  docs: Array<{ title: string; priceCentavos: number; category?: number | string | null }>,
-): Record<string, number> {
-  const seen = new Set<string>()
-  const counts: Record<string, number> = {}
-  for (const doc of docs) {
-    if (doc.category === null || doc.category === undefined) continue
-    const key = `${doc.title.trim().toLowerCase()}|${doc.priceCentavos}`
-    if (seen.has(key)) continue
-    seen.add(key)
-    const id = String(doc.category)
-    counts[id] = (counts[id] ?? 0) + 1
-  }
-  return counts
-}
+/** What the filter counts need to know about each published product. */
+export type ProductFacet = { category: string | null; colors: string[] }
 
-export async function getCategoryCounts(): Promise<Record<string, number>> {
+export async function getFacets(): Promise<ProductFacet[]> {
   const result = await cmsFetch<{
-    docs: Array<{ title: string; priceCentavos: number; category?: number | string | null }>
+    docs: Array<{ category?: number | string | null; variants?: Array<{ colorFamily?: string | null }> }>
   }>('/api/products', {
     query: {
-      limit: 2000,
+      limit: 1000,
       depth: 0,
-      'select[title]': true,
-      'select[priceCentavos]': true,
       'select[category]': true,
+      'select[variants][colorFamily]': true,
       where: JSON.stringify({ status: { equals: 'published' } }),
     },
   })
-  return countByCategory(result.docs)
+  return result.docs.map((doc) => ({
+    category: doc.category === null || doc.category === undefined ? null : String(doc.category),
+    colors: [...new Set((doc.variants ?? []).flatMap((variant) => variant.colorFamily ?? []))],
+  }))
 }
 
 export async function getCategories(): Promise<Category[]> {
   const result = await cmsFetch<PayloadList<Category>>('/api/categories', {
-    query: { limit: 100, sort: 'sortOrder', depth: 1 },
+    query: { limit: 200, sort: 'sortOrder', depth: 0 },
   })
   return result.docs
 }
