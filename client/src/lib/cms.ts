@@ -19,16 +19,24 @@ function buildURL(path: string, query?: RequestOptions['query']): string {
   return url.toString()
 }
 
-// Lambda answers 429 "Rate Exceeded." while it is still starting copies, and the gateway answers 502-504 while
-// the database wakes up. Neither says anything about the request, so reads wait and try again.
-const RETRY_STATUSES = new Set([429, 502, 503, 504])
+// The gateway answers 502-504 while the database wakes up, so reads wait and try again.
+const READ_RETRY_STATUSES = new Set([429, 502, 503, 504])
 const RETRY_DELAYS_MS = [400, 1000, 2000, 4000]
+
+/**
+ * Lambda refuses a request with 429 "Rate Exceeded." when no copy is free to take it. Our code never saw the
+ * request, so sending it again is safe even for a write. The app's own 429s carry other messages.
+ */
+async function refusedByLambda(response: Response): Promise<boolean> {
+  return response.status === 429 && (await response.clone().text()).includes('Rate Exceeded')
+}
 
 async function fetchWithRetry(url: string, init: RequestInit): Promise<Response> {
   const isRead = (init.method ?? 'GET').toUpperCase() === 'GET'
-  for (const delay of isRead ? RETRY_DELAYS_MS : []) {
+  for (const delay of RETRY_DELAYS_MS) {
     const response = await fetch(url, init)
-    if (!RETRY_STATUSES.has(response.status)) return response
+    const retry = isRead ? READ_RETRY_STATUSES.has(response.status) : await refusedByLambda(response)
+    if (!retry) return response
     // Jitter, so requests refused together do not come back together.
     await new Promise((resolve) => setTimeout(resolve, delay * (0.75 + Math.random() / 2)))
   }

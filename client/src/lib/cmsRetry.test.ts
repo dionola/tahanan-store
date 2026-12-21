@@ -34,9 +34,21 @@ describe('cmsFetch retries', () => {
     expect(fetchMock).toHaveBeenCalledTimes(5)
   })
 
-  it('never retries a write, so an order cannot be sent twice', async () => {
-    fetchMock.mockResolvedValue(throttled())
-    await expect(cmsFetch('/api/store/checkout', { method: 'POST' })).rejects.toMatchObject({ status: 429 })
+  it('resends a write that Lambda refused before running it', async () => {
+    fetchMock.mockResolvedValueOnce(throttled()).mockResolvedValueOnce(ok())
+    const result = cmsFetch('/api/store/checkout', { method: 'POST' })
+    await vi.runAllTimersAsync()
+    await expect(result).resolves.toEqual({ ok: true })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([
+    [429, 'Too many attempts. Try again later.'],
+    [502, 'Bad gateway'],
+    [504, 'Timeout'],
+  ])('never resends a write that may have run (%i)', async (status, message) => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ message }), { status }))
+    await expect(cmsFetch('/api/store/checkout', { method: 'POST' })).rejects.toMatchObject({ status })
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
