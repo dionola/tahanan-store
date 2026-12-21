@@ -1,0 +1,58 @@
+# Quality gates and current results
+
+Last run: 2026-12-21 on macOS (Node 25.9 locally, CI pins Node 22; Python 3.12; pnpm 10.27.0) against
+the final tree of this branch. "Pass" below means the command was run and exited 0. Items marked
+**not run** are CI-only or need infrastructure that was not available; they are not claimed.
+
+## Code quality
+
+| Gate | Command | Result | Notes |
+|---|---|---|---|
+| CMS types | `pnpm --dir cms typecheck` | pass | |
+| CMS lint | `pnpm --dir cms lint` | pass | Fixed 4 `rules-of-hooks` false positives by renaming `useS3Vectors()` to `isS3VectorsEnabled()` |
+| CMS tests + coverage | `pnpm --dir cms test:coverage` | pass | 111 passed, 1 skipped (needs Postgres; passed separately with `TEST_DATABASE_URL`). Coverage 94.8% lines, 93.7% statements, 89.3% branches, 90.8% functions (thresholds 90/90/80/90). The threshold covers a curated file list in `cms/vitest.config.mts`, not the whole CMS: checkout, order and agent-order endpoints are tested but outside the measured set |
+| Client types | `pnpm --dir client typecheck` | pass | |
+| Client lint | `pnpm --dir client lint` | pass | |
+| Client tests | `pnpm --dir client test` | pass | 45 tests; no coverage threshold |
+| Client build | `pnpm --dir client build` | pass | |
+| CMS production build | `pnpm --dir cms build` | pass | `next build` with placeholder env |
+| Agent lint | `uv run ruff check app tests` | pass | complexity <= 5 enforced via C901 |
+| Agent format | `uv run ruff format --check app tests` | pass | |
+| Agent types | `uv run mypy --config-file mypy.ini app` | pass | Fixed 2 `union-attr` errors in `_confirm_card` |
+| Function length | `python scripts/check_function_length.py agent/app agent/tests` | pass | <= 100 lines |
+| Agent tests + coverage | `uv run pytest --cov=app --cov-fail-under=90` | pass | 156 passed / 2 skipped without Postgres, 97.7%; with a pgvector container 158 passed, 99.3% |
+| Locked requirements | `uv export ... | diff - agent/requirements.lock.txt` | pass | Docker deps equal `uv.lock` |
+| CDK types and tests | `pnpm --dir deploy/aws lint && pnpm --dir deploy/aws test` | pass | 12 tests incl. new demo-switch test; needs `client/dist` (build the client first) |
+| CDK synth | `cdk synth -c budgetEmail=ci@example.com -q` | pass | Prints warnings, including the intentional public RDS endpoint (ADR 0014) |
+| Postgres migrations | `pnpm --dir cms migrate` on an empty pgvector:pg17 + `import:fixture`, `seed`, `search:index` | pass | 897 products, 1017 embedding jobs processed |
+| End-to-end | `pnpm test:e2e` (Playwright, Chromium, local stack, mock model) | **17 of 18 pass** | `catalog-search.spec.ts` fails: proxied catalog images do not load in this environment (they depend on the external image host). Unrelated to the code under test; not fixed |
+| Accessibility | `e2e/a11y.spec.ts` (axe WCAG 2.2 A/AA) | pass | part of the e2e run above |
+| Lighthouse / OWASP ZAP | `scripts/quality/lighthouse.mjs`, `scripts/quality/zap.sh` | **not run** | CI-only (needs the production build served and Docker ZAP image) |
+| Search / agent evals | `pnpm eval:search`, `pnpm eval:agent` | **not run** | Committed results in `evals/results/` use the mock model and hash embeddings |
+
+## Security and dependencies
+
+| Gate | Command | Result | Notes |
+|---|---|---|---|
+| gitleaks, git history | `gitleaks git` (docker `zricethezav/gitleaks:v8.30.1`) | pass, no leaks | 15 commits on the orphan branch scanned |
+| gitleaks, working tree | `gitleaks dir` | pass, no leaks | Fixed 4 findings: a Stripe-key-shaped placeholder in `paymentWebhook.ts` and three high-entropy test secrets. Real keys from local `.env` files were checked against the tree: none present |
+| Semgrep | `semgrep scan --config p/default --config p/typescript --config p/python --config p/owasp-top-ten --error` | pass | Fixed `missing-user` in `deploy/aws/cms-lambda.Dockerfile` (now `USER node`, base image pinned by digest) and the dependabot cooldown finding |
+| bandit | `uvx bandit -r agent/app -ll` | pass | Low-severity only: two empty-string "passwords", one `random` use for jitter, one user-facing message containing the word "password". Accepted |
+| pnpm audit | `pnpm audit` (prod and dev) | pass, 0 vulnerabilities | Before: 19 (11 high), all via dev tooling. Fixed with `pnpm.overrides` (D124). The supply-chain policy (`minimumReleaseAge`, `trustPolicy: no-downgrade`, `blockExoticSubdeps`) is unchanged |
+| pip-audit | `uvx pip-audit -r agent/requirements.lock.txt --require-hashes --disable-pip` | **4 accepted** | `orjson 3.13.0` PYSEC-2026-4403..4406, no fixed version published. Ignored in CI by id with a note (D125); remove when fixed |
+| Trivy config | `trivy config --severity HIGH,CRITICAL .` | pass | Dockerfiles and repo config |
+| Trivy filesystem | `trivy fs --scanners vuln,secret --severity HIGH,CRITICAL .` | pass | lockfiles and secrets |
+| Trivy on synthesized CloudFormation | `trivy config deploy/aws/cdk.out` | findings, non-gating | Fixed: SQS queues now SSE-encrypted, Aurora backup retention 7 days. Accepted with reason below |
+
+### Accepted Trivy findings on the CDK output (demo design)
+- RDS public endpoint / `0.0.0.0/0` on 5432 / public subnets (HIGH): deliberate, to avoid NAT Gateway and RDS Proxy cost and keep Aurora able to pause. Mitigated by forced TLS, generated credentials, least-privilege roles. Not for production.
+- Open egress security-group rule (CRITICAL): default egress for the database SG; no workload runs in the VPC.
+- RDS "no customer-managed key" (HIGH): storage is encrypted with the AWS-managed key; a CMK adds cost.
+- S3 buckets: no versioning, AWS-managed encryption instead of CMK; buckets hold rebuildable content.
+- CloudFront: no WAF, no access logging, default-certificate TLS policy (needs a custom domain): out of scope for a demo; listed in the README limitations.
+
+## Running everything
+
+CI (`.github/workflows/ci.yml`) runs the code gates, e2e + Lighthouse + ZAP + evals, and the security
+gates above on every PR. Dependabot (`.github/dependabot.yml`) proposes updates weekly with a
+7-day cooldown that mirrors pnpm's `minimumReleaseAge`.

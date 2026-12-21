@@ -1,0 +1,33 @@
+# AWS demo deploy (cheapest path)
+
+CloudFront serves the static storefront (S3) and the CMS (Lambda container, function URL). The
+agent is a separate Lambda container (Bedrock chat model + guardrail). Data is Aurora Serverless
+v2 (0-2 ACU, pauses). Search vectors live in S3 Vectors (Cohere Embed Multilingual v3, 1024-d, cosine).
+
+Stacks (ap-southeast-1): `Tahanan-Budget` (US$10/month e-mail alerts), `Tahanan-Data`,
+`Tahanan-Agent`, `Tahanan-Web`. The first public demo was deployed under the earlier prefix
+`dionola`; pass `-c prefix=dionola` to keep updating those stacks.
+
+## Demo switches (read this before deploying)
+The demo has no payment provider and no Google sign-in, so the CMS has three opt-in switches:
+`DEMO_MODE`, `ALLOW_MOCK_PAYMENTS` and `ALLOW_MOCK_AUTH` (plus `TURNSTILE_DISABLED`).
+
+- In code they default to **off**; with `NODE_ENV=production` mock auth and mock payments also
+  require `DEMO_MODE=true`, so setting only one flag does nothing.
+- The CDK sets them **only** when you deploy with `-c demoMode=true` (`make deploy-web DEMO=true`).
+  Without it the CMS gets `PAYMENTS_MODE=live` and none of the switches; a CDK test asserts this.
+- A real shop must never use `demoMode`. It needs PayMongo credentials, Google sign-in and Turnstile keys.
+
+## Deploy order
+1. `cdk deploy Tahanan-Data`, run `sql/roles.sql` as the admin (password in Secrets Manager), run `scripts/secrets.sh`.
+2. `cdk deploy Tahanan-Agent` (needs Docker). To use Amazon Nova 2 Lite instead of the default,
+   pass `-c llmModel=<inference profile id> -c foundationModel=<model id>` (confirm ids with
+   `aws bedrock list-inference-profiles`) and the matching `llmPrice*` values.
+3. `pnpm --filter client build` with `VITE_CMS_URL=<site> VITE_AGENT_URL=<agent> VITE_DEMO_MODE=true VITE_GOOGLE_CLIENT_ID= VITE_TURNSTILE_SITE_KEY=`
+4. `cdk deploy Tahanan-Web -c publicUrl=<site> -c demoMode=true` (secrets from shell env: DATABASE_URL, PAYLOAD_SECRET, CUSTOMER_SESSION_SECRET, CHAT_IDENTITY_SECRET, AGENT_SERVICE_TOKEN, JOBS_SECRET)
+5. From a laptop with the RDS CA bundle: `pnpm --dir cms migrate`, `seed`, `import:fixture`, then
+   `search:reindex` with `EMBEDDING_PROVIDER=bedrock-cohere EMBEDDING_MODEL=cohere.embed-multilingual-v3 VECTOR_STORE=s3vectors S3_VECTORS_BUCKET=tahanan-search-<account> S3_VECTORS_INDEX=chunks`.
+
+## Known limits of the demo
+No Lambda concurrency caps (new-account quota is 10); CMS secrets are Lambda env vars; Turnstile
+and Google sign-in are off; no custom domain; real-model evals are manual (`evals-real.yml`).
