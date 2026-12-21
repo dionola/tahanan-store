@@ -41,7 +41,8 @@ def money_in(text: str) -> set[int]:
 
 
 def stock_in(text: str) -> set[int]:
-    return {int(m.group(1)) for m in STOCK_RE.finditer(text)}
+    # Prices first: "₱2,848.00 in stock" does not say there are 0 in stock.
+    return {int(m.group(1)) for m in STOCK_RE.finditer(MONEY_RE.sub("#", text))}
 
 
 def _leaves(value: Any, key: str = "") -> Iterator[tuple[str, Any]]:

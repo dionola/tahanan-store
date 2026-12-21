@@ -31,8 +31,7 @@ export function UserMenu({
         title="Sign in"
         aria-label="Sign in"
       >
-        <User className="w-5 h-5 opacity-50" />
-        <span className="absolute top-0 right-0 w-2 h-2 bg-gray-400 rounded-full border-2 border-background" />
+        <User className="w-5 h-5" />
       </button>
     )
   }
@@ -46,7 +45,7 @@ export function UserMenu({
         aria-label={email || 'Account'}
       >
         <User className="w-5 h-5" />
-        <span className="absolute top-0 right-0 w-2 h-2 bg-green-500 rounded-full border-2 border-background" />
+        <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-background" />
       </button>
       {isOpen && (
         <div className="absolute top-full right-0 mt-2 bg-background border border-border shadow-lg min-w-[240px] z-50">

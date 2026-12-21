@@ -70,3 +70,11 @@ def test_gate_releases_whole_sentences_and_keeps_decimal_points() -> None:
     gate.feed("held")
     gate.discard()
     assert gate.flush() == ""
+
+
+def test_a_price_followed_by_in_stock_is_not_a_stock_count() -> None:
+    assert stock_in("Pleated lamp, ₱2,848.00 in stock") == set()
+    assert stock_in("₱2,848.00, only 3 left") == {3}
+    verifier = Verifier(money={284800})
+    sentence = "The lamp is ₱2,848.00 in stock."
+    assert verifier.check(sentence) == sentence
