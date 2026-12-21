@@ -1,6 +1,7 @@
 import type { Payload, PayloadRequest } from 'payload'
 import Stripe from 'stripe'
 
+import { ensurePaymentSecrets } from '../lib/runtimeSecrets'
 import { markOrderPaid } from './checkout'
 import { paymongoLiveMode, verifyPaymongoSignature } from './signing'
 
@@ -27,6 +28,7 @@ export async function handleStripeWebhook(
   headers: Headers,
   raw: string,
 ): Promise<{ ok: boolean; reason?: string }> {
+  await ensurePaymentSecrets()
   const secret = process.env.STRIPE_WEBHOOK_SECRET
   const signature = headers.get('stripe-signature') ?? ''
   if (!secret || !signature) return { ok: false, reason: 'Stripe webhook is not configured' }
@@ -57,8 +59,13 @@ export async function handleStripeWebhook(
     overrideAccess: true,
   })
 
-  if (event.type !== 'checkout.session.completed') return { ok: true }
+  if (event.type !== 'checkout.session.completed' && event.type !== 'checkout.session.async_payment_succeeded') {
+    return { ok: true }
+  }
   const session = event.data.object as Stripe.Checkout.Session
+  if (session.payment_status !== 'paid') return { ok: true }
+  const intent = session.payment_intent
+  const paymentReference = typeof intent === 'string' ? intent : (intent?.id ?? session.id)
   const orderNumber = session.metadata?.order_number
   if (!orderNumber) return { ok: true }
   const found = await payload.find({
@@ -70,7 +77,7 @@ export async function handleStripeWebhook(
   })
   const order = found.docs[0] as unknown as Record<string, unknown> | undefined
   if (order) {
-    await markOrderPaid(payload, req, order, 'Stripe webhook: checkout.session.completed', session.id)
+    await markOrderPaid(payload, req, order, `Stripe webhook: ${event.type}`, paymentReference)
   }
   return { ok: true }
 }

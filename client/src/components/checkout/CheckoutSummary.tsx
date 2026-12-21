@@ -15,7 +15,7 @@ type CheckoutSummaryProps = {
   totalCentavos: number
   error: string | null
   submitting: boolean
-  paymentMethod: 'paymongo' | 'cod'
+  paymentMethod: 'paymongo' | 'stripe' | 'cod'
 }
 
 export function CheckoutSummary({

@@ -12,7 +12,13 @@ import { useAuth } from '../contexts/AuthContext'
 import { useCart } from '../contexts/CartContext'
 import { formatCurrency } from '../lib/currency'
 import { getAddresses, saveAddress, type SavedAddress } from '../services/addresses'
-import { checkout, previewPromo, quoteShipping } from '../services/checkout'
+import {
+  checkout,
+  getPaymentMethods,
+  previewPromo,
+  quoteShipping,
+  rememberOrderToken,
+} from '../services/checkout'
 
 /** Same limit the agent and CMS enforce for the street line. */
 const STREET_MAX = 160
@@ -26,6 +32,36 @@ const EMPTY_ADDRESS: AddressSelection = {
   cityName: '',
   barangayCode: '',
   barangayName: '',
+}
+
+type PaymentChoice = 'paymongo' | 'stripe' | 'cod'
+
+function PaymentOptions({
+  cardAvailable,
+  value,
+  onChange,
+}: {
+  cardAvailable: boolean
+  value: PaymentChoice
+  onChange: (value: PaymentChoice) => void
+}) {
+  const option = (id: PaymentChoice, title: string, note: string) => (
+    <button
+      type="button"
+      onClick={() => onChange(id)}
+      className={`border p-4 text-left ${value === id ? 'border-black bg-secondary' : 'border-border'}`}
+    >
+      <p className="text-xs font-bold uppercase tracking-widest">{title}</p>
+      <p className="text-[11px] text-muted-foreground mt-1">{note}</p>
+    </button>
+  )
+  return (
+    <div className={`grid grid-cols-1 gap-3 ${cardAvailable ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
+      {cardAvailable && option('stripe', 'Card', 'Stripe · test mode (4242 4242 4242 4242)')}
+      {option('paymongo', 'GCash / Maya / card', 'PayMongo · local mock in this phase')}
+      {option('cod', 'Cash on delivery', 'Pay the courier on arrival')}
+    </div>
+  )
 }
 
 export default function Checkout() {
@@ -43,7 +79,8 @@ export default function Checkout() {
   const [promoDiscountCentavos, setPromoDiscountCentavos] = useState(0)
   const [promoMessage, setPromoMessage] = useState<string | null>(null)
   const [checkingPromo, setCheckingPromo] = useState(false)
-  const [paymentMethod, setPaymentMethod] = useState<'paymongo' | 'cod'>('paymongo')
+  const [paymentMethod, setPaymentMethod] = useState<'paymongo' | 'stripe' | 'cod'>('paymongo')
+  const [cardAvailable, setCardAvailable] = useState(false)
   const [consent, setConsent] = useState(false)
   const [shippingCentavos, setShippingCentavos] = useState(0)
   const [shippingLabel, setShippingLabel] = useState('Calculated at checkout')
@@ -55,6 +92,12 @@ export default function Checkout() {
 
   const items = cart?.items ?? []
   const totalCentavos = Math.max(0, subtotalCentavos + shippingCentavos - promoDiscountCentavos)
+
+  useEffect(() => {
+    getPaymentMethods()
+      .then((methods) => setCardAvailable(methods.some((m) => m.id === 'stripe')))
+      .catch(() => setCardAvailable(false))
+  }, [])
 
   useEffect(() => {
     if (!customer) return
@@ -160,6 +203,12 @@ export default function Checkout() {
         }).catch(() => undefined)
       }
       await refreshCart()
+      if (result.checkoutUrl) {
+        // Hosted payment page (Stripe). It returns to /checkout/return, which verifies the payment.
+        rememberOrderToken(result.order.orderNumber, result.accessToken)
+        window.location.assign(result.checkoutUrl)
+        return
+      }
       const params = new URLSearchParams({
         order: result.order.orderNumber,
         token: result.accessToken,
@@ -273,24 +322,7 @@ export default function Checkout() {
 
           <section className="space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-[0.3em]">Payment</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setPaymentMethod('paymongo')}
-                className={`border p-4 text-left ${paymentMethod === 'paymongo' ? 'border-black bg-secondary' : 'border-border'}`}
-              >
-                <p className="text-xs font-bold uppercase tracking-widest">GCash / Maya / card</p>
-                <p className="text-[11px] text-muted-foreground mt-1">PayMongo · local mock in this phase</p>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaymentMethod('cod')}
-                className={`border p-4 text-left ${paymentMethod === 'cod' ? 'border-black bg-secondary' : 'border-border'}`}
-              >
-                <p className="text-xs font-bold uppercase tracking-widest">Cash on delivery</p>
-                <p className="text-[11px] text-muted-foreground mt-1">Pay the courier on arrival</p>
-              </button>
-            </div>
+            <PaymentOptions cardAvailable={cardAvailable} value={paymentMethod} onChange={setPaymentMethod} />
             <PromoField
               code={promoCode}
               discountCentavos={promoDiscountCentavos}

@@ -44,7 +44,7 @@ export interface Order {
 export interface CheckoutInput {
   email: string
   shippingAddress: ShippingAddress
-  paymentMethod: 'paymongo' | 'cod'
+  paymentMethod: 'paymongo' | 'stripe' | 'cod'
   promoCode?: string
   consent: boolean
   idempotencyKey: string
@@ -54,6 +54,7 @@ export interface CheckoutResult {
   order: Order
   accessToken: string
   mockPayment: boolean
+  checkoutUrl: string | null
 }
 
 export interface PromoPreview {
@@ -85,6 +86,44 @@ export async function getOrder(orderNumber: string, token?: string): Promise<Ord
     `/api/store/orders/${encodeURIComponent(orderNumber)}${query}`,
   )
   return data.order
+}
+
+export interface PaymentMethodOption {
+  id: 'paymongo' | 'stripe' | 'cod'
+  mode: 'live' | 'mock'
+}
+
+export async function getPaymentMethods(): Promise<PaymentMethodOption[]> {
+  const data = await cmsFetch<{ methods: PaymentMethodOption[] }>('/api/store/payment-methods')
+  return data.methods
+}
+
+/** Ask the server to confirm a hosted-checkout payment with the provider (Stripe). */
+export async function verifyPayment(orderNumber: string, token?: string): Promise<Order> {
+  const data = await cmsFetch<{ order: Order }>(
+    `/api/store/orders/${encodeURIComponent(orderNumber)}/verify-payment`,
+    { method: 'POST', body: JSON.stringify({ token }) },
+  )
+  return data.order
+}
+
+const tokenKey = (orderNumber: string) => `tahanan-order-token:${orderNumber}`
+
+/** The access token is kept across the redirect to the hosted payment page. */
+export function rememberOrderToken(orderNumber: string, token: string): void {
+  try {
+    sessionStorage.setItem(tokenKey(orderNumber), token)
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+export function recallOrderToken(orderNumber: string): string | undefined {
+  try {
+    return sessionStorage.getItem(tokenKey(orderNumber)) ?? undefined
+  } catch {
+    return undefined
+  }
 }
 
 export async function mockPay(orderNumber: string, token?: string): Promise<Order> {

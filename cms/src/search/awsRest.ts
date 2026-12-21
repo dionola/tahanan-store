@@ -24,6 +24,8 @@ export async function awsJson<T>(opts: {
   path: string
   body: unknown
   region?: string
+  /** Extra signed headers, e.g. x-amz-target and a JSON 1.1 content type for SSM. */
+  headers?: Record<string, string>
 }): Promise<T> {
   const region = opts.region ?? process.env.AWS_REGION ?? 'ap-southeast-1'
   const creds = credentials()
@@ -36,6 +38,7 @@ export async function awsJson<T>(opts: {
     'content-type': 'application/json',
     host: opts.host,
     'x-amz-date': amzDate,
+    ...opts.headers,
   }
   if (creds.sessionToken) headers['x-amz-security-token'] = creds.sessionToken
   const names = Object.keys(headers).sort()

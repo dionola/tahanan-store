@@ -91,6 +91,8 @@ export class WebStack extends cdk.Stack {
       ...(config.demoMode
         ? { ALLOW_MOCK_PAYMENTS: 'true', ALLOW_MOCK_AUTH: 'true', DEMO_MODE: 'true', TURNSTILE_DISABLED: 'true' }
         : {}),
+      // Stripe keys are read from SSM SecureStrings at runtime (<prefix>/stripe_secret_key, stripe_webhook_secret).
+      STRIPE_SSM_PREFIX: `/${config.prefix}/cms`,
       EMBEDDING_PROVIDER: 'bedrock-cohere',
       EMBEDDING_MODEL: 'cohere.embed-multilingual-v3',
       EMBEDDING_STRONG_SIMILARITY: '0.55',
@@ -118,6 +120,12 @@ export class WebStack extends cdk.Stack {
       new iam.PolicyStatement({
         actions: ['bedrock:InvokeModel', 'bedrock:Rerank'],
         resources: [`arn:aws:bedrock:${this.region}::foundation-model/cohere.embed-multilingual-v3`],
+      }),
+    )
+    cms.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ['ssm:GetParameter'],
+        resources: [`arn:aws:ssm:${this.region}:${this.account}:parameter/${config.prefix}/cms/stripe_*`],
       }),
     )
     cms.addToRolePolicy(

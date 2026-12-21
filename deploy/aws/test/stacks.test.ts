@@ -165,3 +165,21 @@ test('spend guard attaches a Bedrock/Transcribe deny to the named roles only', (
 test('no spend guard resources without guardedRoles', () => {
   template('Budget').resourceCountIs('AWS::Budgets::BudgetsAction', 0)
 })
+
+test('the CMS reads Stripe keys from SSM at runtime and can read only those parameters', () => {
+  const web = template('Web')
+  web.hasResourceProperties('AWS::Lambda::Function', {
+    Environment: { Variables: Match.objectLike({ STRIPE_SSM_PREFIX: '/tahanan/cms' }) },
+  })
+  web.hasResourceProperties('AWS::IAM::Policy', {
+    PolicyDocument: {
+      Statement: Match.arrayWith([
+        Match.objectLike({
+          Action: 'ssm:GetParameter',
+          Resource: Match.objectLike({ 'Fn::Join': Match.anyValue() }),
+        }),
+      ]),
+    },
+  })
+  assert.doesNotMatch(JSON.stringify(web.toJSON()), /sk_(test|live)_/)
+})

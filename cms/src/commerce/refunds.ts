@@ -2,6 +2,7 @@ import type { Payload, PayloadRequest } from 'payload'
 
 import { paymentProvider, type PaymentMethod } from './payments'
 import { restoreStock } from './checkout'
+import { ensurePaymentSecrets } from '../lib/runtimeSecrets'
 import { notifyOrder } from './notifications'
 
 type RefundDoc = {
@@ -17,6 +18,7 @@ export async function processRefund(
   req: PayloadRequest,
   refund: RefundDoc,
 ): Promise<void> {
+  await ensurePaymentSecrets()
   const orderId = typeof refund.order === 'object' ? refund.order.id : refund.order
   const order = (await payload.findByID({
     collection: 'orders',

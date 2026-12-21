@@ -3,7 +3,8 @@ import type { Payload, PayloadRequest } from 'payload'
 import { currentCustomerId, ensureCart, cartItems } from '../endpoints/cartHelpers'
 import { fixedDiscount, grandTotal, percentDiscount, vatFromInclusive } from './money'
 import { signOrderToken, verifyOrderToken } from './orderToken'
-import { paymentProvider, type PaymentMethod } from './payments'
+import { ensurePaymentSecrets } from '../lib/runtimeSecrets'
+import { paymentProvider, stripeSecretKey, type PaymentMethod } from './payments'
 import { bookDelivery } from './delivery'
 import { notifyOrder } from './notifications'
 import { quoteShipping, type ShippingAddress } from './shipping'
@@ -213,17 +214,45 @@ async function decrementStock(
   })
 }
 
+function assertPaymentMethod(method: string): void {
+  if (!['paymongo', 'stripe', 'cod'].includes(method)) throw new CheckoutError('Unknown payment method')
+  if (method === 'stripe' && !stripeSecretKey()) throw new CheckoutError('Card payments are not enabled')
+}
+
+async function existingOrderResult(existing: Record<string, unknown>) {
+  const provider = paymentProvider(
+    String(existing.paymentMethod) as PaymentMethod,
+    process.env.CLIENT_URL || 'http://localhost:5173',
+  )
+  const resumed =
+    existing.status === 'pending_payment' && provider.resumeUrl
+      ? await provider.resumeUrl(String(existing.providerReference ?? '')).catch(() => null)
+      : null
+  return {
+    order: existing,
+    accessToken: await signOrderToken(String(existing.id)),
+    mockPayment: String(existing.paymentMethod) !== 'cod' && !resumed,
+    checkoutUrl: resumed,
+  }
+}
+
 export async function createOrder(
   payload: Payload,
   req: PayloadRequest,
   input: CheckoutInput,
-): Promise<{ order: Record<string, unknown>; accessToken: string; mockPayment: boolean }> {
+): Promise<{
+  order: Record<string, unknown>
+  accessToken: string
+  mockPayment: boolean
+  checkoutUrl: string | null
+}> {
+  await ensurePaymentSecrets()
   const email = requiredEmail(input.email)
   const address = requiredAddress(input.shippingAddress)
   if (!input.consent) throw new CheckoutError('Data Privacy Act consent is required')
   if (!input.idempotencyKey) throw new CheckoutError('Missing idempotency key')
   const method = input.paymentMethod ?? 'paymongo'
-  if (!['paymongo', 'stripe', 'cod'].includes(method)) throw new CheckoutError('Unknown payment method')
+  assertPaymentMethod(method)
 
   const duplicate = await payload.find({
     collection: 'orders',
@@ -234,11 +263,7 @@ export async function createOrder(
   })
   if (duplicate.docs[0]) {
     const existing = duplicate.docs[0] as unknown as Record<string, unknown>
-    return {
-      order: existing,
-      accessToken: await signOrderToken(String(existing.id)),
-      mockPayment: method !== 'cod',
-    }
+    return existingOrderResult(existing)
   }
 
   const { cart } = await ensureCart(payload, req)
@@ -396,7 +421,8 @@ export async function createOrder(
   return {
     order: saved,
     accessToken: await signOrderToken(orderId),
-    mockPayment: method !== 'cod',
+    mockPayment: method !== 'cod' && reference.mode === 'mock',
+    checkoutUrl: reference.mode === 'live' ? reference.url : null,
   }
 }
 
@@ -447,6 +473,7 @@ export async function cancelAuthorizedOrder(
   order: Record<string, unknown>,
   actor = 'customer',
 ): Promise<Record<string, unknown>> {
+  await ensurePaymentSecrets()
   const status = String(order.status)
   if (!['pending_payment', 'paid', 'confirmed'].includes(status)) {
     throw new CheckoutError('This order can no longer be cancelled online', 409)
@@ -457,6 +484,16 @@ export async function cancelAuthorizedOrder(
   const wasPaid = String(order.paymentStatus) === 'paid'
   const stockWasRemoved = wasPaid || status === 'confirmed'
 
+  const provider = paymentProvider(
+    String(order.paymentMethod) as 'paymongo' | 'stripe' | 'cod',
+    process.env.CLIENT_URL || 'http://localhost:5173',
+  )
+  if (wasPaid) {
+    await provider.refund(String(order.providerReference ?? ''), Number(order.totalCentavos), 'Customer cancelled')
+  } else {
+    await provider.expire?.(String(order.providerReference ?? ''))
+  }
+
   if (stockWasRemoved) {
     for (const item of items) {
       const productId =
@@ -465,13 +502,6 @@ export async function cancelAuthorizedOrder(
           : Number(item.product)
       await restoreStock(payload, req, productId, String(item.variantId), Number(item.quantity))
     }
-  }
-  if (wasPaid) {
-    const provider = paymentProvider(
-      String(order.paymentMethod) as 'paymongo' | 'stripe' | 'cod',
-      process.env.CLIENT_URL || 'http://localhost:5173',
-    )
-    await provider.refund(String(order.providerReference ?? ''), Number(order.totalCentavos), 'Customer cancelled')
   }
 
   const reservations = await payload.find({
@@ -529,7 +559,34 @@ export async function mockPayOrder(
   }
   const order = await authorizeOrder(payload, req, orderNumberValue, token)
   if (order.status !== 'pending_payment') throw new CheckoutError('Order is not awaiting payment', 409)
+  // Real hosted-checkout orders (Stripe) can only be paid through the provider.
+  if (!String(order.providerReference ?? '').startsWith('mock_')) {
+    throw new CheckoutError('This order is paid through the payment provider', 409)
+  }
   return markOrderPaid(payload, req, order, 'Mock payment approved')
+}
+
+/**
+ * Confirm a hosted-checkout payment by asking the provider directly, so a customer who returns
+ * from Stripe is marked paid even when the webhook is late or not configured.
+ */
+export async function verifyOrderPayment(
+  payload: Payload,
+  req: PayloadRequest,
+  orderNumberValue: string,
+  token: string | null,
+): Promise<Record<string, unknown>> {
+  await ensurePaymentSecrets()
+  const order = await authorizeOrder(payload, req, orderNumberValue, token)
+  if (order.status !== 'pending_payment') return order
+  const provider = paymentProvider(
+    String(order.paymentMethod) as PaymentMethod,
+    process.env.CLIENT_URL || 'http://localhost:5173',
+  )
+  if (!provider.retrieve) return order
+  const state = await provider.retrieve(String(order.providerReference ?? ''))
+  if (!state.paid) return order
+  return markOrderPaid(payload, req, order, 'Payment verified with the provider', state.paymentReference)
 }
 
 export async function markOrderPaid(

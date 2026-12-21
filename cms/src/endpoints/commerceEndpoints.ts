@@ -9,7 +9,10 @@ import {
   createOrder,
   mockPayOrder,
   resolvePromo,
+  verifyOrderPayment,
 } from '../commerce/checkout'
+import { ensurePaymentSecrets } from '../lib/runtimeSecrets'
+import { availablePaymentMethods } from '../commerce/payments'
 import { currentCustomerId } from './cartHelpers'
 import { handleLalamoveWebhook } from '../commerce/deliveryWebhook'
 import { handlePaymongoWebhook, handleStripeWebhook } from '../commerce/paymentWebhook'
@@ -79,6 +82,23 @@ export async function mockPayEndpoint(req: PayloadRequest): Promise<Response> {
   } catch (error) {
     return errorResponse(error)
   }
+}
+
+export async function verifyPaymentEndpoint(req: PayloadRequest): Promise<Response> {
+  try {
+    const orderNumber = String(req.routeParams?.orderNumber ?? '')
+    const body = (await req.json?.()) as { token?: string } | undefined
+    const token = body?.token ?? req.searchParams?.get('token') ?? null
+    const order = await verifyOrderPayment(req.payload, req, orderNumber, token)
+    return Response.json({ order })
+  } catch (error) {
+    return errorResponse(error)
+  }
+}
+
+export async function paymentMethodsEndpoint(): Promise<Response> {
+  await ensurePaymentSecrets()
+  return Response.json({ methods: availablePaymentMethods() })
 }
 
 export async function releaseReservationsEndpoint(req: PayloadRequest): Promise<Response> {

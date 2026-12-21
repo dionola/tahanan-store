@@ -7,7 +7,15 @@ import { useCart } from '../contexts/CartContext'
 import { CMS_URL } from '../lib/cms'
 import { formatCurrency } from '../lib/currency'
 import { toast } from '../components/ui/toaster'
-import { cancelOrder, getOrder, mockPay, reorder, type Order } from '../services/checkout'
+import {
+  cancelOrder,
+  getOrder,
+  mockPay,
+  recallOrderToken,
+  reorder,
+  verifyPayment,
+  type Order,
+} from '../services/checkout'
 
 type OrderState = 'paid' | 'refunded' | 'cancelled' | 'failed' | 'pending'
 
@@ -17,6 +25,12 @@ function orderState(order: Order): OrderState {
   if (order.status === 'cancelled') return 'cancelled'
   if (order.status === 'payment_failed' || order.paymentStatus === 'failed') return 'failed'
   return 'pending'
+}
+
+const PAYMENT_LABELS: Record<string, string> = {
+  cod: 'Cash on delivery',
+  stripe: 'Card (Stripe)',
+  paymongo: 'GCash / Maya / card',
 }
 
 const ORDER_HEADINGS: Record<OrderState, string> = {
@@ -33,10 +47,40 @@ function OrderStateIcon({ state }: { state: OrderState }) {
   return <XCircle className="w-14 h-14 mx-auto mb-4 text-destructive" />
 }
 
+/** Back from Stripe: confirm with the provider server-side instead of trusting the URL or the webhook. */
+async function loadAndVerify(orderNumber: string, token?: string): Promise<Order> {
+  const found = await getOrder(orderNumber, token)
+  if (found.paymentMethod !== 'stripe' || found.status !== 'pending_payment') return found
+  return verifyPayment(orderNumber, token).catch(() => found)
+}
+
+function StripePending(props: {
+  notReceived: boolean
+  busy: boolean
+  cancelling: boolean
+  onCheck: () => void
+  onCancel: () => void
+}) {
+  return (
+    <div className="mt-8 text-center space-y-3">
+      <p className="text-xs text-muted-foreground">
+        {props.notReceived ? 'We have not received the payment yet.' : 'Waiting for the payment to be confirmed.'}
+      </p>
+      <Button onClick={props.onCheck} disabled={props.busy} className="w-full h-14 rounded-none uppercase tracking-[0.3em] text-xs">
+        {props.busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Check payment status'}
+      </Button>
+      <Button variant="outline" onClick={props.onCancel} disabled={props.cancelling} className="w-full text-destructive">
+        {props.cancelling ? 'Cancelling…' : 'Cancel this order'}
+      </Button>
+    </div>
+  )
+}
+
 export default function CheckoutReturn() {
   const [params] = useSearchParams()
   const orderNumber = params.get('order') ?? ''
-  const token = params.get('token') ?? undefined
+  const token = params.get('token') ?? recallOrderToken(orderNumber)
+  const returnedFromProvider = params.has('session_id')
   const [order, setOrder] = useState<Order | null>(null)
   const [loading, setLoading] = useState(true)
   const [paying, setPaying] = useState(false)
@@ -49,7 +93,7 @@ export default function CheckoutReturn() {
     if (!orderNumber) return
     setLoading(true)
     try {
-      setOrder(await getOrder(orderNumber, token))
+      setOrder(await loadAndVerify(orderNumber, token))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load order')
     } finally {
@@ -60,6 +104,19 @@ export default function CheckoutReturn() {
   useEffect(() => {
     void load()
   }, [load])
+
+  const recheck = async () => {
+    if (!order) return
+    setPaying(true)
+    setError(null)
+    try {
+      setOrder(await verifyPayment(order.orderNumber, token))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not check the payment')
+    } finally {
+      setPaying(false)
+    }
+  }
 
   const pay = async () => {
     if (!order) return
@@ -144,6 +201,7 @@ export default function CheckoutReturn() {
   const cancelled = state === 'cancelled'
   const refunded = state === 'refunded'
   const failed = state === 'failed'
+  const pending = !paid && !cancelled && !refunded && !failed
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-16">
@@ -151,7 +209,7 @@ export default function CheckoutReturn() {
         <OrderStateIcon state={state} />
         <h1 className="text-3xl font-bold uppercase tracking-tighter mb-2">{ORDER_HEADINGS[state]}</h1>
         <p className="text-sm text-muted-foreground">
-          {order.orderNumber} · {order.paymentMethod === 'cod' ? 'Cash on delivery' : 'PayMongo'}
+          {order.orderNumber} · {PAYMENT_LABELS[order.paymentMethod] ?? 'Online payment'}
         </p>
       </div>
 
@@ -192,7 +250,17 @@ export default function CheckoutReturn() {
         </div>
       </div>
 
-      {!paid && !cancelled && !refunded && !failed && (
+      {pending && order.paymentMethod === 'stripe' && (
+        <StripePending
+          notReceived={returnedFromProvider || params.get('status') === 'canceled'}
+          busy={paying}
+          cancelling={cancelling}
+          onCheck={recheck}
+          onCancel={cancel}
+        />
+      )}
+
+      {pending && order.paymentMethod !== 'stripe' && (
         <div className="mt-8 text-center space-y-3">
           <p className="text-xs text-muted-foreground">
             Local mock payment. In production this button is replaced by the PayMongo checkout.
