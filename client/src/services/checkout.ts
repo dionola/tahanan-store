@@ -19,6 +19,8 @@ export interface Order {
   status: string
   paymentStatus: string
   paymentMethod: 'paymongo' | 'stripe' | 'cod'
+  /** Paid on the provider's hosted page (Stripe, PayMongo) rather than the demo mock. */
+  hostedPayment?: boolean
   subtotalCentavos: number
   discountCentavos: number
   promoCode?: string | null

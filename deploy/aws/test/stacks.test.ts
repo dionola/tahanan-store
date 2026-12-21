@@ -176,7 +176,7 @@ test('the CMS reads Stripe keys from SSM at runtime and can read only those para
       Statement: Match.arrayWith([
         Match.objectLike({
           Action: 'ssm:GetParameter',
-          Resource: Match.objectLike({ 'Fn::Join': Match.anyValue() }),
+          Resource: Match.arrayWith([Match.objectLike({ 'Fn::Join': Match.anyValue() })]),
         }),
       ]),
     },

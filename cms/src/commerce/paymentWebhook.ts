@@ -15,6 +15,7 @@ type PaymongoEvent = {
         attributes?: {
           reference_number?: string
           status?: string
+          payments?: Array<{ id?: string }>
           metadata?: { order_number?: string }
         }
       }
@@ -142,7 +143,7 @@ export async function handlePaymongoWebhook(
       req,
       order,
       `PayMongo webhook: ${eventType}`,
-      attributes?.data?.id,
+      session?.payments?.[0]?.id ?? attributes?.data?.id,
     )
   }
   return { ok: true }

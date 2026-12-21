@@ -50,7 +50,7 @@ function OrderStateIcon({ state }: { state: OrderState }) {
 /** Back from Stripe: confirm with the provider server-side instead of trusting the URL or the webhook. */
 async function loadAndVerify(orderNumber: string, token?: string): Promise<Order> {
   const found = await getOrder(orderNumber, token)
-  if (found.paymentMethod !== 'stripe' || found.status !== 'pending_payment') return found
+  if (!found.hostedPayment || found.status !== 'pending_payment') return found
   return verifyPayment(orderNumber, token).catch(() => found)
 }
 
@@ -250,7 +250,7 @@ export default function CheckoutReturn() {
         </div>
       </div>
 
-      {pending && order.paymentMethod === 'stripe' && (
+      {pending && order.hostedPayment && (
         <StripePending
           notReceived={returnedFromProvider || params.get('status') === 'canceled'}
           busy={paying}
@@ -260,7 +260,7 @@ export default function CheckoutReturn() {
         />
       )}
 
-      {pending && order.paymentMethod !== 'stripe' && (
+      {pending && !order.hostedPayment && (
         <div className="mt-8 text-center space-y-3">
           <p className="text-xs text-muted-foreground">
             Local mock payment. In production this button is replaced by the PayMongo checkout.

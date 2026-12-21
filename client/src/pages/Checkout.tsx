@@ -38,10 +38,12 @@ type PaymentChoice = 'paymongo' | 'stripe' | 'cod'
 
 function PaymentOptions({
   cardAvailable,
+  gcashLive,
   value,
   onChange,
 }: {
   cardAvailable: boolean
+  gcashLive: boolean
   value: PaymentChoice
   onChange: (value: PaymentChoice) => void
 }) {
@@ -58,7 +60,7 @@ function PaymentOptions({
   return (
     <div className={`grid grid-cols-1 gap-3 ${cardAvailable ? 'sm:grid-cols-3' : 'sm:grid-cols-2'}`}>
       {cardAvailable && option('stripe', 'Card', 'Stripe · test mode (4242 4242 4242 4242)')}
-      {option('paymongo', 'GCash / Maya / card', 'PayMongo · local mock in this phase')}
+      {option('paymongo', 'GCash / Maya / card', gcashLive ? 'PayMongo · test mode' : 'PayMongo · demo mock')}
       {option('cod', 'Cash on delivery', 'Pay the courier on arrival')}
     </div>
   )
@@ -81,6 +83,7 @@ export default function Checkout() {
   const [checkingPromo, setCheckingPromo] = useState(false)
   const [paymentMethod, setPaymentMethod] = useState<'paymongo' | 'stripe' | 'cod'>('paymongo')
   const [cardAvailable, setCardAvailable] = useState(false)
+  const [gcashLive, setGcashLive] = useState(false)
   const [consent, setConsent] = useState(false)
   const [shippingCentavos, setShippingCentavos] = useState(0)
   const [shippingLabel, setShippingLabel] = useState('Calculated at checkout')
@@ -95,7 +98,10 @@ export default function Checkout() {
 
   useEffect(() => {
     getPaymentMethods()
-      .then((methods) => setCardAvailable(methods.some((m) => m.id === 'stripe')))
+      .then((methods) => {
+        setCardAvailable(methods.some((m) => m.id === 'stripe'))
+        setGcashLive(methods.some((m) => m.id === 'paymongo' && m.mode === 'live'))
+      })
       .catch(() => setCardAvailable(false))
   }, [])
 
@@ -322,7 +328,7 @@ export default function Checkout() {
 
           <section className="space-y-4">
             <h2 className="text-xs font-bold uppercase tracking-[0.3em]">Payment</h2>
-            <PaymentOptions cardAvailable={cardAvailable} value={paymentMethod} onChange={setPaymentMethod} />
+            <PaymentOptions cardAvailable={cardAvailable} gcashLive={gcashLive} value={paymentMethod} onChange={setPaymentMethod} />
             <PromoField
               code={promoCode}
               discountCentavos={promoDiscountCentavos}

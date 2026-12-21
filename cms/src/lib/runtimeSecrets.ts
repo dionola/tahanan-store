@@ -1,17 +1,20 @@
 import { awsJson } from '../search/awsRest'
 
 /**
- * Stripe keys live in SSM Parameter Store as SecureStrings and are read once per Lambda container,
+ * Payment keys (Stripe and PayMongo) live in SSM Parameter Store as SecureStrings and are read once per Lambda container,
  * so they never sit in the function environment or the CloudFormation template. Locally (or when
  * the env vars are already set) nothing is fetched.
  *
  * STRIPE_SSM_PREFIX (for example /dionola/cms) enables it; the parameters are
- * <prefix>/stripe_secret_key and <prefix>/stripe_webhook_secret. Missing parameters are fine:
- * Stripe is then simply not offered.
+ * <prefix>/{stripe,paymongo}_{secret_key,webhook_secret} and <prefix>/payments_provider. Missing parameters are fine:
+ * that provider is simply not offered.
  */
 const TARGETS: Array<[string, string]> = [
   ['STRIPE_SECRET_KEY', 'stripe_secret_key'],
   ['STRIPE_WEBHOOK_SECRET', 'stripe_webhook_secret'],
+  ['PAYMONGO_SECRET_KEY', 'paymongo_secret_key'],
+  ['PAYMONGO_WEBHOOK_SECRET', 'paymongo_webhook_secret'],
+  ['PAYMENTS_PROVIDER', 'payments_provider'],
 ]
 
 let loaded: Promise<void> | null = null
@@ -40,11 +43,13 @@ export function ensurePaymentSecrets(): Promise<void> {
   if (loaded && Date.now() - loadedAt < 60_000) return loaded
   loadedAt = Date.now()
   loaded = (async () => {
-    for (const [envName, param] of TARGETS) {
-      if (process.env[envName]) continue
-      const value = await fetchParameter(`${prefix}/${param}`)
-      if (value) process.env[envName] = value
-    }
+    await Promise.all(
+      TARGETS.map(async ([envName, param]) => {
+        if (process.env[envName]) return
+        const value = await fetchParameter(`${prefix}/${param}`)
+        if (value) process.env[envName] = value
+      }),
+    )
   })()
   return loaded
 }

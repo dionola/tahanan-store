@@ -61,12 +61,19 @@ export async function promoPreviewEndpoint(req: PayloadRequest): Promise<Respons
   }
 }
 
+/** Tells the return page whether the order is paid on a provider's hosted page (Stripe, PayMongo). */
+function withPaymentKind(order: Record<string, unknown>): Record<string, unknown> {
+  const method = String(order.paymentMethod)
+  const hostedPayment = method !== 'cod' && !String(order.providerReference ?? '').startsWith('mock_')
+  return { ...order, hostedPayment }
+}
+
 export async function getOrderEndpoint(req: PayloadRequest): Promise<Response> {
   try {
     const orderNumber = String(req.routeParams?.orderNumber ?? '')
     const token = req.searchParams?.get('token') ?? null
     const order = await authorizeOrder(req.payload, req, orderNumber, token)
-    return Response.json({ order })
+    return Response.json({ order: withPaymentKind(order) })
   } catch (error) {
     return errorResponse(error)
   }
@@ -90,7 +97,7 @@ export async function verifyPaymentEndpoint(req: PayloadRequest): Promise<Respon
     const body = (await req.json?.()) as { token?: string } | undefined
     const token = body?.token ?? req.searchParams?.get('token') ?? null
     const order = await verifyOrderPayment(req.payload, req, orderNumber, token)
-    return Response.json({ order })
+    return Response.json({ order: withPaymentKind(order) })
   } catch (error) {
     return errorResponse(error)
   }

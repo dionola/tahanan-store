@@ -48,54 +48,104 @@ class MockProvider implements PaymentProvider {
   }
 }
 
-class PaymongoProvider implements PaymentProvider {
+type Fetcher = typeof fetch
+
+/** PayMongo REST (api.paymongo.com/v1): the same host serves test and live keys. */
+export class PaymongoProvider implements PaymentProvider {
   readonly id = 'paymongo' as const
 
   constructor(
     private readonly secretKey: string,
     private readonly baseUrl: string,
+    private readonly fetcher: Fetcher = fetch,
   ) {}
 
-  async createCheckout(intent: CheckoutIntent): Promise<CheckoutSession> {
+  private async call<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
     const auth = Buffer.from(`${this.secretKey}:`).toString('base64')
-    const response = await fetch('https://api.paymongo.com/v1/checkout_sessions', {
-      method: 'POST',
-      headers: {
-        Authorization: `Basic ${auth}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
+    const response = await this.fetcher(`https://api.paymongo.com/v1${path}`, {
+      method,
+      headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/json', accept: 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+    if (!response.ok) throw new Error(`PayMongo ${method} ${path.split('?')[0]} failed (${response.status})`)
+    return (await response.json()) as T
+  }
+
+  async createCheckout(intent: CheckoutIntent): Promise<CheckoutSession> {
+    const order = encodeURIComponent(intent.orderNumber)
+    const body = await this.call<{ data?: { id?: string; attributes?: { checkout_url?: string } } }>(
+      'POST',
+      '/checkout_sessions',
+      {
         data: {
           attributes: {
             line_items: [
-              {
-                currency: 'PHP',
-                amount: intent.totalCentavos,
-                name: intent.description,
-                quantity: 1,
-              },
+              { currency: 'PHP', amount: intent.totalCentavos, name: intent.description, quantity: 1 },
             ],
-            payment_method_types: ['gcash', 'maya', 'card'],
-            success_url: `${this.baseUrl}/checkout/return?order=${encodeURIComponent(intent.orderNumber)}`,
-            cancel_url: `${this.baseUrl}/checkout?order=${encodeURIComponent(intent.orderNumber)}&status=canceled`,
+            payment_method_types: ['gcash', 'paymaya', 'card'],
+            description: intent.description,
+            send_email_receipt: false,
+            show_description: true,
+            show_line_items: true,
+            success_url: `${this.baseUrl}/checkout/return?order=${order}`,
+            cancel_url: `${this.baseUrl}/checkout/return?order=${order}&status=canceled`,
             reference_number: intent.orderNumber,
             metadata: { order_number: intent.orderNumber },
           },
         },
-      }),
-    })
-    if (!response.ok) throw new Error(`PayMongo checkout failed (${response.status})`)
-    const body = (await response.json()) as {
-      data?: { id?: string; attributes?: { checkout_url?: string } }
-    }
+      },
+    )
     const id = body.data?.id
     const url = body.data?.attributes?.checkout_url
     if (!id || !url) throw new Error('PayMongo returned no checkout URL')
     return { reference: id, url, mode: 'live' }
   }
 
-  async refund(): Promise<{ reference: string }> {
-    throw new Error('PayMongo refunds need a payment id; use the provider dashboard')
+  private async session(reference: string) {
+    return this.call<{
+      data?: {
+        attributes?: {
+          status?: string
+          checkout_url?: string
+          payments?: Array<{ id?: string; attributes?: { status?: string } }>
+        }
+      }
+    }>('GET', `/checkout_sessions/${encodeURIComponent(reference)}`)
+  }
+
+  async retrieve(reference: string): Promise<{ paid: boolean; paymentReference: string }> {
+    if (!reference.startsWith('cs_')) return { paid: false, paymentReference: reference }
+    const attributes = (await this.session(reference)).data?.attributes
+    const payment = attributes?.payments?.find((p) => p.attributes?.status === 'paid')
+    return { paid: Boolean(payment?.id), paymentReference: payment?.id ?? reference }
+  }
+
+  async resumeUrl(reference: string): Promise<string | null> {
+    if (!reference.startsWith('cs_')) return null
+    const attributes = (await this.session(reference)).data?.attributes
+    return attributes?.status === 'active' ? (attributes.checkout_url ?? null) : null
+  }
+
+  async expire(reference: string): Promise<void> {
+    if (!reference.startsWith('cs_')) return
+    await this.call('POST', `/checkout_sessions/${encodeURIComponent(reference)}/expire`).catch(() => undefined)
+  }
+
+  async refund(reference: string, amountCentavos: number, reason: string) {
+    let paymentId = reference
+    if (reference.startsWith('cs_')) paymentId = (await this.retrieve(reference)).paymentReference
+    if (!paymentId.startsWith('pay_')) throw new Error('No PayMongo payment to refund for this order')
+    const body = await this.call<{ data?: { id?: string } }>('POST', '/refunds', {
+      data: {
+        attributes: {
+          amount: amountCentavos,
+          payment_id: paymentId,
+          reason: 'requested_by_customer',
+          notes: reason.slice(0, 200),
+        },
+      },
+    })
+    return { reference: body.data?.id ?? `paymongo_refund_${paymentId}` }
   }
 }
 
@@ -185,41 +235,46 @@ class CodProvider implements PaymentProvider {
 }
 
 /**
- * Stripe is real whenever a key is configured, in any mode: the demo uses Stripe test mode.
- * Live keys (sk_live_) are only accepted when PAYMENTS_MODE=live and DEMO_MODE is off.
+ * Which providers are real is decided by keys, and narrowed by PAYMENTS_PROVIDER
+ * (auto | mock | stripe | paymongo; default auto = every provider that has a key, plus the
+ * GCash mock where mock payments are allowed). Test keys (sk_test_) work in demo mode; live keys
+ * need PAYMENTS_MODE=live and DEMO_MODE off. Both can be set from SSM (see runtimeSecrets.ts).
  */
-export function stripeSecretKey(): string | null {
-  const key = process.env.STRIPE_SECRET_KEY?.trim()
+function usableKey(raw: string | undefined): string | null {
+  const key = raw?.trim()
   if (!key) return null
-  if (key.startsWith('sk_test_') || key.startsWith('rk_test_')) return key
-  if (
-    (key.startsWith('sk_live_') || key.startsWith('rk_live_')) &&
-    process.env.PAYMENTS_MODE === 'live' &&
-    process.env.DEMO_MODE !== 'true'
-  ) {
+  if (/^(sk|rk)_test_/.test(key)) return key
+  if (/^(sk|rk)_live_/.test(key) && process.env.PAYMENTS_MODE === 'live' && process.env.DEMO_MODE !== 'true') {
     return key
   }
   return null
 }
 
+function selected(provider: 'stripe' | 'paymongo'): boolean {
+  const choice = (process.env.PAYMENTS_PROVIDER ?? 'auto').toLowerCase()
+  return choice === 'auto' || choice === provider
+}
+
+export const stripeSecretKey = (): string | null => (selected('stripe') ? usableKey(process.env.STRIPE_SECRET_KEY) : null)
+export const paymongoSecretKey = (): string | null =>
+  selected('paymongo') ? usableKey(process.env.PAYMONGO_SECRET_KEY) : null
+
 export function availablePaymentMethods(): Array<{ id: PaymentMethod; mode: 'live' | 'mock' }> {
-  const paymongoLive = process.env.PAYMENTS_MODE === 'live' && Boolean(process.env.PAYMONGO_SECRET_KEY)
-  const mockAllowed = process.env.ALLOW_MOCK_PAYMENTS === 'true'
+  const choice = (process.env.PAYMENTS_PROVIDER ?? 'auto').toLowerCase()
+  const mockAllowed = process.env.ALLOW_MOCK_PAYMENTS === 'true' || process.env.NODE_ENV !== 'production'
   const methods: Array<{ id: PaymentMethod; mode: 'live' | 'mock' }> = []
   if (stripeSecretKey()) methods.push({ id: 'stripe', mode: 'live' })
-  if (paymongoLive) methods.push({ id: 'paymongo', mode: 'live' })
-  else if (mockAllowed || process.env.NODE_ENV !== 'production') methods.push({ id: 'paymongo', mode: 'mock' })
+  if (paymongoSecretKey()) methods.push({ id: 'paymongo', mode: 'live' })
+  else if (mockAllowed && (choice === 'auto' || choice === 'mock')) methods.push({ id: 'paymongo', mode: 'mock' })
   methods.push({ id: 'cod', mode: 'mock' })
   return methods
 }
 
 export function paymentProvider(method: PaymentMethod, clientUrl: string): PaymentProvider {
   if (method === 'cod') return new CodProvider()
-  const live = process.env.PAYMENTS_MODE === 'live'
-  if (live && method === 'paymongo' && process.env.PAYMONGO_SECRET_KEY) {
-    return new PaymongoProvider(process.env.PAYMONGO_SECRET_KEY, clientUrl)
-  }
   const stripeKey = method === 'stripe' ? stripeSecretKey() : null
   if (stripeKey) return new StripeProvider(stripeKey, clientUrl)
+  const paymongoKey = method === 'paymongo' ? paymongoSecretKey() : null
+  if (paymongoKey) return new PaymongoProvider(paymongoKey, clientUrl)
   return new MockProvider(method, clientUrl)
 }

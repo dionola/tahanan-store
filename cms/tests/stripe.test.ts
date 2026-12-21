@@ -112,6 +112,8 @@ describe('Stripe configuration', () => {
 
   it('offers card payments only when Stripe is configured and keeps the GCash mock as fallback', () => {
     delete process.env.STRIPE_SECRET_KEY
+    delete process.env.PAYMONGO_SECRET_KEY
+    delete process.env.PAYMENTS_PROVIDER
     process.env.ALLOW_MOCK_PAYMENTS = 'true'
     expect(availablePaymentMethods().map((m) => m.id)).toEqual(['paymongo', 'cod'])
     process.env.STRIPE_SECRET_KEY = 'sk_test_abc'
