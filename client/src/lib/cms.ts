@@ -19,9 +19,25 @@ function buildURL(path: string, query?: RequestOptions['query']): string {
   return url.toString()
 }
 
+// Lambda answers 429 "Rate Exceeded." while it is still starting copies, and the gateway answers 502-504 while
+// the database wakes up. Neither says anything about the request, so reads wait and try again.
+const RETRY_STATUSES = new Set([429, 502, 503, 504])
+const RETRY_DELAYS_MS = [400, 1000, 2000, 4000]
+
+async function fetchWithRetry(url: string, init: RequestInit): Promise<Response> {
+  const isRead = (init.method ?? 'GET').toUpperCase() === 'GET'
+  for (const delay of isRead ? RETRY_DELAYS_MS : []) {
+    const response = await fetch(url, init)
+    if (!RETRY_STATUSES.has(response.status)) return response
+    // Jitter, so requests refused together do not come back together.
+    await new Promise((resolve) => setTimeout(resolve, delay * (0.75 + Math.random() / 2)))
+  }
+  return fetch(url, init)
+}
+
 export async function cmsFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { query, headers, ...rest } = options
-  const response = await fetch(buildURL(path, query), {
+  const response = await fetchWithRetry(buildURL(path, query), {
     ...rest,
     credentials: 'include',
     headers: {

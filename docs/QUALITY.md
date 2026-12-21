@@ -42,7 +42,7 @@ the final tree of this branch. "Pass" below means the command was run and exited
 | Semgrep | `semgrep scan --config p/default --config p/typescript --config p/python --config p/owasp-top-ten --error` | pass | Fixed `missing-user` in `deploy/aws/cms-lambda.Dockerfile` (now `USER node`, base image pinned by digest) and the dependabot cooldown finding |
 | bandit | `uvx bandit -r agent/app -ll` | pass | Low-severity only: two empty-string "passwords", one `random` use for jitter, one user-facing message containing the word "password". Accepted |
 | pnpm audit | `pnpm audit` (prod and dev) | pass, 0 vulnerabilities | Before: 19 (11 high), all via dev tooling. Fixed with `pnpm.overrides` (D124). The supply-chain policy (`minimumReleaseAge`, `trustPolicy: no-downgrade`, `blockExoticSubdeps`) is unchanged |
-| pip-audit | `uv export ... -o /tmp/req.txt`, then `uvx pip-audit -r /tmp/req.txt --require-hashes --disable-pip` | **4 accepted** | `orjson 3.13.0` PYSEC-2026-4403..4406, no fixed version published. Ignored in CI by id with a note (D125); remove when fixed |
+| pip-audit | `uv export ... -o /tmp/req.txt`, then `uvx pip-audit -r /tmp/req.txt --require-hashes --disable-pip` | pass, nothing ignored | The four `orjson` advisories went away when langgraph 1.3 and langsmith moved to `meteorjson` (D129) |
 | Trivy config | `trivy config --severity HIGH,CRITICAL .` | pass | Dockerfiles and repo config |
 | Trivy filesystem | `trivy fs --scanners vuln,secret --severity HIGH,CRITICAL .` | pass | lockfiles and secrets |
 | Trivy on synthesized CloudFormation | `trivy config deploy/aws/cdk.out` | findings, non-gating | Fixed: SQS queues now SSE-encrypted, Aurora backup retention 7 days. Accepted with reason below |

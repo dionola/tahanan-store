@@ -15,6 +15,9 @@ updates:
     cooldown: { default-days: 7 }
     groups:
       agent-minor: { update-types: ["minor", "patch"] }
+    ignore:
+      - dependency-name: sentry-sdk   # stay on 2.x until the 3.x privacy defaults are reviewed (D61)
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
@@ -23,3 +26,7 @@ updates:
     directories: [/cms, /agent, /deploy/aws]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
+    ignore:
+      # The agent is pinned to 3.12 (requires-python <3.13) on a floating 3.12-slim tag, so no other tag
+      # applies, and checking each one's age gets rate limited (429) by public.ecr.aws.
+      - dependency-name: docker/library/python
