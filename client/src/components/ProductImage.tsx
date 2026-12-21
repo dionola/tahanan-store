@@ -1,5 +1,7 @@
 import type { ImgHTMLAttributes } from "react"
 
+import { mirrorFallbackURL } from "../lib/cms"
+
 const PLACEHOLDER = "/placeholder.svg"
 
 /**
@@ -21,6 +23,12 @@ export function ProductImage({
       onError={(event) => {
         const image = event.currentTarget
         if (image.dataset.fallback === "true") return
+        const proxied = image.dataset.proxied === "true" ? null : mirrorFallbackURL(image.src)
+        if (proxied) {
+          image.dataset.proxied = "true"
+          image.src = proxied
+          return
+        }
         image.dataset.fallback = "true"
         image.src = PLACEHOLDER
       }}

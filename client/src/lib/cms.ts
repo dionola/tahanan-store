@@ -72,3 +72,18 @@ export function imageURL(url: string | null | undefined): string {
   }
   return `${CMS_URL}/api/store/image?url=${encodeURIComponent(url)}`
 }
+
+/**
+ * Where a failed /mirror/ photo can still be fetched: the CMS image proxy (the mirror only exists
+ * behind the CDN; local and CI environments serve photos through the proxy). Null otherwise.
+ */
+export function mirrorFallbackURL(src: string): string | null {
+  try {
+    const parsed = new URL(src, CMS_URL)
+    if (!parsed.pathname.startsWith('/mirror/')) return null
+    const original = `https://image.hm.com${parsed.pathname.slice('/mirror'.length)}`
+    return `${CMS_URL}/api/store/image?url=${encodeURIComponent(original)}`
+  } catch {
+    return null
+  }
+}
