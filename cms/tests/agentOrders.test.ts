@@ -244,7 +244,9 @@ describe('cancel order (two-step)', () => {
     expect(JSON.stringify(preview.summary)).not.toMatch(/refund/i)
     expect(state.updates).toHaveLength(0)
     const done = await run(payload, { confirmationToken: preview.confirmationToken })
-    expect(done).toMatchObject({ cancelled: true, refunded: false })
+    expect(done).toMatchObject({ cancelled: true })
+    expect(done).not.toHaveProperty('refunded')
+    expect(done).not.toHaveProperty('refundNote')
     expect(state.order.status).toBe('cancelled')
     expect(state.audits).toHaveLength(1)
     await expect(run(payload, { confirmationToken: preview.confirmationToken })).rejects.toMatchObject({

@@ -378,8 +378,10 @@ export async function cancelAgentOrder(
     await audit(payload, identity, order, 'cancel', { status }, { status: updated.status })
     return {
       cancelled: true,
-      refunded: paid,
-      refundNote: paid ? 'Refunded in full to the original payment method (allow a few business days).' : null,
+      // Unpaid orders carry no refund fields at all, so the assistant has nothing to talk about.
+      ...(paid
+        ? { refunded: true, refundNote: 'Refunded in full to the original payment method (allow a few business days).' }
+        : { note: 'No payment had been taken for this order.' }),
       order: orderCard({ ...order, ...updated, items: order.items, customer: order.customer }),
     }
   } catch (error) {
