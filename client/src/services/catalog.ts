@@ -36,6 +36,33 @@ export interface ProductPage {
   hasMore: boolean
 }
 
+/**
+ * The imported catalog lists colour/size variants as separate products with the same title and
+ * price. Show one card per title+price on each page (like the shopping agent does). The page
+ * total is reduced by what was hidden on that page, so counts stay close without a server change.
+ */
+export function collapseVariants(products: Product[]): Product[] {
+  const seen = new Set<string>()
+  return products.filter((product) => {
+    const key = `${product.title.trim().toLowerCase()}|${product.price}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+function toPage(result: PayloadList<PayloadProduct>): ProductPage {
+  const all = result.docs.map(toProduct)
+  const products = collapseVariants(all)
+  return {
+    products,
+    total: Math.max(products.length, result.totalDocs - (all.length - products.length)),
+    page: result.page,
+    limit: result.limit,
+    hasMore: result.hasNextPage,
+  }
+}
+
 function productWhere(filters: ProductFilters): Record<string, unknown> {
   const where: Record<string, unknown> = { status: { equals: 'published' } }
   if (filters.category) where['category.slug'] = { equals: filters.category }
@@ -87,13 +114,7 @@ export async function getProducts(
       },
       signal: options.signal,
     })
-    return {
-      products: result.docs.map(toProduct),
-      total: result.totalDocs,
-      page: result.page,
-      limit: result.limit,
-      hasMore: result.hasNextPage,
-    }
+    return toPage(result)
   }
   const result = await cmsFetch<PayloadList<PayloadProduct>>('/api/products', {
     query: {
@@ -105,13 +126,7 @@ export async function getProducts(
     },
     signal: options.signal,
   })
-  return {
-    products: result.docs.map(toProduct),
-    total: result.totalDocs,
-    page: result.page,
-    limit: result.limit,
-    hasMore: result.hasNextPage,
-  }
+  return toPage(result)
 }
 
 export async function getProduct(identifier: string): Promise<Product> {

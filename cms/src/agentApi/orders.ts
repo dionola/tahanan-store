@@ -80,7 +80,7 @@ const INJECTION =
 function cleanText(label: string, value: unknown, min: number, max: number): string {
   const text = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : ''
   if (text.length < min) throw new AgentError(`Please give the ${label}.`)
-  if (text.length > max) throw new AgentError(`The ${label} is too long.`)
+  if (text.length > max) throw new AgentError(`The ${label} is too long (${text.length} characters; the limit is ${max}). Please shorten it${label === 'street address' ? ' and put extra details in the landmark' : ''}.`)
   if (!SAFE_TEXT.test(text) || INJECTION.test(text)) {
     throw new AgentError(`The ${label} has characters or text an address cannot contain.`)
   }
@@ -366,9 +366,9 @@ export async function cancelAgentOrder(
       action: 'cancel_order',
       summary: {
         willCancel: String(order.orderNumber),
-        refund: paid
-          ? `${formatPhp(Number(order.totalCentavos ?? 0))} will be refunded in full to the original payment method.`
-          : 'No payment was taken, so nothing needs refunding.',
+        ...(paid
+          ? { refund: `${formatPhp(Number(order.totalCentavos ?? 0))} will be refunded in full to the original payment method.` }
+          : { payment: 'No payment has been taken for this order yet.' }),
       },
       order: orderCard(order),
     }

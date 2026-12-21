@@ -106,3 +106,21 @@ def test_search_variants_are_collapsed_to_one_card_per_title_and_price() -> None
         {"title": "Metal Table Lamp", "priceCentavos": 99900, "slug": "c"},
     ]
     assert [c["slug"] for c in _dedupe_variants(cards, 5)] == ["a", "c"]
+
+
+async def test_too_long_street_gets_a_plain_instruction() -> None:
+    call = ToolCall(
+        "c1",
+        "change_shipping_address",
+        {
+            "order_number": "TDH-20261204-ABCD",
+            "recipient": "Juan Cruz",
+            "phone": "09171234567",
+            "region": "NCR",
+            "city": "Pasig",
+            "barangay": "Kapitolyo",
+            "street": "x" * 161,
+        },
+    )
+    outcome = await run_tool(call, CmsClient("token"))
+    assert "too long (at most 160 characters)" in str(outcome.data["error"])

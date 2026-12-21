@@ -64,6 +64,17 @@ def _evidence(state: dict[str, Any]) -> list[str]:
     return [m["content"] for m in messages if m.get("role") == "tool"]
 
 
+TRIVIAL_MESSAGE = (
+    "I'm not sure what you're looking for yet. Tell me what you need, for example "
+    '"a gift under 500 pesos", "scented candles" or "where is my order".'
+)
+
+
+def _is_trivial(text: str) -> bool:
+    """Emoji or punctuation only: nothing to answer (and filters misread it as an attack)."""
+    return not any(ch.isalnum() for ch in text)
+
+
 def _refuse(message: str, stop: str) -> list[Event]:
     return [{"type": "token", "text": message}, _done({}, stop)]
 
@@ -73,6 +84,8 @@ async def _precheck(deps: TurnDeps, caller: Caller, text: str) -> list[Event] | 
     refusal = await deps.guard.admit(caller)
     if refusal:
         return _refuse(refusal.message, refusal.reason)
+    if _is_trivial(text):
+        return _refuse(TRIVIAL_MESSAGE, "trivial")
     if blocked := check_input(text):
         return _refuse(blocked, "blocked")
     if await deps.checker.check(text):

@@ -8,7 +8,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from app.abuse.guard import Caller, Guard
 from app.abuse.store import MemoryStore
 from app.agent.cms import CmsClient
-from app.agent.graph import BUDGET_MESSAGE, THREAD_LIMIT_MESSAGE, build_graph
+from app.agent.graph import BUDGET_MESSAGE, EMPTY_REPLY_MESSAGE, THREAD_LIMIT_MESSAGE, build_graph
 from app.agent.identity import verify_identity
 from app.agent.mock_model import router_responder
 from app.agent.service import TurnDeps, collect_turn, run_turn
@@ -271,3 +271,43 @@ def test_confirmation_preview_becomes_a_confirm_card_and_clears_after_the_action
     assert "₱688.00" in cards["confirm"]["message"]
     done = ToolOutcome({"cancelled": True, "order": {"id": 1, "orderNumber": "TDH-20261221-AAAA"}})
     assert "confirm" not in _gather_cards(cards, done)
+
+
+@respx.mock
+async def test_emoji_only_message_gets_a_friendly_reply_without_a_model_call() -> None:
+    fake_cms.install(respx.mock)
+    prov = provider()
+    events = await turn(build_graph(InMemorySaver()), "\U0001f600 ???", prov)
+    assert "what you need" in text_of(events)
+    assert events[-1]["stop"] == "trivial"
+
+
+@respx.mock
+async def test_empty_model_reply_is_retried_once_then_replaced() -> None:
+    fake_cms.install(respx.mock)
+    calls: list[int] = []
+
+    def empty(request: ChatRequest) -> Sequence[StreamEvent]:
+        calls.append(1)
+        return [StopEvent("end_turn")]
+
+    events = await turn(build_graph(InMemorySaver()), "payment methods", provider(empty))
+    assert len(calls) == 2
+    assert text_of(events).strip() == EMPTY_REPLY_MESSAGE
+
+
+@respx.mock
+async def test_empty_model_reply_recovers_on_retry() -> None:
+    fake_cms.install(respx.mock)
+    calls: list[int] = []
+
+    def flaky(request: ChatRequest) -> Sequence[StreamEvent]:
+        calls.append(1)
+        return (
+            [StopEvent("end_turn")]
+            if len(calls) == 1
+            else [TextDelta("Hello there."), StopEvent("end_turn")]
+        )
+
+    events = await turn(build_graph(InMemorySaver()), "hi", provider(flaky))
+    assert text_of(events).strip() == "Hello there."

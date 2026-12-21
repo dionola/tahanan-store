@@ -31,6 +31,10 @@ BUDGET_MESSAGE = (
     "Sorry, that took more steps than I'm allowed. Could you ask again more simply, "
     "or should I connect you to a person?"
 )
+EMPTY_REPLY_MESSAGE = (
+    "Sorry, I couldn't put an answer together just now. Could you try asking again, "
+    "or would you like me to connect you to a person?"
+)
 THREAD_LIMIT_MESSAGE = (
     "This conversation has reached its limit. Please start a new chat, or ask for a person."
 )
@@ -138,6 +142,25 @@ async def _traced_model_call(
     return result
 
 
+def _is_empty(result: ChatResult) -> bool:
+    blocked = result.stop_reason in BLOCKED_STOP_REASONS
+    return not blocked and not result.text.strip() and not result.tool_calls
+
+
+async def _model_reply(
+    runtime: Runtime[TurnContext], request: ChatRequest, verifier: Verifier
+) -> ChatResult:
+    """An empty model reply (seen rarely) is retried once, then replaced by a helpful message,
+    so the shopper never sees a blank bubble."""
+    result = await _traced_model_call(runtime, request, verifier)
+    if _is_empty(result):
+        result = await _traced_model_call(runtime, request, verifier)
+    if _is_empty(result):
+        _emit(runtime, {"type": "token", "text": EMPTY_REPLY_MESSAGE})
+        result.text = EMPTY_REPLY_MESSAGE
+    return result
+
+
 async def call_model(state: AgentState, runtime: Runtime[TurnContext]) -> dict[str, Any]:
     cited = _emit_new_citations(state, runtime)
     request = ChatRequest(
@@ -147,7 +170,7 @@ async def call_model(state: AgentState, runtime: Runtime[TurnContext]) -> dict[s
     )
     verifier = Verifier.from_messages(request.messages)
     try:
-        result = await _traced_model_call(runtime, request, verifier)
+        result = await _model_reply(runtime, request, verifier)
     except LLMError as error:
         report_error(error, runtime.context.span.trace_id)
         return {

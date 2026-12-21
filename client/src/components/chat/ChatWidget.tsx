@@ -7,6 +7,7 @@ import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { ConfirmCard } from './ConfirmCard'
 import { OrderCard } from './OrderCard'
+import { citationLabel, dropRepeatedSentences, stripStrayAsterisks } from './chatText'
 import { ProductCards } from './ProductCard'
 
 type Message = {
@@ -25,7 +26,7 @@ function Inline({ text }: { text: string }) {
         part.startsWith('**') && part.endsWith('**') && part.length > 4 ? (
           <strong key={index}>{part.slice(2, -2)}</strong>
         ) : (
-          <span key={index}>{part}</span>
+          <span key={index}>{stripStrayAsterisks(part)}</span>
         ),
       )}
     </>
@@ -35,7 +36,7 @@ function Inline({ text }: { text: string }) {
 const BULLET = /^\s*([-*•]|\d+\.)\s+/
 
 function MessageText({ text }: { text: string }) {
-  const lines = text.split('\n').filter((line) => line.trim() !== '')
+  const lines = dropRepeatedSentences(text).split('\n').filter((line) => line.trim() !== '')
   return (
     <div className="space-y-1">
       {lines.map((line, index) =>
@@ -56,8 +57,9 @@ function MessageText({ text }: { text: string }) {
 function uniqueCitations(citations: Citation[]) {
   const seen = new Set<string>()
   return citations.filter((citation) => {
-    if (seen.has(citation.title)) return false
-    seen.add(citation.title)
+    const label = citationLabel(citation)
+    if (seen.has(label)) return false
+    seen.add(label)
     return true
   })
 }
@@ -195,7 +197,7 @@ export function ChatWidget() {
                         href={citation.url}
                         className="block underline underline-offset-2"
                       >
-                        Source: {citation.title}
+                        Source: {citationLabel(citation)}
                       </a>
                     ))}
                   </div>

@@ -5,6 +5,7 @@ import { ScrollToTop } from './components/ScrollToTop'
 import { Toaster } from './components/ui/toaster'
 import { AuthProvider } from './contexts/AuthContext'
 import { CartProvider } from './contexts/CartContext'
+import { usePageTitle } from './lib/pageTitle'
 import About from './pages/About'
 import Checkout from './pages/Checkout'
 import CheckoutReturn from './pages/CheckoutReturn'
@@ -18,12 +19,18 @@ import Returns from './pages/Returns'
 import Shipping from './pages/Shipping'
 import Wishlist from './pages/Wishlist'
 
+function RouteTitle() {
+  usePageTitle()
+  return null
+}
+
 function App() {
   return (
     <AuthProvider>
       <CartProvider>
         <BrowserRouter>
           <ScrollToTop />
+          <RouteTitle />
           <Toaster />
           <Routes>
             <Route element={<Layout />}>

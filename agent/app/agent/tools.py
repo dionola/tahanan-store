@@ -431,6 +431,19 @@ def _error(message: str) -> ToolOutcome:
     return ToolOutcome({"error": message})
 
 
+def _validation_message(error: ValidationError) -> str:
+    """Too-long text gets a plain instruction the model can pass on; the rest stays technical."""
+    details = error.errors(include_url=False)
+    long = [d for d in details if d["type"] == "string_too_long"]
+    if not long:
+        return f"invalid arguments: {details}"
+    return "; ".join(
+        f"the {d['loc'][-1]} is too long (at most {d['ctx']['max_length']} characters): "
+        "ask the shopper to shorten it, and do not cut it yourself"
+        for d in long
+    )
+
+
 async def run_tool(call: ToolCall, cms: CmsClient) -> ToolOutcome:
     """Validate the model's arguments, run the tool, and turn failures into tool errors the
     model can read (never exceptions that end the turn)."""
@@ -440,7 +453,7 @@ async def run_tool(call: ToolCall, cms: CmsClient) -> ToolOutcome:
     try:
         args = tool.args.model_validate(call.arguments)
     except ValidationError as error:
-        return _error(f"invalid arguments: {error.errors(include_url=False)}")
+        return _error(_validation_message(error))
     try:
         return await tool.handler(args, cms)
     except ToolError as error:

@@ -14,6 +14,9 @@ import { formatCurrency } from '../lib/currency'
 import { getAddresses, saveAddress, type SavedAddress } from '../services/addresses'
 import { checkout, previewPromo, quoteShipping } from '../services/checkout'
 
+/** Same limit the agent and CMS enforce for the street line. */
+const STREET_MAX = 160
+
 const EMPTY_ADDRESS: AddressSelection = {
   regionCode: '',
   regionName: '',
@@ -238,7 +241,24 @@ export default function Checkout() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
                 <Label htmlFor="street" className="text-[10px] uppercase tracking-widest">House / street</Label>
-                <Input id="street" required value={street} onChange={(e) => setStreet(e.target.value)} className="mt-2 h-11 rounded-none" />
+                <Input
+                  id="street"
+                  required
+                  value={street}
+                  maxLength={STREET_MAX}
+                  aria-describedby="street-hint"
+                  onChange={(e) => setStreet(e.target.value)}
+                  className="mt-2 h-11 rounded-none"
+                />
+                <p
+                  id="street-hint"
+                  role={street.length >= STREET_MAX ? 'alert' : undefined}
+                  className={`mt-1 text-[10px] ${street.length >= STREET_MAX ? 'text-destructive' : 'text-muted-foreground'}`}
+                >
+                  {street.length >= STREET_MAX
+                    ? `That is the longest we can take (${STREET_MAX} characters). Put the rest in the landmark field.`
+                    : `${street.length}/${STREET_MAX} characters`}
+                </p>
               </div>
               <div>
                 <Label htmlFor="postal" className="text-[10px] uppercase tracking-widest">Postal code</Label>
