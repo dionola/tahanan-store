@@ -24,9 +24,9 @@ Known gaps, in rough priority order. Anything not listed here is either done or 
 
 ## Search and assistant quality
 
-- [ ] Taglish and paraphrase search is the weakest area (see the real-model numbers in
-  [docs/QUALITY.md](docs/QUALITY.md)). Next steps: embed an English gloss alongside Tagalog
-  product copy, or have the assistant rewrite non-English queries before searching.
+- [ ] Search eval sets are small (8 Taglish, 8 paraphrase queries). Grow them before trusting the
+  0.875 / 1.00 recall in [docs/QUALITY.md](docs/QUALITY.md); one- and two-word Tagalog queries
+  ("lalagyan ng alahas") are not query-expanded and remain the weak spot.
 - [ ] Hide catalog duplicates: the imported catalog contains the same product several times,
   which crowds vector results and shows repeated cards.
 - [ ] A reranker (Cohere Rerank on Bedrock) over the fused results.

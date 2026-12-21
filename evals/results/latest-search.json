@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T12:41:57.243Z",
+  "generatedAt": "2026-12-21T13:04:22.331Z",
   "dataset": "evals/search/dataset.json",
   "retrieval": {
     "embedding": "bedrock:cohere.embed-multilingual-v3:1024",
@@ -8,9 +8,9 @@
   "queries": 94,
   "judgement": "case-insensitive expectedTitle substring (one or more accepted titles) in top-5 product title",
   "hybrid": {
-    "recallAt5": 0.9362,
-    "mrr": 0.926,
-    "top1": 0.9149,
+    "recallAt5": 0.9894,
+    "mrr": 0.9628,
+    "top1": 0.9468,
     "byCategory": {
       "core": {
         "queries": 70,
@@ -29,15 +29,15 @@
       },
       "paraphrase": {
         "queries": 8,
-        "recallAt5": 0.375,
-        "mrr": 0.349
+        "recallAt5": 1,
+        "mrr": 0.7813
       }
     }
   },
   "fts": {
-    "recallAt5": 0.8723,
-    "mrr": 0.8654,
-    "top1": 0.8617,
+    "recallAt5": 0.9255,
+    "mrr": 0.9005,
+    "top1": 0.8936,
     "byCategory": {
       "core": {
         "queries": 70,
@@ -56,8 +56,8 @@
       },
       "paraphrase": {
         "queries": 8,
-        "recallAt5": 0.375,
-        "mrr": 0.3875
+        "recallAt5": 1,
+        "mrr": 0.8
       }
     }
   },
@@ -85,28 +85,28 @@
             "title": "2-pack candy cane candles"
           },
           {
-            "slug": "2-pack-candy-cane-candles-787",
-            "title": "2-pack candy cane candles"
-          },
-          {
             "slug": "2-pack-tapered-candles-917",
             "title": "2-pack tapered candles"
           },
           {
-            "slug": "2-pack-tapered-candles-835",
-            "title": "2-pack tapered candles"
+            "slug": "2-pack-candy-cane-candles-787",
+            "title": "2-pack candy cane candles"
           },
           {
             "slug": "2-pack-candy-cane-candles-857",
             "title": "2-pack candy cane candles"
           },
           {
+            "slug": "2-pack-tapered-candles-835",
+            "title": "2-pack tapered candles"
+          },
+          {
             "slug": "2-pack-tapered-candles-941",
             "title": "2-pack tapered candles"
           },
           {
-            "slug": "2-pack-spiral-taper-candles-955",
-            "title": "2-pack spiral taper candles"
+            "slug": "2-pack-tapered-candles-849",
+            "title": "2-pack tapered candles"
           }
         ],
         "hitAt5": 1,
@@ -119,12 +119,12 @@
         "category": "core",
         "results": [
           {
-            "slug": "2-pack-candles-908",
-            "title": "2-pack candles"
-          },
-          {
             "slug": "2-pack-candy-cane-candles-933",
             "title": "2-pack candy cane candles"
+          },
+          {
+            "slug": "2-pack-candles-908",
+            "title": "2-pack candles"
           },
           {
             "slug": "2-pack-candles-952",
@@ -135,11 +135,11 @@
             "title": "2-pack candy cane candles"
           },
           {
-            "slug": "2-pack-candy-cane-candles-857",
+            "slug": "2-pack-candy-cane-candles-855",
             "title": "2-pack candy cane candles"
           },
           {
-            "slug": "2-pack-candy-cane-candles-855",
+            "slug": "2-pack-candy-cane-candles-857",
             "title": "2-pack candy cane candles"
           },
           {
@@ -169,10 +169,6 @@
         "category": "core",
         "results": [
           {
-            "slug": "cork-lid-scented-candle-691",
-            "title": "cork-lid scented candle"
-          },
-          {
             "slug": "scented-candle-in-ceramic-holder-499",
             "title": "scented candle in ceramic holder"
           },
@@ -181,11 +177,11 @@
             "title": "scented candle in ceramic holder"
           },
           {
-            "slug": "cork-lid-scented-candle-619",
+            "slug": "cork-lid-scented-candle-691",
             "title": "cork-lid scented candle"
           },
           {
-            "slug": "cork-lid-scented-candle-645",
+            "slug": "cork-lid-scented-candle-619",
             "title": "cork-lid scented candle"
           },
           {
@@ -197,16 +193,20 @@
             "title": "cork-lid scented candle"
           },
           {
-            "slug": "small-scented-candle-579",
-            "title": "small scented candle"
+            "slug": "cork-lid-scented-candle-645",
+            "title": "cork-lid scented candle"
           },
           {
-            "slug": "small-scented-candle-457",
+            "slug": "small-scented-candle-579",
             "title": "small scented candle"
           },
           {
             "slug": "large-cork-lid-scented-candle-617",
             "title": "large cork-lid scented candle"
+          },
+          {
+            "slug": "small-scented-candle-457",
+            "title": "small scented candle"
           }
         ],
         "hitAt5": 1,
@@ -273,12 +273,12 @@
             "title": "glass candle lantern"
           },
           {
-            "slug": "metal-candlestick-807",
-            "title": "metal candlestick"
-          },
-          {
             "slug": "glass-candle-lantern-912",
             "title": "glass candle lantern"
+          },
+          {
+            "slug": "metal-candlestick-807",
+            "title": "metal candlestick"
           },
           {
             "slug": "scented-candle-in-ceramic-holder-499",
@@ -293,12 +293,12 @@
             "title": "glass candle lantern"
           },
           {
-            "slug": "large-cork-lid-scented-candle-617",
-            "title": "large cork-lid scented candle"
-          },
-          {
             "slug": "stoneware-candlestick-985",
             "title": "stoneware candlestick"
+          },
+          {
+            "slug": "large-cork-lid-scented-candle-617",
+            "title": "large cork-lid scented candle"
           },
           {
             "slug": "stoneware-candlestick-986",
@@ -319,11 +319,11 @@
         "category": "core",
         "results": [
           {
-            "slug": "reactive-glaze-stoneware-mug-778",
+            "slug": "reactive-glaze-stoneware-mug-900",
             "title": "reactive-glaze stoneware mug"
           },
           {
-            "slug": "reactive-glaze-stoneware-mug-900",
+            "slug": "reactive-glaze-stoneware-mug-778",
             "title": "reactive-glaze stoneware mug"
           },
           {
@@ -331,11 +331,11 @@
             "title": "reactive-glaze stoneware mug"
           },
           {
-            "slug": "stoneware-toothbrush-mug-652",
+            "slug": "stoneware-toothbrush-mug-653",
             "title": "stoneware toothbrush mug"
           },
           {
-            "slug": "stoneware-toothbrush-mug-653",
+            "slug": "stoneware-toothbrush-mug-652",
             "title": "stoneware toothbrush mug"
           },
           {
@@ -373,15 +373,15 @@
             "title": "reactive-glaze stoneware mug"
           },
           {
-            "slug": "reactive-glaze-stoneware-mug-778",
-            "title": "reactive-glaze stoneware mug"
-          },
-          {
             "slug": "ceramic-mug",
             "title": "hand-thrown ceramic mug"
           },
           {
             "slug": "reactive-glaze-stoneware-mug-863",
+            "title": "reactive-glaze stoneware mug"
+          },
+          {
+            "slug": "reactive-glaze-stoneware-mug-778",
             "title": "reactive-glaze stoneware mug"
           },
           {
@@ -422,19 +422,19 @@
         "category": "core",
         "results": [
           {
-            "slug": "2-pack-espresso-cup-and-saucer-862",
-            "title": "2-pack espresso cup and saucer"
-          },
-          {
             "slug": "2-pack-espresso-cup-and-saucer-827",
             "title": "2-pack espresso cup and saucer"
           },
           {
-            "slug": "2-pack-espresso-cup-and-saucer-775",
+            "slug": "2-pack-espresso-cup-and-saucer-862",
             "title": "2-pack espresso cup and saucer"
           },
           {
             "slug": "2-pack-espresso-cup-and-saucer-840",
+            "title": "2-pack espresso cup and saucer"
+          },
+          {
+            "slug": "2-pack-espresso-cup-and-saucer-775",
             "title": "2-pack espresso cup and saucer"
           },
           {
@@ -491,16 +491,20 @@
             "title": "porcelain cup"
           },
           {
-            "slug": "porcelain-cup-847",
-            "title": "porcelain cup"
-          },
-          {
             "slug": "2-pack-espresso-cup-and-saucer-827",
             "title": "2-pack espresso cup and saucer"
           },
           {
+            "slug": "porcelain-cup-847",
+            "title": "porcelain cup"
+          },
+          {
             "slug": "ceramic-mug",
             "title": "hand-thrown ceramic mug"
+          },
+          {
+            "slug": "porcelain-cup-792",
+            "title": "porcelain cup"
           },
           {
             "slug": "porcelain-cup-821",
@@ -509,10 +513,6 @@
           {
             "slug": "2-pack-espresso-cup-and-saucer-862",
             "title": "2-pack espresso cup and saucer"
-          },
-          {
-            "slug": "porcelain-cup-792",
-            "title": "porcelain cup"
           }
         ],
         "hitAt5": 1,
@@ -583,11 +583,7 @@
             "title": "porcelain cup"
           },
           {
-            "slug": "porcelain-cup-792",
-            "title": "porcelain cup"
-          },
-          {
-            "slug": "porcelain-cup-810",
+            "slug": "porcelain-cup-866",
             "title": "porcelain cup"
           },
           {
@@ -595,7 +591,11 @@
             "title": "porcelain cup"
           },
           {
-            "slug": "porcelain-cup-866",
+            "slug": "porcelain-cup-792",
+            "title": "porcelain cup"
+          },
+          {
+            "slug": "porcelain-cup-810",
             "title": "porcelain cup"
           },
           {
@@ -625,15 +625,15 @@
         "category": "core",
         "results": [
           {
+            "slug": "2-pack-espresso-cup-and-saucer-775",
+            "title": "2-pack espresso cup and saucer"
+          },
+          {
             "slug": "2-pack-espresso-cup-and-saucer-862",
             "title": "2-pack espresso cup and saucer"
           },
           {
             "slug": "2-pack-espresso-cup-and-saucer-827",
-            "title": "2-pack espresso cup and saucer"
-          },
-          {
-            "slug": "2-pack-espresso-cup-and-saucer-775",
             "title": "2-pack espresso cup and saucer"
           },
           {
@@ -649,11 +649,11 @@
             "title": "porcelain cup"
           },
           {
-            "slug": "porcelain-cup-819",
+            "slug": "porcelain-cup-847",
             "title": "porcelain cup"
           },
           {
-            "slug": "porcelain-cup-847",
+            "slug": "porcelain-cup-819",
             "title": "porcelain cup"
           },
           {
@@ -687,12 +687,12 @@
             "title": "4-pack deep porcelain plates"
           },
           {
-            "slug": "4-pack-deep-porcelain-plates-817",
-            "title": "4-pack deep porcelain plates"
-          },
-          {
             "slug": "4-pack-porcelain-plates-828",
             "title": "4-pack porcelain plates"
+          },
+          {
+            "slug": "4-pack-deep-porcelain-plates-817",
+            "title": "4-pack deep porcelain plates"
           },
           {
             "slug": "4-pack-porcelain-plates-860",
@@ -783,12 +783,12 @@
             "title": "3-pack glass mini vases"
           },
           {
-            "slug": "large-stoneware-vase-989",
-            "title": "large stoneware vase"
-          },
-          {
             "slug": "small-stoneware-vase-804",
             "title": "small stoneware vase"
+          },
+          {
+            "slug": "large-stoneware-vase-989",
+            "title": "large stoneware vase"
           },
           {
             "slug": "small-stoneware-vase-983",
@@ -803,12 +803,12 @@
             "title": "large stoneware vase"
           },
           {
-            "slug": "small-stoneware-vase-971",
-            "title": "small stoneware vase"
-          },
-          {
             "slug": "clear-glass-mini-vase-790",
             "title": "clear glass mini vase"
+          },
+          {
+            "slug": "small-stoneware-vase-971",
+            "title": "small stoneware vase"
           },
           {
             "slug": "small-stoneware-vase-915",
@@ -825,15 +825,19 @@
         "category": "core",
         "results": [
           {
-            "slug": "reactive-glaze-stoneware-vase-838",
-            "title": "reactive-glaze stoneware vase"
-          },
-          {
             "slug": "large-stoneware-vase-989",
             "title": "large stoneware vase"
           },
           {
+            "slug": "reactive-glaze-stoneware-vase-838",
+            "title": "reactive-glaze stoneware vase"
+          },
+          {
             "slug": "small-stoneware-vase-804",
+            "title": "small stoneware vase"
+          },
+          {
+            "slug": "small-stoneware-vase-983",
             "title": "small stoneware vase"
           },
           {
@@ -845,24 +849,20 @@
             "title": "small stoneware vase"
           },
           {
-            "slug": "small-stoneware-vase-983",
-            "title": "small stoneware vase"
+            "slug": "large-stoneware-vase-961",
+            "title": "large stoneware vase"
           },
           {
             "slug": "clear-glass-mini-vase-790",
             "title": "clear glass mini vase"
           },
           {
-            "slug": "large-stoneware-vase-961",
-            "title": "large stoneware vase"
-          },
-          {
-            "slug": "small-stoneware-vase-971",
-            "title": "small stoneware vase"
-          },
-          {
             "slug": "clear-glass-mini-vase-905",
             "title": "clear glass mini vase"
+          },
+          {
+            "slug": "reactive-glaze-stoneware-vase-872",
+            "title": "reactive-glaze stoneware vase"
           }
         ],
         "hitAt5": 1,
@@ -879,32 +879,32 @@
             "title": "large stoneware vase"
           },
           {
-            "slug": "small-stoneware-vase-804",
-            "title": "small stoneware vase"
-          },
-          {
             "slug": "reactive-glaze-stoneware-vase-838",
             "title": "reactive-glaze stoneware vase"
           },
           {
-            "slug": "clear-glass-mini-vase-826",
-            "title": "clear glass mini vase"
+            "slug": "small-stoneware-vase-804",
+            "title": "small stoneware vase"
           },
           {
             "slug": "small-stoneware-vase-983",
             "title": "small stoneware vase"
           },
           {
+            "slug": "clear-glass-mini-vase-826",
+            "title": "clear glass mini vase"
+          },
+          {
             "slug": "large-stoneware-vase-961",
             "title": "large stoneware vase"
           },
           {
-            "slug": "small-stoneware-vase-971",
-            "title": "small stoneware vase"
-          },
-          {
             "slug": "clear-glass-mini-vase-790",
             "title": "clear glass mini vase"
+          },
+          {
+            "slug": "small-stoneware-vase-971",
+            "title": "small stoneware vase"
           },
           {
             "slug": "reactive-glaze-stoneware-vase-872",
@@ -937,11 +937,11 @@
             "title": "clear glass mini vase"
           },
           {
-            "slug": "clear-glass-mini-vase-826",
+            "slug": "clear-glass-mini-vase-790",
             "title": "clear glass mini vase"
           },
           {
-            "slug": "clear-glass-mini-vase-790",
+            "slug": "clear-glass-mini-vase-826",
             "title": "clear glass mini vase"
           },
           {
@@ -961,7 +961,7 @@
             "title": "glass soap dispenser"
           },
           {
-            "slug": "glass-candle-lantern-996",
+            "slug": "glass-candle-lantern-974",
             "title": "glass candle lantern"
           }
         ],
@@ -975,10 +975,6 @@
         "category": "core",
         "results": [
           {
-            "slug": "metal-table-lamp-30",
-            "title": "metal table lamp"
-          },
-          {
             "slug": "metal-table-lamp-102",
             "title": "metal table lamp"
           },
@@ -987,11 +983,15 @@
             "title": "metal table lamp"
           },
           {
-            "slug": "metal-table-lamp-105",
+            "slug": "metal-table-lamp-30",
             "title": "metal table lamp"
           },
           {
             "slug": "metal-table-lamp-104",
+            "title": "metal table lamp"
+          },
+          {
+            "slug": "metal-table-lamp-105",
             "title": "metal table lamp"
           },
           {
@@ -1007,11 +1007,11 @@
             "title": "metal table lamp"
           },
           {
-            "slug": "metal-table-lamp-118",
+            "slug": "metal-table-lamp-67",
             "title": "metal table lamp"
           },
           {
-            "slug": "metal-table-lamp-67",
+            "slug": "metal-table-lamp-118",
             "title": "metal table lamp"
           }
         ],
@@ -1033,6 +1033,10 @@
             "title": "metal table lamp"
           },
           {
+            "slug": "metal-table-lamp-118",
+            "title": "metal table lamp"
+          },
+          {
             "slug": "metal-table-lamp-67",
             "title": "metal table lamp"
           },
@@ -1041,20 +1045,16 @@
             "title": "metal table lamp"
           },
           {
-            "slug": "metal-table-lamp-118",
-            "title": "metal table lamp"
-          },
-          {
             "slug": "metal-table-lamp-14",
-            "title": "metal table lamp"
-          },
-          {
-            "slug": "metal-table-lamp-104",
             "title": "metal table lamp"
           },
           {
             "slug": "wood-and-glass-table-lamp-49",
             "title": "wood and glass table lamp"
+          },
+          {
+            "slug": "metal-table-lamp-104",
+            "title": "metal table lamp"
           },
           {
             "slug": "rice-paper-floor-lamp-103",
@@ -1079,11 +1079,11 @@
             "title": "metal table lamp"
           },
           {
-            "slug": "metal-table-lamp-67",
+            "slug": "metal-table-lamp-101",
             "title": "metal table lamp"
           },
           {
-            "slug": "metal-table-lamp-101",
+            "slug": "metal-table-lamp-67",
             "title": "metal table lamp"
           },
           {
@@ -1092,6 +1092,10 @@
           },
           {
             "slug": "metal-table-lamp-105",
+            "title": "metal table lamp"
+          },
+          {
+            "slug": "metal-table-lamp-31",
             "title": "metal table lamp"
           },
           {
@@ -1107,12 +1111,8 @@
             "title": "metal table lamp"
           },
           {
-            "slug": "metal-table-lamp-31",
-            "title": "metal table lamp"
-          },
-          {
-            "slug": "metal-table-lamp-30",
-            "title": "metal table lamp"
+            "slug": "rice-paper-floor-lamp-83",
+            "title": "rice paper floor lamp"
           }
         ],
         "hitAt5": 1,
@@ -1153,7 +1153,7 @@
             "title": "metal table lamp"
           },
           {
-            "slug": "metal-table-lamp-48",
+            "slug": "metal-table-lamp-105",
             "title": "metal table lamp"
           },
           {
@@ -1161,7 +1161,7 @@
             "title": "rice paper floor lamp"
           },
           {
-            "slug": "metal-table-lamp-30",
+            "slug": "metal-table-lamp-48",
             "title": "metal table lamp"
           }
         ],
@@ -1195,11 +1195,11 @@
             "title": "gooseneck floor lamp"
           },
           {
-            "slug": "rice-paper-floor-lamp-103",
+            "slug": "rice-paper-floor-lamp-27",
             "title": "rice paper floor lamp"
           },
           {
-            "slug": "rice-paper-floor-lamp-27",
+            "slug": "rice-paper-floor-lamp-103",
             "title": "rice paper floor lamp"
           },
           {
@@ -1211,8 +1211,8 @@
             "title": "tall ceramic lamp base"
           },
           {
-            "slug": "tall-ceramic-lamp-base-87",
-            "title": "tall ceramic lamp base"
+            "slug": "metal-table-lamp-31",
+            "title": "metal table lamp"
           }
         ],
         "hitAt5": 1,
@@ -1237,11 +1237,11 @@
             "title": "3-pack muslin comfort blankets"
           },
           {
-            "slug": "3-pack-muslin-comfort-blankets-607",
+            "slug": "3-pack-muslin-comfort-blankets-635",
             "title": "3-pack muslin comfort blankets"
           },
           {
-            "slug": "3-pack-muslin-comfort-blankets-635",
+            "slug": "3-pack-muslin-comfort-blankets-607",
             "title": "3-pack muslin comfort blankets"
           },
           {
@@ -1356,16 +1356,16 @@
             "title": "cotton muslin comfort blanket"
           },
           {
-            "slug": "moss-stitched-cotton-blanket-639",
-            "title": "moss-stitched cotton blanket"
-          },
-          {
             "slug": "cotton-muslin-comfort-blanket-153",
             "title": "cotton muslin comfort blanket"
           },
           {
             "slug": "cotton-muslin-comfort-blanket-192",
             "title": "cotton muslin comfort blanket"
+          },
+          {
+            "slug": "moss-stitched-cotton-blanket-639",
+            "title": "moss-stitched cotton blanket"
           }
         ],
         "hitAt5": 1,
@@ -1386,35 +1386,35 @@
             "title": "rib-knit throw"
           },
           {
-            "slug": "patterned-throw-316",
-            "title": "patterned throw"
-          },
-          {
             "slug": "linen-throw-blanket",
             "title": "linen throw blanket"
           },
           {
+            "slug": "moss-stitched-cotton-blanket-490",
+            "title": "moss-stitched cotton blanket"
+          },
+          {
+            "slug": "moss-stitched-cotton-blanket-636",
+            "title": "moss-stitched cotton blanket"
+          },
+          {
+            "slug": "moss-stitched-cotton-blanket-639",
+            "title": "moss-stitched cotton blanket"
+          },
+          {
+            "slug": "moss-stitched-cotton-blanket-494",
+            "title": "moss-stitched cotton blanket"
+          },
+          {
+            "slug": "moss-stitched-cotton-blanket-529",
+            "title": "moss-stitched cotton blanket"
+          },
+          {
+            "slug": "cotton-muslin-comfort-blanket-192",
+            "title": "cotton muslin comfort blanket"
+          },
+          {
             "slug": "wool-blend-throw-214",
-            "title": "wool-blend throw"
-          },
-          {
-            "slug": "wool-blend-throw-36",
-            "title": "wool-blend throw"
-          },
-          {
-            "slug": "wool-blend-throw-38",
-            "title": "wool-blend throw"
-          },
-          {
-            "slug": "wool-blend-throw-150",
-            "title": "wool-blend throw"
-          },
-          {
-            "slug": "wool-blend-throw-294",
-            "title": "wool-blend throw"
-          },
-          {
-            "slug": "wool-blend-throw-312",
             "title": "wool-blend throw"
           }
         ],
@@ -1440,16 +1440,16 @@
             "title": "patterned throw"
           },
           {
-            "slug": "patterned-beach-towel-603",
-            "title": "patterned beach towel"
-          },
-          {
             "slug": "wool-blend-throw-216",
             "title": "wool-blend throw"
           },
           {
             "slug": "patterned-rug-with-fringe-82",
             "title": "patterned rug with fringe"
+          },
+          {
+            "slug": "patterned-beach-towel-603",
+            "title": "patterned beach towel"
           },
           {
             "slug": "patterned-beach-towel-562",
@@ -1482,12 +1482,16 @@
             "title": "cotton muslin comfort blanket"
           },
           {
+            "slug": "cotton-muslin-comfort-blanket-192",
+            "title": "cotton muslin comfort blanket"
+          },
+          {
             "slug": "cotton-muslin-comfort-blanket-153",
             "title": "cotton muslin comfort blanket"
           },
           {
-            "slug": "cotton-muslin-comfort-blanket-192",
-            "title": "cotton muslin comfort blanket"
+            "slug": "3-pack-muslin-comfort-blankets-287",
+            "title": "3-pack muslin comfort blankets"
           },
           {
             "slug": "3-pack-muslin-comfort-blankets-612",
@@ -1502,10 +1506,6 @@
             "title": "3-pack muslin comfort blankets"
           },
           {
-            "slug": "3-pack-muslin-comfort-blankets-287",
-            "title": "3-pack muslin comfort blankets"
-          },
-          {
             "slug": "3-pack-muslin-comfort-blankets-185",
             "title": "3-pack muslin comfort blankets"
           },
@@ -1514,7 +1514,7 @@
             "title": "3-pack muslin comfort blankets"
           },
           {
-            "slug": "moss-stitched-cotton-blanket-494",
+            "slug": "moss-stitched-cotton-blanket-529",
             "title": "moss-stitched cotton blanket"
           }
         ],
@@ -1548,12 +1548,12 @@
             "title": "linen king/queen duvet cover set"
           },
           {
-            "slug": "muslin-king-queen-duvet-cover-set-127",
-            "title": "muslin king/queen duvet cover set"
-          },
-          {
             "slug": "linen-king-queen-duvet-cover-set-74",
             "title": "linen king/queen duvet cover set"
+          },
+          {
+            "slug": "muslin-king-queen-duvet-cover-set-127",
+            "title": "muslin king/queen duvet cover set"
           },
           {
             "slug": "heart-patterned-twin-duvet-cover-set-686",
@@ -1564,8 +1564,8 @@
             "title": "cotton sateen king/queen duvet cover set"
           },
           {
-            "slug": "linen-king-queen-duvet-cover-set-52",
-            "title": "linen king/queen duvet cover set"
+            "slug": "linen-twin-duvet-cover-set-257",
+            "title": "linen twin duvet cover set"
           }
         ],
         "hitAt5": 1,
@@ -1582,16 +1582,16 @@
             "title": "cotton percale king/queen duvet cover set"
           },
           {
-            "slug": "cotton-percale-king-queen-duvet-cover-set-227",
-            "title": "cotton percale king/queen duvet cover set"
-          },
-          {
             "slug": "linen-blend-king-queen-duvet-cover-set-56",
             "title": "linen-blend king/queen duvet cover set"
           },
           {
             "slug": "king-queen-cotton-percale-duvet-cover-set-183",
             "title": "king/queen cotton percale duvet cover set"
+          },
+          {
+            "slug": "cotton-percale-king-queen-duvet-cover-set-227",
+            "title": "cotton percale king/queen duvet cover set"
           },
           {
             "slug": "cotton-sateen-king-queen-duvet-cover-set-191",
@@ -1606,12 +1606,12 @@
             "title": "king/queen cotton percale duvet cover set"
           },
           {
-            "slug": "muslin-king-queen-duvet-cover-set-53",
-            "title": "muslin king/queen duvet cover set"
-          },
-          {
             "slug": "washed-cotton-king-queen-duvet-cover-set-308",
             "title": "washed cotton king/queen duvet cover set"
+          },
+          {
+            "slug": "muslin-king-queen-duvet-cover-set-53",
+            "title": "muslin king/queen duvet cover set"
           },
           {
             "slug": "linen-blend-twin-duvet-cover-set-309",
@@ -1664,8 +1664,8 @@
             "title": "linen twin duvet cover set"
           },
           {
-            "slug": "linen-twin-duvet-cover-set-257",
-            "title": "linen twin duvet cover set"
+            "slug": "washed-cotton-king-queen-duvet-cover-set-247",
+            "title": "washed cotton king/queen duvet cover set"
           }
         ],
         "hitAt5": 1,
@@ -1756,11 +1756,11 @@
             "title": "cotton flannel twin duvet cover set"
           },
           {
-            "slug": "muslin-twin-duvet-cover-set-184",
+            "slug": "muslin-twin-duvet-cover-set-254",
             "title": "muslin twin duvet cover set"
           },
           {
-            "slug": "muslin-twin-duvet-cover-set-254",
+            "slug": "muslin-twin-duvet-cover-set-184",
             "title": "muslin twin duvet cover set"
           },
           {
@@ -1814,8 +1814,8 @@
             "title": "washed linen pillowcase"
           },
           {
-            "slug": "cotton-percale-pillowcase-385",
-            "title": "cotton percale pillowcase"
+            "slug": "washed-linen-blend-pillowcase-318",
+            "title": "washed linen-blend pillowcase"
           }
         ],
         "hitAt5": 1,
@@ -1836,11 +1836,11 @@
             "title": "washed linen pillowcase"
           },
           {
-            "slug": "washed-linen-pillowcase-293",
+            "slug": "washed-linen-pillowcase-387",
             "title": "washed linen pillowcase"
           },
           {
-            "slug": "washed-linen-pillowcase-387",
+            "slug": "washed-linen-pillowcase-293",
             "title": "washed linen pillowcase"
           },
           {
@@ -2014,8 +2014,8 @@
             "title": "tasseled cushion cover"
           },
           {
-            "slug": "printed-cushion-cover-108",
-            "title": "printed cushion cover"
+            "slug": "outdoor-cushion-cover-114",
+            "title": "outdoor cushion cover"
           }
         ],
         "hitAt5": 1,
@@ -2040,12 +2040,12 @@
             "title": "waffled hand towel"
           },
           {
-            "slug": "striped-hand-towel-175",
-            "title": "striped hand towel"
-          },
-          {
             "slug": "waffled-hand-towel-504",
             "title": "waffled hand towel"
+          },
+          {
+            "slug": "striped-hand-towel-175",
+            "title": "striped hand towel"
           },
           {
             "slug": "striped-hand-towel-322",
@@ -2060,12 +2060,12 @@
             "title": "striped hand towel"
           },
           {
-            "slug": "striped-hand-towel-512",
+            "slug": "striped-hand-towel-199",
             "title": "striped hand towel"
           },
           {
-            "slug": "cotton-terry-hand-towel-654",
-            "title": "cotton terry hand towel"
+            "slug": "striped-hand-towel-512",
+            "title": "striped hand towel"
           }
         ],
         "hitAt5": 1,
@@ -2082,12 +2082,12 @@
             "title": "waffled hand towel"
           },
           {
-            "slug": "waffled-hand-towel-463",
-            "title": "waffled hand towel"
-          },
-          {
             "slug": "waffled-bath-towel-651",
             "title": "waffled bath towel"
+          },
+          {
+            "slug": "waffled-hand-towel-463",
+            "title": "waffled hand towel"
           },
           {
             "slug": "cotton-terry-hand-towel-654",
@@ -2156,16 +2156,16 @@
             "title": "bath towel"
           },
           {
+            "slug": "cotton-terry-hand-towel-585",
+            "title": "cotton terry hand towel"
+          },
+          {
             "slug": "waffled-bath-towel-583",
             "title": "waffled bath towel"
           },
           {
             "slug": "striped-hand-towel-508",
             "title": "striped hand towel"
-          },
-          {
-            "slug": "cotton-terry-hand-towel-585",
-            "title": "cotton terry hand towel"
           }
         ],
         "hitAt5": 1,
@@ -2194,11 +2194,15 @@
             "title": "bath towel"
           },
           {
-            "slug": "waffled-bath-towel-583",
+            "slug": "waffled-bath-towel-506",
             "title": "waffled bath towel"
           },
           {
-            "slug": "waffled-bath-towel-506",
+            "slug": "bath-towel-265",
+            "title": "bath towel"
+          },
+          {
+            "slug": "waffled-bath-towel-583",
             "title": "waffled bath towel"
           },
           {
@@ -2206,16 +2210,12 @@
             "title": "terry bath towel"
           },
           {
-            "slug": "bath-towel-265",
-            "title": "bath towel"
+            "slug": "terry-bath-towel-427",
+            "title": "terry bath towel"
           },
           {
             "slug": "waffled-bath-towel-651",
             "title": "waffled bath towel"
-          },
-          {
-            "slug": "terry-bath-towel-427",
-            "title": "terry bath towel"
           }
         ],
         "hitAt5": 1,
@@ -2232,12 +2232,12 @@
             "title": "cotton-blend bath mat"
           },
           {
-            "slug": "tufted-cotton-bath-mat-650",
-            "title": "tufted cotton bath mat"
-          },
-          {
             "slug": "tufted-bath-mat-236",
             "title": "tufted bath mat"
+          },
+          {
+            "slug": "tufted-cotton-bath-mat-650",
+            "title": "tufted cotton bath mat"
           },
           {
             "slug": "cotton-blend-bath-mat-594",
@@ -2252,16 +2252,16 @@
             "title": "tufted cotton bath mat"
           },
           {
+            "slug": "tufted-cotton-bath-mat-394",
+            "title": "tufted cotton bath mat"
+          },
+          {
             "slug": "cotton-bath-mat-352",
             "title": "cotton bath mat"
           },
           {
             "slug": "cotton-blend-bath-mat-470",
             "title": "cotton-blend bath mat"
-          },
-          {
-            "slug": "tufted-cotton-bath-mat-394",
-            "title": "tufted cotton bath mat"
           },
           {
             "slug": "cotton-blend-bath-mat-393",
@@ -2282,27 +2282,15 @@
             "title": "cotton-blend tablecloth"
           },
           {
-            "slug": "cotton-blend-tablecloth-99",
-            "title": "cotton-blend tablecloth"
-          },
-          {
             "slug": "cotton-tablecloth-329",
             "title": "cotton tablecloth"
           },
           {
+            "slug": "cotton-blend-tablecloth-99",
+            "title": "cotton-blend tablecloth"
+          },
+          {
             "slug": "linen-blend-tablecloth-336",
-            "title": "linen-blend tablecloth"
-          },
-          {
-            "slug": "cotton-blend-tablecloth-7",
-            "title": "cotton-blend tablecloth"
-          },
-          {
-            "slug": "cotton-blend-tablecloth-355",
-            "title": "cotton-blend tablecloth"
-          },
-          {
-            "slug": "linen-blend-tablecloth-367",
             "title": "linen-blend tablecloth"
           },
           {
@@ -2310,12 +2298,24 @@
             "title": "cotton tablecloth"
           },
           {
+            "slug": "cotton-blend-tablecloth-7",
+            "title": "cotton-blend tablecloth"
+          },
+          {
+            "slug": "linen-blend-tablecloth-367",
+            "title": "linen-blend tablecloth"
+          },
+          {
+            "slug": "cotton-blend-tablecloth-355",
+            "title": "cotton-blend tablecloth"
+          },
+          {
             "slug": "wipeable-tablecloth-229",
             "title": "wipeable tablecloth"
           },
           {
-            "slug": "cotton-tablecloth-190",
-            "title": "cotton tablecloth"
+            "slug": "linen-blend-tablecloth-310",
+            "title": "linen-blend tablecloth"
           }
         ],
         "hitAt5": 1,
@@ -2336,11 +2336,19 @@
             "title": "linen-blend tablecloth"
           },
           {
+            "slug": "cotton-blend-tablecloth-79",
+            "title": "cotton-blend tablecloth"
+          },
+          {
             "slug": "cotton-blend-tablecloth-99",
             "title": "cotton-blend tablecloth"
           },
           {
-            "slug": "cotton-blend-tablecloth-79",
+            "slug": "cotton-tablecloth-329",
+            "title": "cotton tablecloth"
+          },
+          {
+            "slug": "cotton-blend-tablecloth-355",
             "title": "cotton-blend tablecloth"
           },
           {
@@ -2348,16 +2356,8 @@
             "title": "linen-blend tablecloth"
           },
           {
-            "slug": "cotton-tablecloth-329",
-            "title": "cotton tablecloth"
-          },
-          {
             "slug": "linen-blend-tablecloth-47",
             "title": "linen-blend tablecloth"
-          },
-          {
-            "slug": "cotton-blend-tablecloth-355",
-            "title": "cotton-blend tablecloth"
           },
           {
             "slug": "linen-blend-tablecloth-145",
@@ -2394,24 +2394,24 @@
             "title": "cotton twill storage basket"
           },
           {
-            "slug": "jute-storage-basket-623",
-            "title": "jute storage basket"
-          },
-          {
             "slug": "printed-storage-basket-679",
             "title": "printed storage basket"
+          },
+          {
+            "slug": "jute-storage-basket-623",
+            "title": "jute storage basket"
           },
           {
             "slug": "jute-storage-basket-626",
             "title": "jute storage basket"
           },
           {
-            "slug": "teddy-fleece-storage-basket-669",
-            "title": "teddy fleece storage basket"
-          },
-          {
             "slug": "small-teddy-fleece-storage-basket-676",
             "title": "small teddy fleece storage basket"
+          },
+          {
+            "slug": "teddy-fleece-storage-basket-669",
+            "title": "teddy fleece storage basket"
           },
           {
             "slug": "cotton-twill-storage-basket-678",
@@ -2432,11 +2432,11 @@
             "title": "jute storage basket"
           },
           {
-            "slug": "jute-storage-basket-441",
+            "slug": "jute-storage-basket-551",
             "title": "jute storage basket"
           },
           {
-            "slug": "jute-storage-basket-551",
+            "slug": "jute-storage-basket-441",
             "title": "jute storage basket"
           },
           {
@@ -2464,8 +2464,8 @@
             "title": "printed storage basket"
           },
           {
-            "slug": "toy-storage-basket-with-lid-546",
-            "title": "toy storage basket with lid"
+            "slug": "printed-storage-basket-679",
+            "title": "printed storage basket"
           }
         ],
         "hitAt5": 1,
@@ -2482,10 +2482,6 @@
             "title": "jute storage basket"
           },
           {
-            "slug": "jute-storage-basket-441",
-            "title": "jute storage basket"
-          },
-          {
             "slug": "jute-storage-basket-551",
             "title": "jute storage basket"
           },
@@ -2494,16 +2490,20 @@
             "title": "jute storage basket"
           },
           {
+            "slug": "jute-storage-basket-441",
+            "title": "jute storage basket"
+          },
+          {
             "slug": "bayong-tote",
             "title": "bayong tote"
           },
           {
-            "slug": "jute-storage-basket-660",
-            "title": "jute storage basket"
-          },
-          {
             "slug": "abaca-market-basket",
             "title": "abaca market basket"
+          },
+          {
+            "slug": "jute-storage-basket-660",
+            "title": "jute storage basket"
           },
           {
             "slug": "jute-laundry-basket-511",
@@ -2532,11 +2532,11 @@
             "title": "20-pack striped paper napkins"
           },
           {
-            "slug": "15-pack-paper-napkins-781",
+            "slug": "15-pack-paper-napkins-799",
             "title": "15-pack paper napkins"
           },
           {
-            "slug": "15-pack-paper-napkins-799",
+            "slug": "15-pack-paper-napkins-781",
             "title": "15-pack paper napkins"
           },
           {
@@ -2676,12 +2676,12 @@
             "title": "wooden frame"
           },
           {
-            "slug": "wooden-photo-frame-805",
-            "title": "wooden photo frame"
-          },
-          {
             "slug": "wooden-frame-931",
             "title": "wooden frame"
+          },
+          {
+            "slug": "wooden-photo-frame-805",
+            "title": "wooden photo frame"
           },
           {
             "slug": "wooden-frame-891",
@@ -2854,12 +2854,12 @@
             "title": "small stoneware vase"
           },
           {
-            "slug": "reactive-glaze-stoneware-vase-838",
-            "title": "reactive-glaze stoneware vase"
-          },
-          {
             "slug": "stoneware-bowl-809",
             "title": "stoneware bowl"
+          },
+          {
+            "slug": "reactive-glaze-stoneware-vase-838",
+            "title": "reactive-glaze stoneware vase"
           },
           {
             "slug": "large-stoneware-vase-989",
@@ -2946,12 +2946,12 @@
             "title": "jute storage basket"
           },
           {
-            "slug": "jute-storage-basket-626",
-            "title": "jute storage basket"
-          },
-          {
             "slug": "small-jute-box-595",
             "title": "small jute box"
+          },
+          {
+            "slug": "jute-storage-basket-626",
+            "title": "jute storage basket"
           },
           {
             "slug": "jute-laundry-basket-511",
@@ -2988,11 +2988,11 @@
         "category": "core",
         "results": [
           {
-            "slug": "marble-wall-hook-547",
+            "slug": "marble-wall-hook-658",
             "title": "marble wall hook"
           },
           {
-            "slug": "marble-wall-hook-658",
+            "slug": "marble-wall-hook-547",
             "title": "marble wall hook"
           },
           {
@@ -3068,7 +3068,7 @@
             "title": "wooden frame"
           },
           {
-            "slug": "wooden-frame-968",
+            "slug": "wooden-frame-837",
             "title": "wooden frame"
           },
           {
@@ -3076,7 +3076,7 @@
             "title": "wooden photo frame"
           },
           {
-            "slug": "wooden-frame-837",
+            "slug": "wooden-frame-968",
             "title": "wooden frame"
           },
           {
@@ -3092,8 +3092,8 @@
             "title": "large wooden spice box"
           },
           {
-            "slug": "wooden-frame-931",
-            "title": "wooden frame"
+            "slug": "wooden-hanger-662",
+            "title": "wooden hanger"
           }
         ],
         "hitAt5": 1,
@@ -3126,20 +3126,20 @@
             "title": "glass dome"
           },
           {
-            "slug": "clear-glass-mini-vase-875",
-            "title": "clear glass mini vase"
+            "slug": "glass-candle-lantern-996",
+            "title": "glass candle lantern"
           },
           {
             "slug": "glittery-glass-ornament-954",
             "title": "glittery glass ornament"
           },
           {
-            "slug": "glass-candle-lantern-996",
-            "title": "glass candle lantern"
-          },
-          {
             "slug": "glittery-glass-ornament-942",
             "title": "glittery glass ornament"
+          },
+          {
+            "slug": "clear-glass-mini-vase-875",
+            "title": "clear glass mini vase"
           },
           {
             "slug": "glittery-glass-ornament-930",
@@ -3168,12 +3168,12 @@
             "title": "moss-stitched cotton blanket"
           },
           {
-            "slug": "tufted-cotton-bath-mat-650",
-            "title": "tufted cotton bath mat"
-          },
-          {
             "slug": "cotton-blend-tablecloth-238",
             "title": "cotton-blend tablecloth"
+          },
+          {
+            "slug": "tufted-cotton-bath-mat-650",
+            "title": "tufted cotton bath mat"
           },
           {
             "slug": "patterned-cotton-fitted-sheet-634",
@@ -3184,16 +3184,16 @@
             "title": "cotton-blend tablecloth"
           },
           {
+            "slug": "cotton-blend-tablecloth-99",
+            "title": "cotton-blend tablecloth"
+          },
+          {
             "slug": "cotton-rug-250",
             "title": "cotton rug"
           },
           {
-            "slug": "cotton-blend-tablecloth-21",
-            "title": "cotton-blend tablecloth"
-          },
-          {
-            "slug": "cotton-blend-tablecloth-99",
-            "title": "cotton-blend tablecloth"
+            "slug": "cotton-crib-duvet-cover-set-633",
+            "title": "cotton crib duvet cover set"
           }
         ],
         "hitAt5": 1,
@@ -3214,16 +3214,16 @@
             "title": "metal candlestick"
           },
           {
+            "slug": "metal-jewelry-stand-588",
+            "title": "metal jewelry stand"
+          },
+          {
             "slug": "metal-christmas-ornament-995",
             "title": "metal christmas ornament"
           },
           {
             "slug": "metal-wire-basket-475",
             "title": "metal wire basket"
-          },
-          {
-            "slug": "metal-jewelry-stand-588",
-            "title": "metal jewelry stand"
           },
           {
             "slug": "small-metal-tray-893",
@@ -3292,8 +3292,8 @@
             "title": "rice paper floor lamp"
           },
           {
-            "slug": "15-pack-paper-napkins-799",
-            "title": "15-pack paper napkins"
+            "slug": "rice-paper-floor-lamp-27",
+            "title": "rice paper floor lamp"
           }
         ],
         "hitAt5": 1,
@@ -3352,12 +3352,12 @@
             "title": "small porcelain plate"
           },
           {
-            "slug": "deep-porcelain-plate-895",
-            "title": "deep porcelain plate"
-          },
-          {
             "slug": "porcelain-plate-783",
             "title": "porcelain plate"
+          },
+          {
+            "slug": "deep-porcelain-plate-895",
+            "title": "deep porcelain plate"
           },
           {
             "slug": "porcelain-serving-bowl-780",
@@ -3420,16 +3420,16 @@
             "title": "cotton tablecloth"
           },
           {
+            "slug": "cotton-blend-tablecloth-355",
+            "title": "cotton-blend tablecloth"
+          },
+          {
             "slug": "linen-blend-tablecloth-138",
             "title": "linen-blend tablecloth"
           },
           {
             "slug": "linen-blend-tablecloth-47",
             "title": "linen-blend tablecloth"
-          },
-          {
-            "slug": "cotton-tablecloth-213",
-            "title": "cotton tablecloth"
           }
         ],
         "hitAt5": 1,
@@ -3446,10 +3446,6 @@
             "title": "tall candlestick"
           },
           {
-            "slug": "metal-candlestick-958",
-            "title": "metal candlestick"
-          },
-          {
             "slug": "tall-candlestick-935",
             "title": "tall candlestick"
           },
@@ -3458,20 +3454,24 @@
             "title": "metal candlestick"
           },
           {
+            "slug": "metal-candlestick-958",
+            "title": "metal candlestick"
+          },
+          {
             "slug": "stoneware-candlestick-986",
             "title": "stoneware candlestick"
           },
           {
-            "slug": "stoneware-candlestick-964",
-            "title": "stoneware candlestick"
+            "slug": "metal-candlestick-807",
+            "title": "metal candlestick"
           },
           {
             "slug": "metal-and-rattan-candlestick-997",
             "title": "metal and rattan candlestick"
           },
           {
-            "slug": "metal-candlestick-807",
-            "title": "metal candlestick"
+            "slug": "stoneware-candlestick-964",
+            "title": "stoneware candlestick"
           },
           {
             "slug": "metal-and-rattan-candlestick-852",
@@ -3496,7 +3496,7 @@
             "title": "reed diffuser refill"
           },
           {
-            "slug": "reed-diffuser-refill-856",
+            "slug": "reed-diffuser-refill-695",
             "title": "reed diffuser refill"
           },
           {
@@ -3504,11 +3504,11 @@
             "title": "reed diffuser refill"
           },
           {
-            "slug": "reed-diffuser-refill-695",
+            "slug": "reed-diffuser-refill-693",
             "title": "reed diffuser refill"
           },
           {
-            "slug": "reed-diffuser-refill-693",
+            "slug": "reed-diffuser-refill-856",
             "title": "reed diffuser refill"
           }
         ],
@@ -3538,16 +3538,20 @@
             "title": "quilted bedspread"
           },
           {
-            "slug": "ruffle-trimmed-bedspread-131",
-            "title": "ruffle-trimmed bedspread"
-          },
-          {
             "slug": "cotton-blend-bedspread-348",
             "title": "cotton-blend bedspread"
           },
           {
+            "slug": "ruffle-trimmed-bedspread-131",
+            "title": "ruffle-trimmed bedspread"
+          },
+          {
             "slug": "quilted-bedspread-107",
             "title": "quilted bedspread"
+          },
+          {
+            "slug": "ruffle-trimmed-bedspread-125",
+            "title": "ruffle-trimmed bedspread"
           },
           {
             "slug": "quilted-bedspread-317",
@@ -3556,10 +3560,6 @@
           {
             "slug": "quilted-bedspread-34",
             "title": "quilted bedspread"
-          },
-          {
-            "slug": "ruffle-trimmed-bedspread-125",
-            "title": "ruffle-trimmed bedspread"
           }
         ],
         "hitAt5": 1,
@@ -3580,11 +3580,11 @@
             "title": "4-pack placemats"
           },
           {
-            "slug": "4-pack-placemats-830",
+            "slug": "4-pack-placemats-808",
             "title": "4-pack placemats"
           },
           {
-            "slug": "4-pack-placemats-808",
+            "slug": "4-pack-placemats-830",
             "title": "4-pack placemats"
           },
           {
@@ -3596,12 +3596,12 @@
             "title": "2-pack glittery placemats"
           },
           {
-            "slug": "4-pack-placemats-813",
-            "title": "4-pack placemats"
-          },
-          {
             "slug": "2-pack-round-placemats-832",
             "title": "2-pack round placemats"
+          },
+          {
+            "slug": "4-pack-placemats-813",
+            "title": "4-pack placemats"
           },
           {
             "slug": "2-pack-round-placemats-814",
@@ -3684,12 +3684,12 @@
             "title": "glass soap dispenser"
           },
           {
-            "slug": "earthenware-soap-dispenser-350",
-            "title": "earthenware soap dispenser"
-          },
-          {
             "slug": "stoneware-soap-dispenser-237",
             "title": "stoneware soap dispenser"
+          },
+          {
+            "slug": "earthenware-soap-dispenser-350",
+            "title": "earthenware soap dispenser"
           },
           {
             "slug": "earthenware-soap-dispenser-234",
@@ -3721,16 +3721,16 @@
             "title": "small teddy fleece storage basket"
           },
           {
+            "slug": "small-teddy-fleece-storage-basket-536",
+            "title": "small teddy fleece storage basket"
+          },
+          {
             "slug": "jute-storage-basket-623",
             "title": "jute storage basket"
           },
           {
             "slug": "teddy-fleece-storage-basket-564",
             "title": "teddy fleece storage basket"
-          },
-          {
-            "slug": "small-teddy-fleece-storage-basket-536",
-            "title": "small teddy fleece storage basket"
           },
           {
             "slug": "printed-storage-basket-679",
@@ -3741,12 +3741,12 @@
             "title": "printed storage basket"
           },
           {
-            "slug": "teddy-fleece-storage-basket-669",
-            "title": "teddy fleece storage basket"
-          },
-          {
             "slug": "cotton-twill-storage-basket-677",
             "title": "cotton twill storage basket"
+          },
+          {
+            "slug": "teddy-fleece-storage-basket-669",
+            "title": "teddy fleece storage basket"
           }
         ],
         "hitAt5": 1,
@@ -3771,12 +3771,12 @@
             "title": "outdoor cushion cover"
           },
           {
-            "slug": "printed-cotton-cushion-cover-532",
-            "title": "printed cotton cushion cover"
-          },
-          {
             "slug": "cotton-canvas-cushion-cover-304",
             "title": "cotton canvas cushion cover"
+          },
+          {
+            "slug": "printed-cotton-cushion-cover-532",
+            "title": "printed cotton cushion cover"
           },
           {
             "slug": "outdoor-cushion-cover-24",
@@ -3821,19 +3821,23 @@
             "title": "terry bath towel"
           },
           {
-            "slug": "bath-towel-265",
+            "slug": "bath-towel-165",
             "title": "bath towel"
-          },
-          {
-            "slug": "terry-bath-towel-398",
-            "title": "terry bath towel"
           },
           {
             "slug": "striped-bath-towel-509",
             "title": "striped bath towel"
           },
           {
-            "slug": "bath-towel-165",
+            "slug": "terry-bath-towel-398",
+            "title": "terry bath towel"
+          },
+          {
+            "slug": "bath-towel-265",
+            "title": "bath towel"
+          },
+          {
+            "slug": "bath-towel-200",
             "title": "bath towel"
           },
           {
@@ -3842,10 +3846,6 @@
           },
           {
             "slug": "bath-towel-655",
-            "title": "bath towel"
-          },
-          {
-            "slug": "bath-towel-200",
             "title": "bath towel"
           }
         ],
@@ -3867,10 +3867,6 @@
             "title": "metal table lamp"
           },
           {
-            "slug": "metal-table-lamp-14",
-            "title": "metal table lamp"
-          },
-          {
             "slug": "metal-table-lamp-48",
             "title": "metal table lamp"
           },
@@ -3879,19 +3875,23 @@
             "title": "metal table lamp"
           },
           {
-            "slug": "metal-table-lamp-30",
-            "title": "metal table lamp"
-          },
-          {
-            "slug": "metal-table-lamp-118",
-            "title": "metal table lamp"
-          },
-          {
             "slug": "metal-table-lamp-105",
             "title": "metal table lamp"
           },
           {
+            "slug": "metal-table-lamp-14",
+            "title": "metal table lamp"
+          },
+          {
+            "slug": "metal-table-lamp-30",
+            "title": "metal table lamp"
+          },
+          {
             "slug": "metal-table-lamp-31",
+            "title": "metal table lamp"
+          },
+          {
+            "slug": "metal-table-lamp-118",
             "title": "metal table lamp"
           },
           {
@@ -3925,11 +3925,11 @@
             "title": "2-pack espresso cup and saucer"
           },
           {
-            "slug": "2-pack-espresso-cup-and-saucer-775",
+            "slug": "2-pack-espresso-cup-and-saucer-862",
             "title": "2-pack espresso cup and saucer"
           },
           {
-            "slug": "2-pack-espresso-cup-and-saucer-862",
+            "slug": "2-pack-espresso-cup-and-saucer-775",
             "title": "2-pack espresso cup and saucer"
           },
           {
@@ -3941,12 +3941,12 @@
             "title": "reactive-glaze stoneware mug"
           },
           {
-            "slug": "reactive-glaze-stoneware-mug-863",
-            "title": "reactive-glaze stoneware mug"
+            "slug": "clear-glass-mini-vase-826",
+            "title": "clear glass mini vase"
           },
           {
-            "slug": "2-pack-espresso-cup-and-saucer-840",
-            "title": "2-pack espresso cup and saucer"
+            "slug": "reactive-glaze-stoneware-mug-863",
+            "title": "reactive-glaze stoneware mug"
           }
         ],
         "hitAt5": 1,
@@ -3971,6 +3971,10 @@
             "title": "wooden hanger"
           },
           {
+            "slug": "mango-wood-hook-561",
+            "title": "mango wood hook"
+          },
+          {
             "slug": "mango-wood-hook-550",
             "title": "mango wood hook"
           },
@@ -3979,11 +3983,7 @@
             "title": "mango wood hook"
           },
           {
-            "slug": "mango-wood-hook-561",
-            "title": "mango wood hook"
-          },
-          {
-            "slug": "wooden-frame-825",
+            "slug": "wooden-frame-931",
             "title": "wooden frame"
           },
           {
@@ -3991,11 +3991,11 @@
             "title": "wooden frame"
           },
           {
-            "slug": "wooden-frame-968",
+            "slug": "wooden-frame-825",
             "title": "wooden frame"
           },
           {
-            "slug": "wooden-frame-931",
+            "slug": "wooden-frame-968",
             "title": "wooden frame"
           }
         ],
@@ -4013,19 +4013,11 @@
         "category": "taglish",
         "results": [
           {
-            "slug": "fragrance-diffuser-646",
-            "title": "fragrance diffuser"
-          },
-          {
             "slug": "fragrance-diffuser-498",
             "title": "fragrance diffuser"
           },
           {
-            "slug": "fragrance-diffuser-459",
-            "title": "fragrance diffuser"
-          },
-          {
-            "slug": "fragrance-diffuser-496",
+            "slug": "fragrance-diffuser-646",
             "title": "fragrance diffuser"
           },
           {
@@ -4033,7 +4025,15 @@
             "title": "fragrance diffuser"
           },
           {
+            "slug": "fragrance-diffuser-459",
+            "title": "fragrance diffuser"
+          },
+          {
             "slug": "fragrance-diffuser-694",
+            "title": "fragrance diffuser"
+          },
+          {
+            "slug": "fragrance-diffuser-496",
             "title": "fragrance diffuser"
           },
           {
@@ -4041,11 +4041,11 @@
             "title": "room spray"
           },
           {
-            "slug": "room-spray-690",
+            "slug": "room-spray-458",
             "title": "room spray"
           },
           {
-            "slug": "room-spray-458",
+            "slug": "room-spray-690",
             "title": "room spray"
           },
           {
@@ -4067,12 +4067,12 @@
             "title": "toy storage basket with lid"
           },
           {
-            "slug": "toy-storage-basket-with-lid-471",
-            "title": "toy storage basket with lid"
-          },
-          {
             "slug": "small-teddy-fleece-storage-basket-536",
             "title": "small teddy fleece storage basket"
+          },
+          {
+            "slug": "toy-storage-basket-with-lid-471",
+            "title": "toy storage basket with lid"
           },
           {
             "slug": "jute-storage-basket-626",
@@ -4083,11 +4083,11 @@
             "title": "jute storage basket"
           },
           {
-            "slug": "jute-storage-basket-623",
+            "slug": "jute-storage-basket-551",
             "title": "jute storage basket"
           },
           {
-            "slug": "jute-storage-basket-551",
+            "slug": "jute-storage-basket-623",
             "title": "jute storage basket"
           },
           {
@@ -4116,49 +4116,49 @@
         "category": "paraphrase",
         "results": [
           {
-            "slug": "seersucker-shower-curtain-429",
-            "title": "seersucker shower curtain"
-          },
-          {
-            "slug": "shower-curtain-502",
-            "title": "shower curtain"
-          },
-          {
-            "slug": "waffled-shower-curtain-666",
-            "title": "waffled shower curtain"
-          },
-          {
-            "slug": "shower-curtain-399",
-            "title": "shower curtain"
-          },
-          {
-            "slug": "waffled-shower-curtain-467",
-            "title": "waffled shower curtain"
-          },
-          {
-            "slug": "shower-curtain-rings-207",
-            "title": "shower curtain rings"
-          },
-          {
-            "slug": "shower-curtain-rings-268",
-            "title": "shower curtain rings"
-          },
-          {
             "slug": "cotton-terry-bath-sheet-586",
             "title": "cotton terry bath sheet"
           },
           {
-            "slug": "cotton-terry-bath-towel-351",
-            "title": "cotton terry bath towel"
+            "slug": "terry-bath-sheet-601",
+            "title": "terry bath sheet"
+          },
+          {
+            "slug": "cotton-terry-bath-sheet-325",
+            "title": "cotton terry bath sheet"
           },
           {
             "slug": "cotton-terry-bath-sheet-204",
             "title": "cotton terry bath sheet"
+          },
+          {
+            "slug": "cotton-terry-bath-sheet-657",
+            "title": "cotton terry bath sheet"
+          },
+          {
+            "slug": "cotton-terry-bath-sheet-392",
+            "title": "cotton terry bath sheet"
+          },
+          {
+            "slug": "terry-bath-sheet-206",
+            "title": "terry bath sheet"
+          },
+          {
+            "slug": "cotton-terry-bath-sheet-593",
+            "title": "cotton terry bath sheet"
+          },
+          {
+            "slug": "cotton-terry-bath-sheet-201",
+            "title": "cotton terry bath sheet"
+          },
+          {
+            "slug": "terry-bath-sheet-665",
+            "title": "terry bath sheet"
           }
         ],
-        "hitAt5": 0,
-        "reciprocalRank": 0.125,
-        "top1": 0
+        "hitAt5": 1,
+        "reciprocalRank": 1,
+        "top1": 1
       },
       {
         "query": "place to keep the kids toys",
@@ -4169,12 +4169,44 @@
         "category": "paraphrase",
         "results": [
           {
+            "slug": "toy-storage-basket-with-lid-471",
+            "title": "toy storage basket with lid"
+          },
+          {
             "slug": "toy-storage-basket-with-lid-546",
             "title": "toy storage basket with lid"
           },
           {
-            "slug": "toy-storage-basket-with-lid-471",
-            "title": "toy storage basket with lid"
+            "slug": "small-teddy-fleece-storage-basket-676",
+            "title": "small teddy fleece storage basket"
+          },
+          {
+            "slug": "teddy-fleece-storage-basket-669",
+            "title": "teddy fleece storage basket"
+          },
+          {
+            "slug": "printed-storage-basket-679",
+            "title": "printed storage basket"
+          },
+          {
+            "slug": "small-teddy-fleece-storage-basket-536",
+            "title": "small teddy fleece storage basket"
+          },
+          {
+            "slug": "cotton-twill-storage-basket-677",
+            "title": "cotton twill storage basket"
+          },
+          {
+            "slug": "cotton-twill-storage-basket-678",
+            "title": "cotton twill storage basket"
+          },
+          {
+            "slug": "printed-storage-basket-492",
+            "title": "printed storage basket"
+          },
+          {
+            "slug": "teddy-fleece-storage-basket-564",
+            "title": "teddy fleece storage basket"
           }
         ],
         "hitAt5": 1,
@@ -4191,35 +4223,23 @@
         "category": "paraphrase",
         "results": [
           {
-            "slug": "room-spray-647",
-            "title": "room spray"
-          },
-          {
-            "slug": "room-spray-497",
-            "title": "room spray"
-          },
-          {
-            "slug": "room-spray-580",
-            "title": "room spray"
-          },
-          {
-            "slug": "room-spray-458",
-            "title": "room spray"
-          },
-          {
-            "slug": "room-spray-690",
-            "title": "room spray"
-          },
-          {
-            "slug": "room-spray-688",
-            "title": "room spray"
-          },
-          {
-            "slug": "room-spray-616",
-            "title": "room spray"
+            "slug": "fragrance-diffuser-646",
+            "title": "fragrance diffuser"
           },
           {
             "slug": "fragrance-diffuser-459",
+            "title": "fragrance diffuser"
+          },
+          {
+            "slug": "fragrance-diffuser-498",
+            "title": "fragrance diffuser"
+          },
+          {
+            "slug": "fragrance-diffuser-496",
+            "title": "fragrance diffuser"
+          },
+          {
+            "slug": "fragrance-diffuser-538",
             "title": "fragrance diffuser"
           },
           {
@@ -4227,8 +4247,20 @@
             "title": "fragrance diffuser"
           },
           {
-            "slug": "fragrance-diffuser-496",
-            "title": "fragrance diffuser"
+            "slug": "reed-diffuser-648",
+            "title": "reed diffuser"
+          },
+          {
+            "slug": "reed-diffuser-refill-615",
+            "title": "reed diffuser refill"
+          },
+          {
+            "slug": "reed-diffuser-541",
+            "title": "reed diffuser"
+          },
+          {
+            "slug": "reed-diffuser-refill-693",
+            "title": "reed diffuser refill"
           }
         ],
         "hitAt5": 1,
@@ -4241,48 +4273,48 @@
         "category": "paraphrase",
         "results": [
           {
-            "slug": "ruffle-trimmed-bedspread-131",
-            "title": "ruffle-trimmed bedspread"
+            "slug": "tall-ceramic-lamp-base-68",
+            "title": "tall ceramic lamp base"
           },
           {
-            "slug": "ruffle-trimmed-bedspread-125",
-            "title": "ruffle-trimmed bedspread"
+            "slug": "metal-table-lamp-118",
+            "title": "metal table lamp"
           },
           {
-            "slug": "ruffle-trimmed-bedspread-346",
-            "title": "ruffle-trimmed bedspread"
+            "slug": "metal-table-lamp-48",
+            "title": "metal table lamp"
           },
           {
-            "slug": "quilted-bedspread-17",
-            "title": "quilted bedspread"
+            "slug": "metal-table-lamp-101",
+            "title": "metal table lamp"
           },
           {
-            "slug": "quilted-bedspread-71",
-            "title": "quilted bedspread"
+            "slug": "fabric-and-metal-floor-lamp-32",
+            "title": "fabric and metal floor lamp"
           },
           {
-            "slug": "ruffle-trimmed-bedspread-41",
-            "title": "ruffle-trimmed bedspread"
+            "slug": "tall-ceramic-lamp-base-87",
+            "title": "tall ceramic lamp base"
           },
           {
-            "slug": "rice-paper-floor-lamp-27",
-            "title": "rice paper floor lamp"
+            "slug": "metal-table-lamp-30",
+            "title": "metal table lamp"
           },
           {
-            "slug": "rice-paper-floor-lamp-121",
-            "title": "rice paper floor lamp"
+            "slug": "metal-table-lamp-14",
+            "title": "metal table lamp"
           },
           {
-            "slug": "rice-paper-floor-lamp-103",
-            "title": "rice paper floor lamp"
+            "slug": "wood-and-glass-table-lamp-49",
+            "title": "wood and glass table lamp"
           },
           {
-            "slug": "rice-paper-floor-lamp-83",
-            "title": "rice paper floor lamp"
+            "slug": "wood-and-glass-table-lamp-15",
+            "title": "wood and glass table lamp"
           }
         ],
-        "hitAt5": 0,
-        "reciprocalRank": 0,
+        "hitAt5": 1,
+        "reciprocalRank": 0.5,
         "top1": 0
       },
       {
@@ -4291,49 +4323,49 @@
         "category": "paraphrase",
         "results": [
           {
-            "slug": "cotton-canvas-cushion-cover-98",
-            "title": "cotton canvas cushion cover"
+            "slug": "linen-blend-king-queen-duvet-cover-set-155",
+            "title": "linen-blend king/queen duvet cover set"
           },
           {
-            "slug": "cotton-cushion-cover-495",
-            "title": "cotton cushion cover"
-          },
-          {
-            "slug": "cotton-velvet-cushion-cover-8",
-            "title": "cotton velvet cushion cover"
-          },
-          {
-            "slug": "printed-cotton-cushion-cover-680",
-            "title": "printed cotton cushion cover"
-          },
-          {
-            "slug": "velvet-cushion-cover-362",
-            "title": "velvet cushion cover"
+            "slug": "linen-king-queen-duvet-cover-set-160",
+            "title": "linen king/queen duvet cover set"
           },
           {
             "slug": "linen-king-queen-duvet-cover-set-52",
             "title": "linen king/queen duvet cover set"
           },
           {
-            "slug": "cotton-flannel-twin-duvet-cover-set-70",
-            "title": "cotton flannel twin duvet cover set"
+            "slug": "cotton-percale-king-queen-duvet-cover-set-212",
+            "title": "cotton percale king/queen duvet cover set"
           },
           {
-            "slug": "cotton-canvas-cushion-cover-361",
-            "title": "cotton canvas cushion cover"
+            "slug": "linen-twin-duvet-cover-set-162",
+            "title": "linen twin duvet cover set"
           },
           {
-            "slug": "cotton-king-queen-duvet-cover-set-5",
-            "title": "cotton king/queen duvet cover set"
+            "slug": "cotton-sateen-king-queen-duvet-cover-set-154",
+            "title": "cotton sateen king/queen duvet cover set"
+          },
+          {
+            "slug": "cotton-percale-king-queen-duvet-cover-set-227",
+            "title": "cotton percale king/queen duvet cover set"
           },
           {
             "slug": "muslin-king-queen-duvet-cover-set-53",
             "title": "muslin king/queen duvet cover set"
+          },
+          {
+            "slug": "cotton-percale-king-queen-duvet-cover-set-369",
+            "title": "cotton percale king/queen duvet cover set"
+          },
+          {
+            "slug": "patterned-king-queen-duvet-cover-set-315",
+            "title": "patterned king/queen duvet cover set"
           }
         ],
-        "hitAt5": 0,
-        "reciprocalRank": 0.16666666666666666,
-        "top1": 0
+        "hitAt5": 1,
+        "reciprocalRank": 1,
+        "top1": 1
       },
       {
         "query": "where do I put my earrings",
@@ -4351,6 +4383,34 @@
           {
             "slug": "metal-jewelry-stand-659",
             "title": "metal jewelry stand"
+          },
+          {
+            "slug": "house-shaped-book-storage-container-674",
+            "title": "house-shaped book storage container"
+          },
+          {
+            "slug": "house-shaped-book-storage-container-637",
+            "title": "house-shaped book storage container"
+          },
+          {
+            "slug": "toy-storage-basket-with-lid-471",
+            "title": "toy storage basket with lid"
+          },
+          {
+            "slug": "jute-storage-basket-660",
+            "title": "jute storage basket"
+          },
+          {
+            "slug": "jute-storage-basket-441",
+            "title": "jute storage basket"
+          },
+          {
+            "slug": "jute-storage-basket-623",
+            "title": "jute storage basket"
+          },
+          {
+            "slug": "jute-storage-basket-626",
+            "title": "jute storage basket"
           }
         ],
         "hitAt5": 1,
@@ -4366,49 +4426,49 @@
         "category": "paraphrase",
         "results": [
           {
-            "slug": "4-pack-deep-porcelain-plates-884",
-            "title": "4-pack deep porcelain plates"
+            "slug": "4-pack-placemats-808",
+            "title": "4-pack placemats"
           },
           {
-            "slug": "4-pack-porcelain-plates-860",
-            "title": "4-pack porcelain plates"
+            "slug": "2-pack-glittery-placemats-816",
+            "title": "2-pack glittery placemats"
           },
           {
-            "slug": "4-pack-porcelain-plates-828",
-            "title": "4-pack porcelain plates"
+            "slug": "4-pack-placemats-811",
+            "title": "4-pack placemats"
           },
           {
-            "slug": "side-table-520",
-            "title": "side table"
+            "slug": "2-pack-glittery-placemats-820",
+            "title": "2-pack glittery placemats"
           },
           {
-            "slug": "4-pack-deep-porcelain-plates-817",
-            "title": "4-pack deep porcelain plates"
+            "slug": "4-pack-placemats-813",
+            "title": "4-pack placemats"
           },
           {
-            "slug": "4-pack-plates-842",
-            "title": "4-pack plates"
+            "slug": "4-pack-placemats-830",
+            "title": "4-pack placemats"
           },
           {
-            "slug": "4-pack-plates-815",
-            "title": "4-pack plates"
+            "slug": "4-pack-placemats-812",
+            "title": "4-pack placemats"
           },
           {
-            "slug": "side-table-406",
-            "title": "side table"
+            "slug": "2-pack-round-placemats-814",
+            "title": "2-pack round placemats"
           },
           {
-            "slug": "low-side-table-631",
-            "title": "low side table"
+            "slug": "2-pack-round-placemats-832",
+            "title": "2-pack round placemats"
           },
           {
-            "slug": "low-side-table-556",
-            "title": "low side table"
+            "slug": "pleated-paper-table-lamp-119",
+            "title": "pleated paper table lamp"
           }
         ],
-        "hitAt5": 0,
-        "reciprocalRank": 0,
-        "top1": 0
+        "hitAt5": 1,
+        "reciprocalRank": 1,
+        "top1": 1
       },
       {
         "query": "small table next to the bed",
@@ -4428,6 +4488,18 @@
             "title": "small side table"
           },
           {
+            "slug": "metal-nightstand-559",
+            "title": "metal nightstand"
+          },
+          {
+            "slug": "metal-nightstand-627",
+            "title": "metal nightstand"
+          },
+          {
+            "slug": "sliding-door-end-table-407",
+            "title": "sliding-door end table"
+          },
+          {
             "slug": "sliding-door-end-table-598",
             "title": "sliding-door end table"
           },
@@ -4440,24 +4512,12 @@
             "title": "low side table"
           },
           {
-            "slug": "low-side-table-403",
-            "title": "low side table"
-          },
-          {
-            "slug": "wood-and-glass-table-lamp-49",
-            "title": "wood and glass table lamp"
-          },
-          {
             "slug": "low-side-table-556",
-            "title": "low side table"
-          },
-          {
-            "slug": "low-side-table-555",
             "title": "low side table"
           }
         ],
-        "hitAt5": 0,
-        "reciprocalRank": 0,
+        "hitAt5": 1,
+        "reciprocalRank": 0.25,
         "top1": 0
       }
     ],
@@ -5789,32 +5849,32 @@
             "title": "linen throw blanket"
           },
           {
-            "slug": "wool-blend-throw-109",
-            "title": "wool-blend throw"
+            "slug": "moss-stitched-cotton-blanket-494",
+            "title": "moss-stitched cotton blanket"
           },
           {
-            "slug": "wool-blend-throw-214",
-            "title": "wool-blend throw"
+            "slug": "moss-stitched-cotton-blanket-490",
+            "title": "moss-stitched cotton blanket"
           },
           {
-            "slug": "wool-blend-throw-36",
-            "title": "wool-blend throw"
+            "slug": "moss-stitched-cotton-blanket-639",
+            "title": "moss-stitched cotton blanket"
           },
           {
-            "slug": "patterned-throw-316",
-            "title": "patterned throw"
+            "slug": "moss-stitched-cotton-blanket-636",
+            "title": "moss-stitched cotton blanket"
           },
           {
-            "slug": "wool-blend-throw-313",
-            "title": "wool-blend throw"
+            "slug": "moss-stitched-cotton-blanket-529",
+            "title": "moss-stitched cotton blanket"
           },
           {
-            "slug": "wool-blend-throw-312",
-            "title": "wool-blend throw"
+            "slug": "cotton-muslin-comfort-blanket-192",
+            "title": "cotton muslin comfort blanket"
           },
           {
-            "slug": "wool-blend-throw-294",
-            "title": "wool-blend throw"
+            "slug": "cotton-muslin-comfort-blanket-384",
+            "title": "cotton muslin comfort blanket"
           }
         ],
         "hitAt5": 1,
@@ -8177,11 +8237,11 @@
             "title": "wooden hanger"
           },
           {
-            "slug": "wooden-hanger-400",
+            "slug": "wooden-hanger-472",
             "title": "wooden hanger"
           },
           {
-            "slug": "wooden-hanger-472",
+            "slug": "wooden-hanger-400",
             "title": "wooden hanger"
           },
           {
@@ -8189,23 +8249,23 @@
             "title": "mango wood hook"
           },
           {
-            "slug": "mango-wood-hook-401",
-            "title": "mango wood hook"
-          },
-          {
             "slug": "mango-wood-hook-561",
             "title": "mango wood hook"
           },
           {
-            "slug": "wooden-frame-825",
-            "title": "wooden frame"
+            "slug": "mango-wood-hook-401",
+            "title": "mango wood hook"
           },
           {
             "slug": "wooden-frame-931",
             "title": "wooden frame"
           },
           {
-            "slug": "wooden-frame-891",
+            "slug": "wooden-frame-968",
+            "title": "wooden frame"
+          },
+          {
+            "slug": "wooden-frame-825",
             "title": "wooden frame"
           },
           {
@@ -8330,49 +8390,49 @@
         "category": "paraphrase",
         "results": [
           {
-            "slug": "waffled-shower-curtain-666",
-            "title": "waffled shower curtain"
+            "slug": "waffled-bath-towel-583",
+            "title": "waffled bath towel"
           },
           {
-            "slug": "seersucker-shower-curtain-429",
-            "title": "seersucker shower curtain"
+            "slug": "cotton-terry-bath-sheet-325",
+            "title": "cotton terry bath sheet"
           },
           {
-            "slug": "waffled-shower-curtain-467",
-            "title": "waffled shower curtain"
+            "slug": "cotton-terry-bath-sheet-586",
+            "title": "cotton terry bath sheet"
           },
           {
-            "slug": "shower-curtain-502",
-            "title": "shower curtain"
+            "slug": "terry-bath-towel-589",
+            "title": "terry bath towel"
           },
           {
-            "slug": "shower-curtain-399",
-            "title": "shower curtain"
+            "slug": "terry-bath-sheet-601",
+            "title": "terry bath sheet"
           },
           {
-            "slug": "shower-curtain-rings-207",
-            "title": "shower curtain rings"
+            "slug": "hooded-bath-towel-605",
+            "title": "hooded bath towel"
           },
           {
-            "slug": "shower-curtain-rings-268",
-            "title": "shower curtain rings"
+            "slug": "hooded-bath-towel-565",
+            "title": "hooded bath towel"
           },
           {
-            "slug": "cotton-bath-mat-352",
-            "title": "cotton bath mat"
+            "slug": "terry-bath-towel-427",
+            "title": "terry bath towel"
           },
           {
-            "slug": "cotton-terry-hand-towel-478",
-            "title": "cotton terry hand towel"
+            "slug": "hooded-bath-towel-428",
+            "title": "hooded bath towel"
           },
           {
-            "slug": "cotton-terry-hand-towel-505",
-            "title": "cotton terry hand towel"
+            "slug": "hooded-bath-towel-670",
+            "title": "hooded bath towel"
           }
         ],
-        "hitAt5": 0,
-        "reciprocalRank": 0,
-        "top1": 0
+        "hitAt5": 1,
+        "reciprocalRank": 1,
+        "top1": 1
       },
       {
         "query": "place to keep the kids toys",
@@ -8383,12 +8443,44 @@
         "category": "paraphrase",
         "results": [
           {
+            "slug": "toy-storage-basket-with-lid-471",
+            "title": "toy storage basket with lid"
+          },
+          {
             "slug": "toy-storage-basket-with-lid-546",
             "title": "toy storage basket with lid"
           },
           {
-            "slug": "toy-storage-basket-with-lid-471",
-            "title": "toy storage basket with lid"
+            "slug": "teddy-fleece-storage-basket-669",
+            "title": "teddy fleece storage basket"
+          },
+          {
+            "slug": "small-teddy-fleece-storage-basket-676",
+            "title": "small teddy fleece storage basket"
+          },
+          {
+            "slug": "cotton-twill-storage-basket-677",
+            "title": "cotton twill storage basket"
+          },
+          {
+            "slug": "cotton-twill-storage-basket-678",
+            "title": "cotton twill storage basket"
+          },
+          {
+            "slug": "printed-storage-basket-679",
+            "title": "printed storage basket"
+          },
+          {
+            "slug": "jute-storage-basket-623",
+            "title": "jute storage basket"
+          },
+          {
+            "slug": "printed-storage-basket-492",
+            "title": "printed storage basket"
+          },
+          {
+            "slug": "jute-storage-basket-441",
+            "title": "jute storage basket"
           }
         ],
         "hitAt5": 1,
@@ -8405,44 +8497,44 @@
         "category": "paraphrase",
         "results": [
           {
-            "slug": "room-spray-647",
-            "title": "room spray"
+            "slug": "fragrance-diffuser-646",
+            "title": "fragrance diffuser"
           },
           {
-            "slug": "room-spray-580",
-            "title": "room spray"
+            "slug": "fragrance-diffuser-496",
+            "title": "fragrance diffuser"
           },
           {
-            "slug": "room-spray-497",
-            "title": "room spray"
-          },
-          {
-            "slug": "room-spray-688",
-            "title": "room spray"
-          },
-          {
-            "slug": "room-spray-690",
-            "title": "room spray"
-          },
-          {
-            "slug": "room-spray-616",
-            "title": "room spray"
-          },
-          {
-            "slug": "room-spray-458",
-            "title": "room spray"
-          },
-          {
-            "slug": "children-s-cloud-cushion-608",
-            "title": "children's cloud cushion"
-          },
-          {
-            "slug": "children-s-cloud-cushion-569",
-            "title": "children's cloud cushion"
+            "slug": "fragrance-diffuser-498",
+            "title": "fragrance diffuser"
           },
           {
             "slug": "fragrance-diffuser-459",
             "title": "fragrance diffuser"
+          },
+          {
+            "slug": "fragrance-diffuser-694",
+            "title": "fragrance diffuser"
+          },
+          {
+            "slug": "fragrance-diffuser-538",
+            "title": "fragrance diffuser"
+          },
+          {
+            "slug": "reed-diffuser-541",
+            "title": "reed diffuser"
+          },
+          {
+            "slug": "reed-diffuser-648",
+            "title": "reed diffuser"
+          },
+          {
+            "slug": "reed-diffuser-refill-615",
+            "title": "reed diffuser refill"
+          },
+          {
+            "slug": "reed-diffuser-refill-542",
+            "title": "reed diffuser refill"
           }
         ],
         "hitAt5": 1,
@@ -8455,49 +8547,49 @@
         "category": "paraphrase",
         "results": [
           {
-            "slug": "2-pack-blackout-lyocell-blend-curtains-386",
-            "title": "2-pack blackout lyocell-blend curtains"
+            "slug": "metal-table-lamp-118",
+            "title": "metal table lamp"
           },
           {
-            "slug": "2-pack-blackout-lyocell-blend-curtains-382",
-            "title": "2-pack blackout lyocell-blend curtains"
+            "slug": "metal-table-lamp-48",
+            "title": "metal table lamp"
           },
           {
-            "slug": "2-pack-blackout-lyocell-blend-curtains-11",
-            "title": "2-pack blackout lyocell-blend curtains"
-          },
-          {
-            "slug": "2-pack-blackout-lyocell-blend-curtains-81",
-            "title": "2-pack blackout lyocell-blend curtains"
-          },
-          {
-            "slug": "capiz-pendant-lamp",
-            "title": "capiz shell pendant lamp"
-          },
-          {
-            "slug": "cotton-twill-storage-basket-419",
-            "title": "cotton twill storage basket"
-          },
-          {
-            "slug": "cotton-twill-storage-basket-677",
-            "title": "cotton twill storage basket"
-          },
-          {
-            "slug": "cotton-twill-storage-basket-678",
-            "title": "cotton twill storage basket"
-          },
-          {
-            "slug": "rice-paper-floor-lamp-27",
-            "title": "rice paper floor lamp"
+            "slug": "metal-table-lamp-67",
+            "title": "metal table lamp"
           },
           {
             "slug": "metal-table-lamp-14",
             "title": "metal table lamp"
+          },
+          {
+            "slug": "metal-table-lamp-30",
+            "title": "metal table lamp"
+          },
+          {
+            "slug": "metal-table-lamp-31",
+            "title": "metal table lamp"
+          },
+          {
+            "slug": "metal-table-lamp-101",
+            "title": "metal table lamp"
+          },
+          {
+            "slug": "metal-table-lamp-102",
+            "title": "metal table lamp"
+          },
+          {
+            "slug": "metal-table-lamp-104",
+            "title": "metal table lamp"
+          },
+          {
+            "slug": "metal-table-lamp-105",
+            "title": "metal table lamp"
           }
         ],
-        "hitAt5": 0,
-        "reciprocalRank": 0.1,
-        "top1": 0
+        "hitAt5": 1,
+        "reciprocalRank": 1,
+        "top1": 1
       },
       {
         "query": "cover for my comforter",
@@ -8505,19 +8597,31 @@
         "category": "paraphrase",
         "results": [
           {
-            "slug": "muslin-king-queen-duvet-cover-set-252",
-            "title": "muslin king/queen duvet cover set"
+            "slug": "cotton-percale-king-queen-duvet-cover-set-227",
+            "title": "cotton percale king/queen duvet cover set"
           },
           {
-            "slug": "muslin-twin-duvet-cover-set-254",
+            "slug": "muslin-twin-duvet-cover-set-370",
             "title": "muslin twin duvet cover set"
+          },
+          {
+            "slug": "muslin-twin-duvet-cover-set-305",
+            "title": "muslin twin duvet cover set"
+          },
+          {
+            "slug": "muslin-king-queen-duvet-cover-set-251",
+            "title": "muslin king/queen duvet cover set"
           },
           {
             "slug": "muslin-king-queen-duvet-cover-set-53",
             "title": "muslin king/queen duvet cover set"
           },
           {
-            "slug": "cotton-flannel-twin-duvet-cover-set-70",
+            "slug": "cotton-percale-king-queen-duvet-cover-set-212",
+            "title": "cotton percale king/queen duvet cover set"
+          },
+          {
+            "slug": "cotton-flannel-twin-duvet-cover-set-106",
             "title": "cotton flannel twin duvet cover set"
           },
           {
@@ -8525,24 +8629,12 @@
             "title": "muslin king/queen duvet cover set"
           },
           {
-            "slug": "cotton-percale-king-queen-duvet-cover-set-227",
-            "title": "cotton percale king/queen duvet cover set"
+            "slug": "washed-cotton-king-queen-duvet-cover-set-308",
+            "title": "washed cotton king/queen duvet cover set"
           },
           {
-            "slug": "cotton-percale-king-queen-duvet-cover-set-369",
-            "title": "cotton percale king/queen duvet cover set"
-          },
-          {
-            "slug": "cotton-sateen-king-queen-duvet-cover-set-283",
-            "title": "cotton sateen king/queen duvet cover set"
-          },
-          {
-            "slug": "cotton-sateen-king-queen-duvet-cover-set-154",
-            "title": "cotton sateen king/queen duvet cover set"
-          },
-          {
-            "slug": "muslin-twin-duvet-cover-set-184",
-            "title": "muslin twin duvet cover set"
+            "slug": "patterned-king-queen-duvet-cover-set-315",
+            "title": "patterned king/queen duvet cover set"
           }
         ],
         "hitAt5": 1,
@@ -8559,44 +8651,44 @@
             "title": "capiz shell earrings"
           },
           {
-            "slug": "sliding-door-end-table-598",
-            "title": "sliding-door end table"
+            "slug": "foldable-storage-crate-447",
+            "title": "foldable storage crate"
           },
           {
-            "slug": "glass-dome-982",
-            "title": "glass dome"
+            "slug": "foldable-storage-crate-531",
+            "title": "foldable storage crate"
           },
           {
-            "slug": "sliding-door-cabinet-482",
-            "title": "sliding-door cabinet"
+            "slug": "foldable-storage-crate-610",
+            "title": "foldable storage crate"
           },
           {
-            "slug": "sliding-door-cabinet-558",
-            "title": "sliding-door cabinet"
+            "slug": "metal-jewelry-stand-588",
+            "title": "metal jewelry stand"
           },
           {
-            "slug": "sliding-door-cabinet-408",
-            "title": "sliding-door cabinet"
+            "slug": "metal-jewelry-stand-659",
+            "title": "metal jewelry stand"
           },
           {
-            "slug": "sliding-door-end-table-407",
-            "title": "sliding-door end table"
+            "slug": "foldable-storage-crate-570",
+            "title": "foldable storage crate"
           },
           {
-            "slug": "glass-dome-919",
-            "title": "glass dome"
+            "slug": "foldable-storage-crate-683",
+            "title": "foldable storage crate"
           },
           {
-            "slug": "sliding-door-cabinet-521",
-            "title": "sliding-door cabinet"
+            "slug": "foldable-storage-crate-675",
+            "title": "foldable storage crate"
           },
           {
-            "slug": "washed-linen-pillowcase-35",
-            "title": "washed linen pillowcase"
+            "slug": "toy-storage-basket-with-lid-471",
+            "title": "toy storage basket with lid"
           }
         ],
-        "hitAt5": 0,
-        "reciprocalRank": 0,
+        "hitAt5": 1,
+        "reciprocalRank": 0.2,
         "top1": 0
       },
       {
@@ -8608,49 +8700,49 @@
         "category": "paraphrase",
         "results": [
           {
+            "slug": "4-pack-placemats-808",
+            "title": "4-pack placemats"
+          },
+          {
+            "slug": "2-pack-glittery-placemats-816",
+            "title": "2-pack glittery placemats"
+          },
+          {
+            "slug": "4-pack-placemats-813",
+            "title": "4-pack placemats"
+          },
+          {
+            "slug": "2-pack-glittery-placemats-820",
+            "title": "2-pack glittery placemats"
+          },
+          {
+            "slug": "4-pack-placemats-812",
+            "title": "4-pack placemats"
+          },
+          {
+            "slug": "4-pack-placemats-811",
+            "title": "4-pack placemats"
+          },
+          {
+            "slug": "4-pack-placemats-830",
+            "title": "4-pack placemats"
+          },
+          {
             "slug": "mango-wood-coffee-table-434",
             "title": "mango wood coffee table"
           },
           {
-            "slug": "side-table-406",
-            "title": "side table"
-          },
-          {
-            "slug": "mango-wood-coffee-table-479",
-            "title": "mango wood coffee table"
+            "slug": "2-pack-round-placemats-814",
+            "title": "2-pack round placemats"
           },
           {
             "slug": "side-table-520",
             "title": "side table"
-          },
-          {
-            "slug": "mango-wood-coffee-table-522",
-            "title": "mango wood coffee table"
-          },
-          {
-            "slug": "4-pack-deep-porcelain-plates-884",
-            "title": "4-pack deep porcelain plates"
-          },
-          {
-            "slug": "low-side-table-631",
-            "title": "low side table"
-          },
-          {
-            "slug": "pleated-paper-table-lamp-84",
-            "title": "pleated paper table lamp"
-          },
-          {
-            "slug": "pleated-paper-table-lamp-86",
-            "title": "pleated paper table lamp"
-          },
-          {
-            "slug": "4-pack-porcelain-plates-860",
-            "title": "4-pack porcelain plates"
           }
         ],
-        "hitAt5": 0,
-        "reciprocalRank": 0,
-        "top1": 0
+        "hitAt5": 1,
+        "reciprocalRank": 1,
+        "top1": 1
       },
       {
         "query": "small table next to the bed",
@@ -8658,7 +8750,7 @@
         "category": "paraphrase",
         "results": [
           {
-            "slug": "small-side-table-557",
+            "slug": "small-side-table-435",
             "title": "small side table"
           },
           {
@@ -8666,15 +8758,27 @@
             "title": "small side table"
           },
           {
-            "slug": "small-side-table-435",
+            "slug": "small-side-table-557",
             "title": "small side table"
           },
           {
-            "slug": "sliding-door-end-table-598",
-            "title": "sliding-door end table"
+            "slug": "mango-wood-coffee-table-479",
+            "title": "mango wood coffee table"
+          },
+          {
+            "slug": "metal-nightstand-559",
+            "title": "metal nightstand"
           },
           {
             "slug": "sliding-door-end-table-407",
+            "title": "sliding-door end table"
+          },
+          {
+            "slug": "metal-nightstand-627",
+            "title": "metal nightstand"
+          },
+          {
+            "slug": "sliding-door-end-table-598",
             "title": "sliding-door end table"
           },
           {
@@ -8682,24 +8786,12 @@
             "title": "mango wood coffee table"
           },
           {
-            "slug": "mango-wood-coffee-table-479",
-            "title": "mango wood coffee table"
-          },
-          {
             "slug": "mango-wood-coffee-table-522",
             "title": "mango wood coffee table"
-          },
-          {
-            "slug": "wood-and-glass-table-lamp-49",
-            "title": "wood and glass table lamp"
-          },
-          {
-            "slug": "low-side-table-631",
-            "title": "low side table"
           }
         ],
-        "hitAt5": 0,
-        "reciprocalRank": 0,
+        "hitAt5": 1,
+        "reciprocalRank": 0.2,
         "top1": 0
       }
     ]

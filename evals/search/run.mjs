@@ -100,9 +100,14 @@ console.table(table)
 
 // Regression gates on what the offline stack *can* do: core queries and typos.
 const floor = { core: 0.95, typo: 0.75 }
+// With a real embedding model plus query expansion (live run 2026-12-21: taglish 0.875,
+// paraphrase 1.0, all 0.989) the semantic categories are gated too, with slack for noise.
+const realModel = !String(retrieval.embedding).startsWith('local-hash')
+if (realModel) Object.assign(floor, { taglish: 0.75, paraphrase: 0.875 })
 const failures = Object.entries(floor).filter(
   ([category, min]) => (hybrid.byCategory[category]?.recallAt5 ?? 0) < min,
 )
+if (realModel && hybrid.recallAt5 < 0.95) failures.push(['all', 0.95])
 if (failures.length) {
   console.error(`Search eval below floor: ${failures.map(([c, m]) => `${c} < ${m}`).join(', ')}`)
   process.exitCode = 1

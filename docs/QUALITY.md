@@ -74,22 +74,40 @@ Embed Multilingual v3, S3 Vectors, live demo catalog (909 products, many duplica
 ran from this repo on a laptop against the live CMS (the deployed agent's daily budget cap is $0.25,
 too small for a full run); the judge is Nova 2 Lite, so groundedness is lenient (1.00 everywhere).
 
-**Search** (`pnpm eval:search`, 94 queries, live CMS), hybrid recall@5 before to after the Taglish
-synonym and signal-word fixes:
+**Search** (`pnpm eval:search`, 94 queries, live CMS), hybrid recall@5. Three stages: the original
+build, after the Taglish synonym and signal-word fixes, and after query expansion (2026-12-21, later):
 
-| Category | Before | After |
-|---|---:|---:|
-| core (70) | 1.00 | 1.00 |
-| typo (8) | 1.00 | 1.00 |
-| taglish (8) | 0.25 | 0.875 |
-| paraphrase (8) | 0.25 | 0.375 |
-| all (94) | 0.872 | 0.936 |
+| Category | Original | + Taglish fixes | + query expansion |
+|---|---:|---:|---:|
+| core (70) | 1.00 | 1.00 | 1.00 |
+| typo (8) | 1.00 | 1.00 | 1.00 |
+| taglish (8) | 0.25 | 0.875 | 0.875 |
+| paraphrase (8) | 0.25 | 0.375 | 1.00 |
+| all (94) | 0.872 | 0.936 | 0.989 |
 
-Paraphrase stays weak: Cohere similarities between a sentence and a short product description sit at
-0.45-0.59 and barely separate products (nonsense queries score 0.33-0.41), so lexical overlap still
-wins ("something to dry myself after a shower" returns shower curtains). Lowering
-`EMBEDDING_STRONG_SIMILARITY` from 0.55 to 0.43 and adding a vector-similarity bonus did not help
-and were dropped. Next step is in TODO.md.
+MRR for paraphrase went 0.349 to 0.781. The one remaining miss is "lalagyan ng alahas" (jewelry box):
+two content words, so it is below the expansion threshold, and the catalog has no Tagalog-labelled jewelry
+storage.
+
+What was wrong: Cohere similarities between a sentence and a short product description sit at 0.45-0.59
+and barely separate products, and the final ordering is lexical-first, so "something to dry myself after a
+shower" returned shower curtains. Lowering `EMBEDDING_STRONG_SIMILARITY` and adding a vector bonus did not
+help and were dropped. What fixed it (`cms/src/search/rewrite.ts`): for queries of 3 or more content words,
+Nova 2 Lite turns the request into 2 to 6 English product keywords ("bath towel, hand towel") which are
+appended to the shopper's own words before lexical, trigram and vector retrieval. No re-embedding was
+needed. Design points, each measured on the live catalog before shipping:
+- Only 3+ word queries: rewriting one or two words was harmful ("baso" became "table base", "plorera"
+  became "storage baskets"). With a 4-word threshold paraphrase fell to 0.75.
+- Append rather than replace: replacing the query dropped Taglish from 0.875 to 0.75 and appending
+  restored it.
+- Any model error, throttle or answer slower than 3 s falls back to the plain query; keywords are reduced
+  to plain words before they reach the tsquery; answers are cached in process.
+- Cost: about $0.00007 per distinct natural-language query ($0.006 for all 94 dataset queries on a
+  first pass); latency adds roughly 0.7 s to an uncached 3+ word query.
+Caveats: the paraphrase set has only 8 queries, and I could read its queries while designing the
+prompt (the prompt itself contains no dataset phrases), so treat 1.00 as "much better, not perfect"; add
+paraphrases before relying on it. `pnpm eval:search` now gates taglish >= 0.75, paraphrase >= 0.875 and
+all >= 0.95 when a real embedding model is in use (offline floors for core and typo are unchanged).
 
 **Agent** (`pnpm eval:agent`, 32 RAG cases + 36 tool turns, prompt 2026-12-21.8):
 
