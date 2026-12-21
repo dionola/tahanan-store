@@ -265,9 +265,9 @@ jsonpointer==3.12 \
     # via
     #   jsonpatch
     #   langchain-core
-langchain-core==1.9.1 \
-    --hash=sha256:7b830cf7df69d154789e3b478d1218499fe13d330962121bbe8401551ddebc77 \
-    --hash=sha256:e23990cb49cc5c0a608e635b69c9580f6a8f99dfe3d27e2722fac3e1afe65ff5
+langchain-core==1.9.4 \
+    --hash=sha256:024eab72cff607554e5e4ac87d06459c92124c60a17c0f6626a43258f36c3a29 \
+    --hash=sha256:15d69607b6f25561d4c2ff3655d7a83e236af228fefc45814f4301f930ab720b
     # via
     #   langgraph
     #   langgraph-checkpoint
