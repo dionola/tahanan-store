@@ -1,0 +1,210 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+# Actions are pinned to full commit SHAs (comment = tag) so a moved tag can't change CI.
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install (locked)
+        run: uv sync --locked --extra dev
+      - name: Docker requirements match uv.lock
+        run: |
+          uv export --frozen --no-dev --no-emit-project --no-header --format requirements-txt -o /tmp/req.txt -q
+          diff -u requirements.lock.txt /tmp/req.txt
+      - run: uv run ruff check app tests
+      - run: uv run ruff format --check app tests
+      - run: uv run mypy --config-file mypy.ini app
+      - name: Functions ≤ 100 lines
+        run: uv run python ../scripts/check_function_length.py app tests
+      - run: uv run pytest --cov=app --cov-report=term-missing --cov-fail-under=90
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: gitleaks (full git history)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git /repo --no-banner --redact
+      - name: gitleaks (working tree)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 dir /repo --no-banner --redact
+      - name: Semgrep
+        run: >-
+          docker run --rm -v "$PWD:/src" semgrep/semgrep:1.188.0
+          semgrep scan --config p/default --config p/typescript --config p/python --config p/owasp-top-ten
+          --metrics=off --error
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: bandit (agent, medium and above)
+        run: uvx bandit -q -r agent/app -ll
+      - name: pip-audit (agent, hashed requirements)
+        # orjson 3.13.0 (transitive via langgraph/langsmith) has four advisories with no fixed
+        # release yet (checked 2026-12-21). Remove these ignores when a fix ships.
+        run: >-
+          uvx pip-audit -r agent/requirements.lock.txt --require-hashes --disable-pip
+          --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404
+          --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
+      - name: Trivy (Dockerfiles and IaC config, filesystem vulns and secrets)
+        run: |
+          T="docker run --rm -v $PWD:/src -w /src aquasec/trivy:0.58.2"
+          $T config --severity HIGH,CRITICAL --exit-code 1 --skip-dirs node_modules --skip-dirs deploy/aws/cdk.out .
+          $T fs --scanners vuln,secret --severity HIGH,CRITICAL --exit-code 1 --skip-dirs node_modules --skip-dirs agent/.venv --skip-dirs deploy/aws/cdk.out .
+
+  search-evals:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: phcommerce
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.27.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --locked --project agent
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm --dir cms migrate
+        env: &cms-env
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/phcommerce
+          PAYLOAD_SECRET: ci-payload-secret-at-least-32-characters
+          CUSTOMER_SESSION_SECRET: ci-customer-secret-at-least-32-characters
+          NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+          CLIENT_URL: http://localhost:5174
+          ADMIN_EMAIL: owner@example.com
+          ADMIN_PASSWORD: ChangeMe123!
+          ALLOW_MOCK_AUTH: "true"
+          ALLOW_MOCK_PAYMENTS: "true"
+          PAYMENTS_MODE: mock
+          CMS_URL: http://localhost:3000
+          VITE_AGENT_URL: http://localhost:8000
+          CHAT_IDENTITY_SECRET: ci-chat-identity-secret-at-least-32-chars
+          AGENT_SERVICE_TOKEN: ci-agent-service-token-at-least-32-chars
+      - run: pnpm --dir cms import:fixture
+        env: *cms-env
+      - name: Postgres channel queue test
+        run: pnpm --filter cms exec vitest run tests/channelsPg.test.ts
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/phcommerce
+      - run: pnpm seed
+        env: *cms-env
+      - run: pnpm --dir cms search:index
+        env: *cms-env
+      - run: |
+          pnpm --dir cms dev > /tmp/cms.log 2>&1 &
+          agent/.venv/bin/uvicorn app.main:app --app-dir agent --port 8000 > /tmp/agent.log 2>&1 &
+          for i in $(seq 1 40); do
+            curl -sf http://localhost:3000/api/health && break
+            sleep 2
+          done
+          for i in $(seq 1 20); do
+            curl -sf http://localhost:8000/health && break
+            sleep 2
+          done
+          CMS_URL=http://localhost:3000 CLIENT_URL=http://localhost:5174 pnpm eval:search
+          AGENT_URL=http://localhost:8000 EVAL_GATE=1 pnpm eval:agent
+          E2E_BASE_URL=http://localhost:5174 pnpm test:e2e
+        env: *cms-env
+      - name: Lighthouse and OWASP ZAP gates (production storefront build, ADR 0015)
+        run: |
+          VITE_CMS_URL=http://localhost:3000 pnpm build:client
+          pnpm --dir client exec vite preview --host 127.0.0.1 --port 5174 --strictPort > /tmp/preview.log 2>&1 &
+          for i in $(seq 1 20); do curl -sf http://localhost:5174 >/dev/null && break; sleep 1; done
+          BASE_URL=http://localhost:5174 node scripts/quality/lighthouse.mjs
+          CMS_PORT=3000 AGENT_PORT=8000 ./scripts/quality/zap.sh
+        env: *cms-env
+      - name: Keep Lighthouse and ZAP reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-reports
+          path: |
+            test-results/lighthouse/
+            test-results/zap/
+          retention-days: 7
+
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.27.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm --filter client test:coverage
+      - run: pnpm --filter cms test:coverage
+      - run: pnpm build:client
+        env:
+          VITE_CMS_URL: https://cms.example.com
+      - name: AWS CDK tests and synth (needs client/dist; no AWS credentials needed)
+        run: |
+          pnpm --filter deploy-aws test
+          pnpm --filter deploy-aws exec cdk synth -c budgetEmail=ci@example.com -q
+      - name: "Trivy on the synthesized CloudFormation (reported, not gating; see docs/QUALITY.md)"
+        run: docker run --rm -v "$PWD:/src" -w /src aquasec/trivy:0.58.2 config --severity HIGH,CRITICAL --skip-dirs node_modules deploy/aws/cdk.out
+      - name: Shell scripts
+        run: shellcheck deploy/aws/scripts/*.sh deploy/common/*.sh scripts/quality/*.sh
+      - run: pnpm build:cms
+        env:
+          DATABASE_URL: postgresql://user:password@localhost:5432/phcommerce
+          PAYLOAD_SECRET: ci-payload-secret-at-least-32-characters
+          CUSTOMER_SESSION_SECRET: ci-customer-secret-at-least-32-characters
+          NEXT_PUBLIC_SERVER_URL: https://cms.example.com
+          CLIENT_URL: https://shop.example.com

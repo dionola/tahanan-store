@@ -1,0 +1,131 @@
+name: Agent evals (real model, manual)
+
+# Runs the agent eval against a REAL model provider. Manual only, never on PRs.
+# Spend is capped by EVAL_BUDGET_USD (the runner stops when the cap is reached) and by the
+# agent's own DAILY_BUDGET_USD. Results are uploaded as an artifact; commit the ones you
+# want to keep (docs/adr/0011-agent-evals.md).
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: LLM provider
+        type: choice
+        options: [bedrock, azure_openai, openai, vertex]
+        required: true
+      model:
+        description: Model id / deployment name (check current docs)
+        required: true
+      price_input_per_mtok:
+        description: USD per 1M input tokens (from the current official price page)
+        required: true
+      price_output_per_mtok:
+        description: USD per 1M output tokens
+        required: true
+      budget_usd:
+        description: Hard cap for this run (USD)
+        default: "2"
+      judge_provider:
+        description: Judge provider (heuristic = offline check, no cost)
+        default: heuristic
+      judge_model:
+        description: Judge model id (if not heuristic)
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write  # AWS OIDC / GCP Workload Identity Federation: no long-lived keys in GitHub
+
+concurrency:
+  group: evals-real
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    environment: real-evals  # add required reviewers in repo settings
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: phcommerce
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/phcommerce
+      PAYLOAD_SECRET: ci-payload-secret-at-least-32-characters
+      CUSTOMER_SESSION_SECRET: ci-customer-secret-at-least-32-characters
+      NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+      CLIENT_URL: http://localhost:5174
+      CMS_URL: http://localhost:3000
+      AGENT_URL: http://localhost:8000
+      ADMIN_EMAIL: owner@example.com
+      ADMIN_PASSWORD: ChangeMe123!
+      ALLOW_MOCK_AUTH: "true"
+      ALLOW_MOCK_PAYMENTS: "true"
+      PAYMENTS_MODE: mock
+      CHAT_IDENTITY_SECRET: ci-chat-identity-secret-at-least-32-chars
+      AGENT_SERVICE_TOKEN: ci-agent-service-token-at-least-32-chars
+      LLM_PROVIDER: ${{ inputs.provider }}
+      LLM_MODEL: ${{ inputs.model }}
+      LLM_PRICE_INPUT_PER_MTOK: ${{ inputs.price_input_per_mtok }}
+      LLM_PRICE_OUTPUT_PER_MTOK: ${{ inputs.price_output_per_mtok }}
+      DAILY_BUDGET_USD: ${{ inputs.budget_usd }}
+      EVAL_BUDGET_USD: ${{ inputs.budget_usd }}
+      JUDGE_PROVIDER: ${{ inputs.judge_provider }}
+      JUDGE_MODEL: ${{ inputs.judge_model }}
+      RATE_LIMIT_SESSION_PER_MINUTE: "60"
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      AZURE_OPENAI_ENDPOINT: ${{ vars.AZURE_OPENAI_ENDPOINT }}
+      AZURE_OPENAI_API_VERSION: ${{ vars.AZURE_OPENAI_API_VERSION }}
+      AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      GCP_PROJECT: ${{ vars.GCP_PROJECT }}
+      GCP_LOCATION: global
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: inputs.provider == 'bedrock' || inputs.judge_provider == 'bedrock'
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
+        with:
+          role-to-assume: ${{ secrets.AWS_EVAL_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - if: inputs.provider == 'vertex' || inputs.judge_provider == 'vertex'
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}  # set up outside this repo
+          service_account: ${{ vars.GCP_EVAL_SERVICE_ACCOUNT }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10.27.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --locked --project agent
+      - run: pnpm --dir cms migrate && pnpm --dir cms import:fixture && pnpm seed && pnpm --dir cms search:index
+      - name: Start CMS and agent
+        run: |
+          pnpm --dir cms dev > /tmp/cms.log 2>&1 &
+          agent/.venv/bin/uvicorn app.main:app --app-dir agent --port 8000 > /tmp/agent.log 2>&1 &
+          for i in $(seq 1 40); do curl -sf http://localhost:3000/api/health && break; sleep 3; done
+          for i in $(seq 1 20); do curl -sf http://localhost:8000/health && break; sleep 2; done
+      - run: pnpm eval:agent
+      - run: pnpm eval:compare
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent-eval-${{ inputs.provider }}-${{ github.run_id }}
+          path: |
+            evals/results/agent-*.json
+            evals/results/comparison.md
+            /tmp/agent.log
