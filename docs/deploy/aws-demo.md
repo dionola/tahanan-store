@@ -49,3 +49,28 @@ Off by default. Request an ACM certificate in us-east-1 (DNS validated), then de
 This adds the alias and A/AAAA records. `publicUrl` must be the same origin: the CMS (CORS, CSRF, cookies) and the agent
 (CORS, from SSM) trust that one origin, and the client must be rebuilt with `VITE_CMS_URL` set to it.
 The `*.cloudfront.net` URL keeps serving the static pages but its API calls are cross-origin, so use the custom domain.
+
+## Payment providers (Stripe and PayMongo test mode)
+The CMS reads payment settings from SSM SecureStrings at runtime (`STRIPE_SSM_PREFIX=/<prefix>/cms`, set by the
+CDK; the role may read only these names). Nothing is stored in the function environment or the template.
+Create any of them, no redeploy needed (a container picks changes up on its next cold start, at most a minute
+for a retry after a miss):
+
+```bash
+P=/dionola/cms   # /<prefix>/cms
+aws ssm put-parameter --type SecureString --name $P/stripe_secret_key   --value sk_test_...    # Stripe test key
+aws ssm put-parameter --type SecureString --name $P/stripe_webhook_secret --value whsec_...    # optional
+aws ssm put-parameter --type SecureString --name $P/paymongo_secret_key --value sk_test_...   # PayMongo test key
+aws ssm put-parameter --type SecureString --name $P/paymongo_webhook_secret --value whsk_...  # optional
+aws ssm put-parameter --type String       --name $P/payments_provider --value auto            # auto|mock|stripe|paymongo
+```
+
+- `auto` offers every provider that has a key, plus the demo GCash mock when no PayMongo key is set.
+  `mock` forces the mock; `stripe` or `paymongo` offers only that provider (plus cash on delivery).
+- Test keys (`sk_test_`) work in demo mode. Live keys are ignored unless `PAYMENTS_MODE=live` and `DEMO_MODE` is off.
+- The return page always verifies the payment with the provider server-side, so webhooks are optional.
+  To add them: Stripe dashboard, webhook endpoint `https://<site>/api/webhooks/stripe` (event
+  `checkout.session.completed`); PayMongo dashboard, webhook `https://<site>/api/webhooks/paymongo`
+  (event `checkout_session.payment.paid`). Paste each signing secret into the matching parameter.
+- Test cards: Stripe `4242 4242 4242 4242`; PayMongo test cards and GCash/Maya sandbox numbers are in its docs.
+- Cancelling a paid order refunds it through the provider; cancelling an unpaid one expires the hosted session.

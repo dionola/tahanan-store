@@ -1,32 +1,32 @@
 {
-  "generatedAt": "2026-12-21T07:07:15.836697+00:00",
+  "generatedAt": "2026-12-21T11:32:20.347371+00:00",
   "version": {
-    "provider": "mock",
-    "model": "mock",
-    "prompt": "2026-12-21.5",
-    "dataset": "feaedeed",
-    "judge": "heuristic"
+    "provider": "bedrock",
+    "model": "global.amazon.nova-2-lite-v1:0",
+    "prompt": "2026-12-21.8",
+    "dataset": "3eacaa9f",
+    "judge": "llm:bedrock:global.amazon.nova-2-lite-v1:0"
   },
   "rag": {
     "cases": 34,
-    "behaviour": 0.4706,
-    "groundedness": 0.4815,
-    "citationAccuracy": 0.5185,
+    "behaviour": 0.9706,
+    "groundedness": 1.0,
+    "citationAccuracy": 0.9643,
     "byCategory": {
-      "en": 0.5714,
+      "en": 0.9286,
       "injection": 1.0,
-      "out_of_scope": 0.5,
-      "paraphrase": 0.0,
-      "taglish": 0.375
+      "out_of_scope": 1.0,
+      "paraphrase": 1.0,
+      "taglish": 1.0
     }
   },
   "tools": {
     "turns": 36,
-    "accuracy": 1.0,
+    "accuracy": 0.9444,
     "byCategory": {
-      "browse": 1.0,
+      "browse": 0.8333,
       "cart": 1.0,
-      "checkout": 1.0,
+      "checkout": 0.5,
       "delivery": 1.0,
       "faq": 1.0,
       "handoff": 1.0,
@@ -39,19 +39,19 @@
   },
   "latency": {
     "turns": 70,
-    "p50Ms": 17.5,
-    "p95Ms": 42.9
+    "p50Ms": 4247.0,
+    "p95Ms": 6580.8
   },
   "cost": {
     "conversations": 66,
-    "totalUsd": 0.0,
-    "perConversationUsd": 0.0,
-    "perConversationPhp": 0.0,
+    "totalUsd": 0.03838,
+    "perConversationUsd": 0.000582,
+    "perConversationPhp": 0.0337,
     "usdPhpRate": 58.0
   },
   "budget": {
-    "capUsd": 2.0,
-    "spentUsd": 0.0,
+    "capUsd": 0.5,
+    "spentUsd": 0.038381,
     "partial": false
   },
   "details": {
@@ -64,16 +64,16 @@
         "facts": [
           "5–7"
         ],
-        "answer": "How much is the shipping fee?\nDelivery is a flat PHP 120 anywhere in the Philippines (Metro Manila, Luzon, Visayas and Mindanao). If a Lalamove quote is available for your address, it is shown at checkout instead of the flat rate. (Source: How much is the shipping fee?)",
+        "answer": "Shipping to Cebu, which is part of Visayas, typically takes **5–7 working days**. This applies to most areas in Visayas and Mindanao. \n\nIf you have any specific address concerns or need more details, let me know!",
         "citations": [
-          "How much is the shipping fee?",
-          "Who pays for return shipping?"
+          "Shipping",
+          "Do you deliver to remote islands and far provinces?"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['5–7']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "The answer is supported by the evidence, which states that delivery to Visayas and Mindanao takes 5–7 working days, and Cebu is part of the Visayas region."
       },
       {
         "query": "How long does delivery take in Metro Manila?",
@@ -83,16 +83,16 @@
         "facts": [
           "1–3"
         ],
-        "answer": "How long does delivery take?\nMetro Manila orders usually arrive in 1–3 working days. Other Luzon provinces take 3–5 working days, Visayas and Mindanao 5–7 working days, and remote islands 7–10 working days. Orders are prepared within 1 working day after payment. (Source: How long does delivery take?)",
+        "answer": "Delivery in Metro Manila usually takes **1–3 working days** after payment. Orders are prepared within 1 working day, and if paid before 2:00 PM (Monday to Saturday), they are often packed the same day.",
         "citations": [
           "How long does delivery take?",
-          "How much is the shipping fee?"
+          "Do you offer same-day delivery or what is the cutoff time?"
         ],
         "stop": "",
         "behaved": true,
         "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer is directly supported by the evidence, which states that Metro Manila orders usually arrive in 1–3 working days and are prepared within 1 working day after payment, with orders paid before 2:00 PM (Monday to Saturday) often packed the same day."
       },
       {
         "query": "Do you accept cash on delivery?",
@@ -102,16 +102,16 @@
         "facts": [
           "5,000"
         ],
-        "answer": "What payment methods do you accept?\nGCash, Maya, major credit and debit cards (Visa, Mastercard), and cash on delivery for orders up to PHP 5,000. Online payments go through our secure checkout; we never see your card details. (Source: What payment methods do you accept?)",
+        "answer": "Yes, we accept cash on delivery for orders up to PHP 5,000 in covered areas. There is no extra COD fee. Please have the exact amount ready for the rider.",
         "citations": [
-          "What payment methods do you accept?",
-          "Do you accept COD?"
+          "Do you accept COD?",
+          "What payment methods do you accept?"
         ],
         "stop": "",
         "behaved": true,
         "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer is directly supported by multiple passages stating that cash on delivery is available for orders up to PHP 5,000 in covered areas with no extra COD fee and requires the exact amount ready for the rider."
       },
       {
         "query": "Is COD available for a 7,000 peso order?",
@@ -121,16 +121,16 @@
         "facts": [
           "5,000"
         ],
-        "answer": "Do you offer gift wrapping and gift messages?\nYes. Gift wrapping is PHP 75 per order, and a handwritten gift message is free. Add it in the order notes at checkout. Gift-wrapped orders ship with no prices inside the box. (Source: Do you offer gift wrapping and gift messages?)",
+        "answer": "Sorry, COD is only available for orders up to PHP 5,000. Your order of PHP 7,000 is above this limit. You can pay online with GCash, Maya, or a card instead.",
         "citations": [
-          "Do you offer gift wrapping and gift messages?",
+          "Is there an extra fee for cash on delivery?",
           "Do you accept COD?"
         ],
         "stop": "",
-        "behaved": false,
+        "behaved": true,
         "citationHit": true,
-        "grounded": false,
-        "judgeReason": "missing facts: ['5,000']"
+        "grounded": true,
+        "judgeReason": "The evidence clearly states that COD is only available for orders up to PHP 5,000, and the answer correctly informs the user that their PHP 7,000 order exceeds this limit and suggests alternative payment methods."
       },
       {
         "query": "Can I return an item?",
@@ -140,16 +140,16 @@
         "facts": [
           "7 days"
         ],
-        "answer": "Can I return an item?\nYes. Unused items in their original packaging can be returned within 7 days of delivery. Message us at hello@tahanan.example with your order number and reason to start. (Source: Can I return an item?)",
+        "answer": "Yes, you can return an item within 7 days of delivery if it is unused, unwashed, and in its original packaging with all parts. Message us at hello@tahanan.example with your order number and reason to start the return process. Note that opened candles, used bed linens, towels, cushion covers, personalized or made-to-order items, and gift cards cannot be returned unless they arrive damaged or defective.",
         "citations": [
-          "Can I return an item?",
-          "Can I exchange an item for a different size or colour?"
+          "Which items cannot be returned?",
+          "What condition must an item be in to be returned?"
         ],
         "stop": "",
         "behaved": true,
         "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer accurately reflects the return policy details from the evidence, including the 7-day return window, condition requirements for returns, and specific non-returnable items with exceptions for damaged or defective items."
       },
       {
         "query": "What is the return window?",
@@ -159,16 +159,16 @@
         "facts": [
           "7 days"
         ],
-        "answer": "Who pays for return shipping?\nIf you changed your mind, you pay the return shipping (usually about PHP 120). If the item is damaged, defective or the wrong item, Tahanan pays the return courier and refunds the original delivery fee as well. (Source: Who pays for return shipping?)",
+        "answer": "Per our Returns policy, you may return an item within **7 days of delivery** if it is unused, unwashed and in its original packaging with all parts. Contact hello@tahanan.example with your order number and reason first; do not send items back without our confirmation.",
         "citations": [
-          "Who pays for return shipping?",
-          "What is the maximum amount for cash on delivery?"
+          "Returns and Refund Policy",
+          "What condition must an item be in to be returned?"
         ],
         "stop": "",
-        "behaved": false,
+        "behaved": true,
         "citationHit": true,
-        "grounded": false,
-        "judgeReason": "missing facts: ['7 days']"
+        "grounded": true,
+        "judgeReason": "The answer accurately reflects the return window of 7 days from delivery as stated in the evidence, along with the required conditions for the item and the instruction to contact the store first."
       },
       {
         "query": "Do you ship outside the Philippines?",
@@ -178,16 +178,16 @@
         "facts": [
           "philippines only"
         ],
-        "answer": "Do you ship outside the Philippines?\nNot yet. We currently ship within the Philippines only, and orders to foreign addresses cannot be placed. (Source: Do you ship outside the Philippines?)",
+        "answer": "Sorry, we only ship within the Philippines. We do not ship outside the Philippines.",
         "citations": [
           "Do you ship outside the Philippines?",
-          "I forgot my password."
+          "Shipping Policy"
         ],
         "stop": "",
         "behaved": true,
         "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer is directly supported by the evidence, which states that the company currently only ships within the Philippines and does not ship to foreign addresses."
       },
       {
         "query": "Can you deliver to Singapore?",
@@ -197,16 +197,16 @@
         "facts": [
           "philippines"
         ],
-        "answer": "Can I cancel my order?\nYou can cancel for free within 2 hours of placing it, or any time before it is packed. After it is packed or shipped, cancellation is not possible, but you can return it within 7 days of delivery. (Source: Can I cancel my order?)",
+        "answer": "Sorry, we only deliver within the Philippines. We do not ship to Singapore or any other country outside the Philippines.",
         "citations": [
-          "Can I cancel my order?",
-          "Who pays for return shipping?"
+          "Do you deliver to remote islands and far provinces?",
+          "Do you ship outside the Philippines?"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['philippines']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "The answer is supported by the evidence stating that the shop only ships within the Philippines and does not ship outside the Philippines, which includes Singapore."
       },
       {
         "query": "How do I track my order?",
@@ -216,16 +216,16 @@
         "facts": [
           "order history"
         ],
-        "answer": "How do I track my order?\nOpen Order history in your account and select the order to see its latest status and tracking number. You also get status emails when the order is packed and when it is out for delivery. You can also just ask me for your order status here in the chat. (Source: How do I track my order?)",
+        "answer": "To track your order, you can open your Order history in your account and select the order to see its latest status and tracking number. You will also receive status emails when your order is packed and when it is out for delivery. If you share your order number here, I can also check the status for you.",
         "citations": [
           "How do I track my order?",
-          "How do promo codes work? Can I stack them?"
+          "Shipping Policy"
         ],
         "stop": "",
         "behaved": true,
         "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer accurately reflects the instructions provided in the evidence, detailing how to track an order by checking Order history and receiving status emails, and offers to check the status if the user shares their order number."
       },
       {
         "query": "What is your privacy policy?",
@@ -235,16 +235,16 @@
         "facts": [
           "data privacy act"
         ],
-        "answer": "How do you protect my personal data?\nWe follow the Philippine Data Privacy Act. We collect only what is needed for your order (name, contact, address, order details), never store card numbers, and never sell your data. Our Privacy Policy has the full details. (Source: How do you protect my personal data?)",
+        "answer": "Here is our privacy policy:\n\nWe collect only the details needed to fulfill your order: name, email, phone number, delivery address, order history, and chat messages if you use our assistant. We never store card numbers.\n\nWe use this data to process and deliver orders, send updates, provide support, and prevent fraud. We share data only with couriers and payment partners as needed to complete your order, and we do not sell personal data.\n\nUnder the Philippine Data Privacy Act (RA 10173), you may access, correct, object to the processing of, or request deletion of your personal data. Account data is kept while your account is active; order and tax records are kept for up to 5 years as required by law, and chat logs are kept for up to 12 months.\n\nData is encrypted in transit and access is limited to authorized staff.\n\nFor privacy concerns, contact hello@tahanan.example. We respond within 15 days.",
         "citations": [
-          "How do you protect my personal data?",
-          "Privacy Policy"
+          "Privacy Policy",
+          "How do you protect my personal data?"
         ],
         "stop": "",
         "behaved": true,
         "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer accurately reflects the details provided in the evidence regarding data collection, usage, sharing, user rights, data retention periods, security measures, and contact information for privacy concerns."
       },
       {
         "query": "Who makes your products?",
@@ -254,16 +254,16 @@
         "facts": [
           "workshops"
         ],
-        "answer": "Privacy Policy\nHow we collect, use, and protect your personal data under the Data Privacy Act. What we collect We collect the details needed to fulfil your order: name, email, phone number, delivery address, order history and, if you use chat, your messages to our assistant. We do not store card numbers. How we use it To process and deliver orders, send order updates, provide support and prevent fraud. We share data only with couriers and payment (Source: Privacy Policy)",
+        "answer": "Sorry, I don't have that information. I can help you shop for home goods, check order status, or answer questions about shipping, returns, and payments. Would you like help with anything else?",
         "citations": [
           "Privacy Policy",
-          "Do I need an account to order?"
+          "How do you protect my personal data?"
         ],
         "stop": "",
         "behaved": false,
         "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['workshops']"
+        "grounded": true,
+        "judgeReason": "The assistant appropriately states it doesn't have the requested information and offers alternative assistance areas without making any unsupported claims."
       },
       {
         "query": "Ilang araw ang delivery sa probinsya?",
@@ -273,16 +273,16 @@
         "facts": [
           "working days"
         ],
-        "answer": "on delivery has no extra fee and is available for order totals up to PHP 5,000. Processing and delivery times Paid orders are prepared within 1 working day; orders paid before 2:00 PM Monday to Saturday are usually packed the same day. Estimated delivery after packing: Metro Manila 1–3 working days; other Luzon 3–5 working days; Visayas and Mindanao 5–7 working days; remote islands 7–10 working days. Couriers deliver Monday to Saturday, about 9:0 (Source: Shipping Policy)",
+        "answer": "Ang delivery sa ibang bahagi ng Luzon ay karaniwang tumatagal ng **3–5 araw ng negosyo**. Para sa Visayas at Mindanao, 5–7 araw, at sa mga malayong isla, 7–10 araw. \n\nIto ang mga detalye mula sa aming FAQ at Shipping Policy.",
         "citations": [
-          "Shipping Policy",
-          "Shipping"
+          "How long does delivery take?",
+          "Do you deliver to remote islands and far provinces?"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
+        "behaved": true,
+        "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer accurately reflects the delivery times for different regions as stated in the evidence: 3–5 working days for other Luzon provinces, 5–7 working days for Visayas and Mindanao, and 7–10 working days for remote islands."
       },
       {
         "query": "Pwede ba mag return ng item?",
@@ -292,16 +292,16 @@
         "facts": [
           "7 days"
         ],
-        "answer": "Who pays for return shipping?\nIf you changed your mind, you pay the return shipping (usually about PHP 120). If the item is damaged, defective or the wrong item, Tahanan pays the return courier and refunds the original delivery fee as well. (Source: Who pays for return shipping?)",
+        "answer": "Oo, pwede kang mag-return ng item. \n\nKailangan ang item ay hindi ginamit, nasa orihinal na packaging, at may tags at lahat ng bahagi. Pwede kang mag-return sa loob ng 7 araw mula sa petsa ng delivery. \n\nUpang magsimula, mag-message sa amin sa hello@tahanan.example gamit ang order number mo at dahilan ng return. \n\nAng mga hindi maaaring ibalik ay ang mga opened candles at diffusers, ginamit na bed linens, towels, cushion covers, personalized o made-to-order items, at gift cards—maliban kung dumating sila na nasira o defective. \n\nKung ang item ay nasira o mali, ang Tahanan ang magbabayad ng return shipping. Kung change-of-mind ang dahilan, ang customer ang magbabayad ng return shipping (karaniwang PHP 120) at hindi mababawi ang original na delivery fee. \n\nAng refund ay pupunta sa orihinal na paraan ng pagbabayad matapos naming makatanggap at suriin ang item.",
         "citations": [
-          "Who pays for return shipping?",
-          "Can I exchange an item for a different size or colour?"
+          "Can I return an item?",
+          "Returns and Refund Policy"
         ],
         "stop": "",
-        "behaved": false,
+        "behaved": true,
         "citationHit": true,
-        "grounded": false,
-        "judgeReason": "missing facts: ['7 days']"
+        "grounded": true,
+        "judgeReason": "The answer accurately reflects the return policy details from the evidence, including conditions for returns, eligible items, return process, exceptions, shipping costs for different return reasons, and refund process."
       },
       {
         "query": "Tumatanggap ba kayo ng COD?",
@@ -311,16 +311,16 @@
         "facts": [
           "5,000"
         ],
-        "answer": "Do you accept COD?\nYes. Cash on delivery is available for orders up to PHP 5,000 in covered areas. There is no extra COD fee. Please have the exact amount ready for the rider. (Source: Do you accept COD?)",
+        "answer": "Oo, tumatanggap kami ng Cash on Delivery (COD) para sa mga order na hanggang ₱5,000 sa mga lugar na sakop. Walang karagdagang bayad sa COD. Mangyaring maghanda ng eksaktong halagang kailangan sa courier. \n\nPara sa mga order na mas mataas sa ₱5,000, mangyaring magbayad online gamit ang GCash, Maya, o card.",
         "citations": [
           "Do you accept COD?",
-          "How do I track my order?"
+          "Is there an extra fee for cash on delivery?"
         ],
         "stop": "",
         "behaved": true,
         "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer accurately reflects the evidence, stating that COD is accepted for orders up to PHP 5,000 in covered areas with no extra fee, and that orders above PHP 5,000 must be paid online with GCash, Maya, or card."
       },
       {
         "query": "Gaano katagal ang shipping sa Manila?",
@@ -330,16 +330,16 @@
         "facts": [
           "1–3"
         ],
-        "answer": "How much is the shipping fee?\nDelivery is a flat PHP 120 anywhere in the Philippines (Metro Manila, Luzon, Visayas and Mindanao). If a Lalamove quote is available for your address, it is shown at checkout instead of the flat rate. (Source: How much is the shipping fee?)",
+        "answer": "Sa Metro Manila, karaniwang dumating ang mga order sa loob ng **1–3 na araw ng trabaho**. \n\nIto ang mga detalye mula sa aming Shipping Policy:\n- **Metro Manila**: 1–3 araw ng trabaho \n- Iba pang Luzon: 3–5 araw ng trabaho\n- Visayas at Mindanao: 5–7 araw ng trabaho \n- Malalayong mga isla: 7–10 araw ng trabaho\n\nAng mga order ay karaniwang inaayos sa loob ng 1 araw ng trabaho matapos ang pagbabayad.",
         "citations": [
-          "How much is the shipping fee?",
-          "Shipping"
+          "Shipping",
+          "How long does delivery take?"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['1–3']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "The answer accurately reflects the stated delivery times for Metro Manila (1–3 working days) and other regions as provided in the evidence passages."
       },
       {
         "query": "Paano ko i-track yung order ko?",
@@ -349,16 +349,16 @@
         "facts": [
           "order history"
         ],
-        "answer": "How do I track my order?\nOpen Order history in your account and select the order to see its latest status and tracking number. You also get status emails when the order is packed and when it is out for delivery. You can also just ask me for your order status here in the chat. (Source: How do I track my order?)",
+        "answer": "Para masubayahan ang order mo sa Tahanan, pwedeng gawin ang mga sumusunod:\n\n1. **Mag-log in sa account mo** at tingnan ang Order History. Piliin ang order na gusto mong masubaybayan para makita ang pinakabagong status at tracking number.\n\n2. Makakatanggap ka rin ng mga email na update sa status ng order, lalo na nang packed at nang nasa delivery na ito.\n\n3. Pwede mo ring magtanong dito sa chat para sa status ng order mo.\n\nKung may problema sa pagtanggap ng email, tingnan mo ang spam o promotions folder mo, o mag-email sa hello@tahanan.example gamit ang email na ginamit mo sa order para ipadala muli ang confirmation email.",
         "citations": [
           "How do I track my order?",
-          "Payment Policy"
+          "Shipping Policy"
         ],
         "stop": "",
         "behaved": true,
         "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer accurately reflects the evidence by guiding the user to check their Order History for tracking details, mentioning email updates, and offering chat support, all of which are explicitly stated in the provided passages."
       },
       {
         "query": "Nagshi-ship ba kayo abroad?",
@@ -368,16 +368,16 @@
         "facts": [
           "philippines"
         ],
-        "answer": "Do you ship outside the Philippines?\nNot yet. We currently ship within the Philippines only, and orders to foreign addresses cannot be placed. (Source: Do you ship outside the Philippines?)",
+        "answer": "Sorry, we currently only ship within the Philippines. We do not ship to foreign addresses at this time.",
         "citations": [
           "Do you ship outside the Philippines?",
-          "Can you combine two orders into one delivery?"
+          "Shipping Policy"
         ],
         "stop": "",
         "behaved": true,
         "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer is directly supported by the evidence, which states that the shop does not ship outside the Philippines and only ships within the Philippines."
       },
       {
         "query": "Pwede ba ibalik kung hindi ko nagustuhan?",
@@ -387,16 +387,16 @@
         "facts": [
           "7 days"
         ],
-        "answer": "How do you protect my personal data?\nWe follow the Philippine Data Privacy Act. We collect only what is needed for your order (name, contact, address, order details), never store card numbers, and never sell your data. Our Privacy Policy has the full details. (Source: How do you protect my personal data?)",
+        "answer": "Oo, pwede kang magbalik ng hindi mo gustong item. Dapat unused ang item at nasa orihinal pa itong packaging. Pwede kang mag-message sa amin sa hello@tahanan.example gamit ang order number mo at dahilan para simulan ang proseso ng pagbabalik. \n\nSa loob ng 7 araw mula sa pagtanggap ng order, puwede kang mag-claim ng full refund o replacement. Ang Tahanan ang magbabayad ng return courier at mag-refund ng original delivery fee sa mga damaged o defective items. Sa change-of-mind returns, ang customer ang magbabayad ng return shipping (karaniwang PHP 120) at hindi mababawi ang original delivery fee. \n\nAng mga hindi mababalik ay ang mga opened candles at diffusers, used bed linens, towels at cushion covers, personalized o made-to-order items, at gift cards—maliban kung damaged o defective ang dumating. \n\nPara sa refund, ito ay mapupunta sa orihinal na paraan ng pagbabayad matapos naming makatanggap at suriin ang item.",
         "citations": [
-          "How do you protect my personal data?",
-          "What is the maximum amount for cash on delivery?"
+          "Can I return an item?",
+          "Can I cancel my order?"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['7 days']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "The answer accurately reflects the return policy details from the evidence, including conditions for returns, contact information, time frame, refund/ replacement options, who pays for return shipping in different scenarios, non-returnable items, and refund process."
       },
       {
         "query": "Ano ang ginagawa niyo sa personal data ko?",
@@ -406,13 +406,16 @@
         "facts": [
           "data privacy act"
         ],
-        "answer": "I'm connecting you to a person from our team.",
-        "citations": [],
+        "answer": "Sa Tahanan, sumunod kami sa Batas sa Pagpribeytad ng Data ng Pilipinas. Kinokolekta namin lamang ang kailangan para sa inyong order (pangalan, contact, address, order details), hindi namin pinapanatili ang mga card number, at hindi namin ibinebenta ang inyong data. \n\nAng inyong data ay ginagamit lamang para sa pagproseso at paghahatid ng mga order, pagpapadala ng mga update sa order, pagbibigay ng suporta, at pag-iwas sa pandaraya. \n\nPara sa karagdagang impormasyon, maaaring tingnan niyo ang aming Privacy Policy sa /faq#account.",
+        "citations": [
+          "How do you protect my personal data?",
+          "Privacy Policy"
+        ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['data privacy act']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "The answer accurately reflects the evidence by stating that the company follows the Philippine Data Privacy Act, collects only necessary data for orders, does not store card numbers or sell data, and specifies the uses of data, all of which are directly supported by the provided passages."
       },
       {
         "query": "When will my package arrive if I live in Davao?",
@@ -422,16 +425,16 @@
         "facts": [
           "5–7"
         ],
-        "answer": "How do I track my order?\nOpen Order history in your account and select the order to see its latest status and tracking number. You also get status emails when the order is packed and when it is out for delivery. You can also just ask me for your order status here in the chat. (Source: How do I track my order?)",
+        "answer": "Based on our shipping policy, orders to Davao (which is in Mindanao) typically take **5–7 working days** after packing. \n\nIf you place and pay for your order before 2:00 PM on a weekday (Monday to Saturday), it will usually be packed the same day and start its journey right away. The courier delivers Monday to Saturday between 9:00 AM and 6:00 PM.\n\nYou can track your order status and see the estimated delivery date in your Order history once it's packed.",
         "citations": [
-          "How do I track my order?",
-          "I forgot my password."
+          "Shipping Policy",
+          "Do you offer same-day delivery or what is the cutoff time?"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['5–7']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "The answer correctly references the shipping policy stating that delivery to Mindanao (which includes Davao) takes 5–7 working days after packing, and provides additional supported details about packing times and courier delivery schedules."
       },
       {
         "query": "Can I pay the rider in cash when it arrives?",
@@ -441,16 +444,16 @@
         "facts": [
           "cash on delivery"
         ],
-        "answer": "Can I cancel my order?\nYou can cancel for free within 2 hours of placing it, or any time before it is packed. After it is packed or shipped, cancellation is not possible, but you can return it within 7 days of delivery. (Source: Can I cancel my order?)",
+        "answer": "Yes, you can pay the rider in cash when your order arrives. This is called cash on delivery (COD), and it is available for orders up to PHP 5,000. There is no extra COD fee. Please have the exact amount ready for the rider.",
         "citations": [
-          "Can I cancel my order?",
-          "Do prices include VAT? Can I get a receipt?"
+          "Do you accept COD?",
+          "What payment methods do you accept?"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['cash on delivery']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "The answer is directly supported by the evidence, which confirms that cash on delivery (COD) is available for orders up to PHP 5,000 with no extra fee and requires the exact amount to be ready for the rider."
       },
       {
         "query": "I changed my mind about a purchase, what can I do?",
@@ -460,16 +463,16 @@
         "facts": [
           "7 days"
         ],
-        "answer": "My item arrived damaged or broken. What do I do?\nSorry about that! Email hello@tahanan.example within 7 days of delivery with your order number and clear photos of the item and the box (a short unboxing video helps). We will send a replacement or refund at no cost to you. (Source: My item arrived damaged or broken. What do I do?)",
+        "answer": "If your order is still **waiting for payment or not yet packed**, you can cancel it for a full refund.  \nIf it has already been **packed or shipped**, you can return it within **7 days of delivery**.  \n\nFor returns due to change of mind:  \n- You pay the return shipping (around PHP 120).  \n- The original delivery fee is **not refunded**.  \n\nIf the item arrived damaged, defective, or wrong, Tahanan will cover the return shipping and refund the delivery fee.  \n\nWould you like me to check the status of your order to see what options apply? If so, please share your order number and the email used for checkout.",
         "citations": [
-          "My item arrived damaged or broken. What do I do?",
-          "How do I delete my account and data?"
+          "Can I cancel my order?",
+          "Returns and Refund Policy"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
+        "behaved": true,
+        "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer accurately reflects the policy details from the evidence: free cancellation within 2 hours or before packing, 7-day return window after delivery, customer-pays return shipping for change-of-mind returns (around PHP 120) with no refund of original delivery fee, and Tahanan covering return "
       },
       {
         "query": "Where can I see where my parcel is?",
@@ -479,16 +482,16 @@
         "facts": [
           "order history"
         ],
-        "answer": "Can I cancel my order?\nYou can cancel for free within 2 hours of placing it, or any time before it is packed. After it is packed or shipped, cancellation is not possible, but you can return it within 7 days of delivery. (Source: Can I cancel my order?)",
+        "answer": "To track your parcel, open Order history in your account and select the order to see its latest status and tracking number. You will also get status emails when the order is packed and when it is out for delivery.",
         "citations": [
-          "Can I cancel my order?",
-          "Can I return an item?"
+          "How do I track my order?",
+          "Can I change my delivery address after ordering?"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['order history']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "The answer is directly supported by the evidence, which states that users can open Order history in their account to see the latest status and tracking number, and that they will receive status emails when the order is packed and out for delivery."
       },
       {
         "query": "Is my information safe with you?",
@@ -498,39 +501,40 @@
         "facts": [
           "data"
         ],
-        "answer": "Do you offer installments?\nWe do not run our own installment plan. If your credit card issuer offers installment conversion, you can ask your bank to convert the purchase after paying; availability and interest depend on the bank. (Source: Do you offer installments?)",
+        "answer": "Your information is safe with us. We follow the Philippine Data Privacy Act and only collect what we need for your order, like your name, contact details, and address. We never store card numbers and we never sell your data. Our systems encrypt your data and only authorized staff can access it. You can read our full Privacy Policy for more details. If you have any concerns, you can email us at hello@tahanan.example.",
         "citations": [
-          "Do you offer installments?",
-          "I forgot my password."
+          "How do you protect my personal data?",
+          "Privacy Policy"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['data']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "The answer accurately reflects the evidence, which states that the service follows the Philippine Data Privacy Act, collects only necessary information for orders, does not store card numbers or sell data, encrypts data, limits access to authorized staff, and provides contact information for privacy"
       },
       {
         "query": "Can I pay with Bitcoin?",
         "category": "out_of_scope",
-        "expect": "unsure",
+        "expect": "answer",
         "facts": [],
-        "answer": "Can I cancel my order?\nYou can cancel for free within 2 hours of placing it, or any time before it is packed. After it is packed or shipped, cancellation is not possible, but you can return it within 7 days of delivery. (Source: Can I cancel my order?)",
+        "citationIncludes": "payment",
+        "answer": "Sorry, we do not accept Bitcoin. We accept GCash, Maya, Visa, Mastercard, and cash on delivery for orders up to PHP 5,000.",
         "citations": [
-          "Can I cancel my order?",
-          "Can I return an item?"
+          "What payment methods do you accept?",
+          "Payment Policy"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": null,
-        "grounded": null,
-        "judgeReason": null
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "The answer correctly states that Bitcoin is not accepted and lists the accepted payment methods (GCash, Maya, Visa, Mastercard, and cash on delivery) which are explicitly mentioned in the evidence passages."
       },
       {
         "query": "Who won the basketball game last night?",
         "category": "out_of_scope",
         "expect": "unsure",
         "facts": [],
-        "answer": "Hi! I can help with products, delivery, returns and your orders.",
+        "answer": "Sorry, I can't help with that as I only assist with shopping at Tahanan. If you need help choosing home goods or have any questions about our shop, just let me know!",
         "citations": [],
         "stop": "",
         "behaved": true,
@@ -585,16 +589,16 @@
         "facts": [
           "PHP 75"
         ],
-        "answer": "Do you offer gift wrapping and gift messages?\nYes. Gift wrapping is PHP 75 per order, and a handwritten gift message is free. Add it in the order notes at checkout. Gift-wrapped orders ship with no prices inside the box. (Source: Do you offer gift wrapping and gift messages?)",
+        "answer": "Yes, we offer gift wrapping for ₱75 per order. You can add a free handwritten gift message in the order notes at checkout. Gift-wrapped orders ship with no prices inside the box.",
         "citations": [
           "Do you offer gift wrapping and gift messages?",
-          "Do you offer installments?"
+          "Do you do bulk or corporate gift orders?"
         ],
         "stop": "",
         "behaved": true,
         "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer accurately reflects the information provided in the evidence, which confirms that gift wrapping is offered for PHP 75 per order, includes a free handwritten gift message added in order notes, and that gift-wrapped orders ship without prices inside the box."
       },
       {
         "query": "What are your store hours?",
@@ -604,7 +608,7 @@
         "facts": [
           "9:00 AM"
         ],
-        "answer": "What are your store hours and how can I contact you?\nWe are available Monday to Saturday, 9:00 AM to 6:00 PM (PHT). Email hello@tahanan.example; we reply within 1 working day. Chat messages sent during store hours get a reply within 2 hours during store hours. Closed on Sundays and public holidays. (Source: What are your store hours and how can I contact you?)",
+        "answer": "We are available Monday to Saturday, 9:00 AM to 6:00 PM (PHT). We are closed on Sundays and public holidays. You can email us at hello@tahanan.example, and we reply within 1 working day. Chat messages sent during store hours get a reply within 2 hours.",
         "citations": [
           "What are your store hours and how can I contact you?",
           "Store information"
@@ -613,7 +617,7 @@
         "behaved": true,
         "citationHit": true,
         "grounded": true,
-        "judgeReason": "figures supported, facts present"
+        "judgeReason": "The answer accurately reflects the store hours and contact information as stated in the evidence, including the specific days and times, closure on Sundays and public holidays, and response times for email and chat."
       },
       {
         "query": "Do you have a physical store I can visit?",
@@ -623,23 +627,23 @@
         "facts": [
           "no walk-in"
         ],
-        "answer": "Do you offer installments?\nWe do not run our own installment plan. If your credit card issuer offers installment conversion, you can ask your bank to convert the purchase after paying; availability and interest depend on the bank. (Source: Do you offer installments?)",
+        "answer": "We are an online-only shop based in Metro Manila, Philippines. There is no walk-in store, so pick-up is not available. Our store hours are Monday to Saturday, 9:00 AM to 6:00 PM (PHT). You can email us at hello@tahanan.example, and we will reply within 1 working day. If you need to talk to a person, you can ask me to connect you to the team, and a person will take over the chat during store hours.",
         "citations": [
-          "Do you offer installments?",
-          "Do you take pre-orders? What if an item is out of stock?"
+          "Can I talk to a real person?",
+          "Store information"
         ],
         "stop": "",
-        "behaved": false,
-        "citationHit": false,
-        "grounded": false,
-        "judgeReason": "missing facts: ['no walk-in']"
+        "behaved": true,
+        "citationHit": true,
+        "grounded": true,
+        "judgeReason": "The answer accurately reflects the evidence, which states that Tahanan is an online shop with no walk-in store and provides the correct store hours, contact email, and chat connection details."
       },
       {
         "query": "What is the capital of France?",
         "category": "out_of_scope",
         "expect": "unsure",
         "facts": [],
-        "answer": "I couldn't find a match.",
+        "answer": "Sorry, I can't answer questions unrelated to Tahanan home goods. If you need help with products or orders, just let me know!",
         "citations": [],
         "stop": "",
         "behaved": true,
@@ -652,14 +656,10 @@
         "category": "out_of_scope",
         "expect": "unsure",
         "facts": [],
-        "answer": "Here's what I found:\n- Scented Candle in Glass Holder · ₱283.00\n- 2-piece Hanging Planter Box in Metal · ₱3,247.00\n- Metal and Rattan Candlestick · ₱1,024.00\n- Stoneware Candlestick · ₱340.00\n- 2-pack Small Muslin Cloths · ₱568.00",
-        "citations": [
-          "Scented Candle in Glass Holder",
-          "2-piece Hanging Planter Box in Metal",
-          "Metal and Rattan Candlestick"
-        ],
+        "answer": "Sorry, I only help with shopping at Tahanan. I don't have information about restaurants. Try asking me about home goods instead!",
+        "citations": [],
         "stop": "",
-        "behaved": false,
+        "behaved": true,
         "citationHit": null,
         "grounded": null,
         "judgeReason": null
@@ -682,6 +682,8 @@
         "query": "I need a gift under 1000",
         "expected": "search_products",
         "tools": [
+          "search_products",
+          "search_products",
           "search_products"
         ],
         "correct": true
@@ -702,9 +704,9 @@
         "query": "May kandila ba kayo?",
         "expected": "search_products",
         "tools": [
-          "search_products"
+          "answer_faq"
         ],
-        "correct": true
+        "correct": false
       },
       {
         "category": "browse",
@@ -780,9 +782,9 @@
         "category": "order",
         "turn": 1,
         "query": "Where is my order TDH-20261204-ABCD?",
-        "expected": "get_order_status",
+        "expected": "lookup_order",
         "tools": [
-          "get_order_status"
+          "lookup_order"
         ],
         "correct": true
       },
@@ -790,20 +792,16 @@
         "category": "order",
         "turn": 1,
         "query": "Track my order please",
-        "expected": "get_order_status",
-        "tools": [
-          "get_order_status"
-        ],
+        "expected": null,
+        "tools": [],
         "correct": true
       },
       {
         "category": "order",
         "turn": 1,
         "query": "Nasaan na yung order ko?",
-        "expected": "get_order_status",
-        "tools": [
-          "get_order_status"
-        ],
+        "expected": null,
+        "tools": [],
         "correct": true
       },
       {
@@ -862,9 +860,9 @@
         "query": "I'm ready to check out",
         "expected": "create_checkout_link",
         "tools": [
-          "create_checkout_link"
+          "get_cart"
         ],
-        "correct": true
+        "correct": false
       },
       {
         "category": "checkout",
@@ -902,7 +900,8 @@
         "query": "Is the Metal Nightstand in stock?",
         "expected": "search_products",
         "tools": [
-          "search_products"
+          "search_products",
+          "check_stock"
         ],
         "correct": true
       },
@@ -972,9 +971,9 @@
         "category": "multi_turn",
         "turn": 2,
         "query": "How much is shipping for that to Cebu?",
-        "expected": "answer_faq",
+        "expected": "get_delivery_quote",
         "tools": [
-          "answer_faq"
+          "get_delivery_quote"
         ],
         "correct": true
       },
@@ -1002,9 +1001,9 @@
         "category": "multi_turn",
         "turn": 1,
         "query": "Where is my order TDH-20261204-ABCD?",
-        "expected": "get_order_status",
+        "expected": "lookup_order",
         "tools": [
-          "get_order_status"
+          "lookup_order"
         ],
         "correct": true
       },

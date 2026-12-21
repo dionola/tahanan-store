@@ -7,9 +7,23 @@ storefront, a Payload CMS commerce backend, and a LangGraph shopping assistant t
 catalog, answer policy questions from a knowledge base and manage orders. It runs locally with no
 cloud account (deterministic mock model, local Postgres) and deploys to AWS serverless with CDK.
 
-> **Status.** The code is tested and a demo has been deployed to AWS (CloudFront, Lambda, Aurora,
-> S3 Vectors, Bedrock) with mock payments. Real payment, Meta channel and Google sign-in
-> credentials have never been exercised. See [Limitations](#limitations).
+## Live demo
+
+**https://ecommerce.dionola.com** (also served at https://d2khcqbozqwq7.cloudfront.net, static pages only).
+Try the shopping assistant (bottom right), search in English, Tagalog or Taglish ("kandila", "tuwalya pang ligo"),
+and check out as a guest. Online payment runs in **test mode**: the demo offers a GCash mock, and card or GCash
+through Stripe and PayMongo sandboxes once their test keys are set (Stripe test card `4242 4242 4242 4242`).
+No real money moves. Demo video: [docs/assets/assistant.mp4](docs/assets/assistant.mp4) (30 seconds).
+
+| | |
+|---|---|
+| ![Home](docs/assets/home.jpg) | ![Catalog](docs/assets/catalog.jpg) |
+| ![Product](docs/assets/product.jpg) | ![Assistant](docs/assets/chat.jpg) |
+| ![Admin](docs/assets/admin.jpg) | |
+
+> **Status.** The code is tested and deployed to AWS (CloudFront, Lambda, Aurora, S3 Vectors, Bedrock).
+> Stripe and PayMongo test mode are implemented and verified against fakes; live PayMongo settlement and
+> the Meta channels are not done. See [TODO.md](TODO.md) and [Limitations](#limitations).
 
 ## Architecture
 
@@ -34,7 +48,7 @@ cloud account (deterministic mock model, local Postgres) and deploys to AWS serv
 | Directory | What |
 |---|---|
 | `client/` | React 19 + Vite storefront, chat widget with product and order cards |
-| `cms/` | Payload CMS 3 on Next.js: collections, checkout, payments (mock + PayMongo), search, agent API |
+| `cms/` | Payload CMS 3 on Next.js: collections, checkout, payments (Stripe, PayMongo, mock), search, agent API |
 | `agent/` | FastAPI + LangGraph assistant: tools, safety layer, evals |
 | `deploy/aws/` | AWS CDK app (Budget, Data, Agent, Web stacks) and runbook |
 | `e2e/` | Playwright tests, including axe accessibility checks |
@@ -43,7 +57,7 @@ cloud account (deterministic mock model, local Postgres) and deploys to AWS serv
 
 ## Features
 
-- **Storefront:** catalog with filters and Taglish-tolerant search, product pages, reviews, wishlist, cart, guest and signed-in checkout (COD and a mock online payment), order tracking, FAQ, shipping and returns pages.
+- **Storefront:** catalog with filters and Taglish-tolerant search, product pages, reviews, wishlist, cart, guest and signed-in checkout (cash on delivery, Stripe or PayMongo test mode, demo mock), order tracking, FAQ, shipping and returns pages.
 - **Search:** hybrid full-text + trigram + vector search. Vector store is pgvector locally or Amazon S3 Vectors in AWS; embeddings are a local hash model (tests) or Cohere Embed Multilingual v3 on Bedrock.
 - **Assistant:** a model-driven tool-calling agent. Products are shown as image cards with price, stock and links; order lookups render as order cards.
 - **Order self-service:** look up an order, cancel it, change the shipping address or re-order. Changes are two-step: the tool returns a preview and the CMS applies it only after an explicit confirmation from the shopper's own session.
@@ -72,6 +86,16 @@ The agent defaults to `LLM_PROVIDER=mock`, a deterministic stand-in used by test
 providers are configured with `LLM_PROVIDER`/`LLM_MODEL` (see `agent/.env.example`).
 Mock sign-in and mock payments are available locally only (`ALLOW_MOCK_AUTH`, `ALLOW_MOCK_PAYMENTS`).
 
+## Payments
+
+`PAYMENTS_PROVIDER` (`auto` | `mock` | `stripe` | `paymongo`) and the keys decide what checkout offers. Stripe and
+PayMongo use their hosted checkout pages: the order is created, the shopper is redirected, and on return the
+server asks the provider whether the session is paid (webhooks, signature-verified, are a second path, not a
+requirement). Cancelling a paid order refunds it through the provider; an unpaid one expires the session.
+Test keys work everywhere; live keys are refused in demo mode. Keys live in SSM SecureStrings
+([setup](docs/deploy/aws-demo.md#payment-providers-stripe-and-paymongo-test-mode)), never in the repo or the
+function environment. Locally, set `STRIPE_SECRET_KEY` / `PAYMONGO_SECRET_KEY` in `cms/.env`.
+
 ## Tests and quality gates
 
 ```bash
@@ -79,6 +103,7 @@ pnpm lint && pnpm typecheck && pnpm test      # client, cms, deploy/aws
 cd agent && uv run ruff check app tests && uv run ruff format --check app tests \
   && uv run mypy --config-file mypy.ini app && uv run pytest --cov=app --cov-fail-under=90
 pnpm test:e2e                                  # Playwright (needs the stack running, see docs/setup.md)
+pnpm smoke                                     # black-box checks against the live demo (SMOKE_URL to override)
 ```
 
 Every gate, its command and its latest result: [docs/QUALITY.md](docs/QUALITY.md). CI
@@ -98,15 +123,15 @@ sets them only when you deploy with `-c demoMode=true`. Never use that flag for 
 
 ## Limitations
 
-- No real payment provider, Google sign-in, Turnstile or Meta app has been connected; those paths are tested against mocks or signed fixtures.
+- Stripe and PayMongo are tested with fakes, not yet against their real sandboxes (no test keys were available); live PayMongo needs business activation. Google sign-in, Turnstile and a Meta app have never been connected.
 - The catalog is a recovered fixture of H&M-sourced products whose images are proxied from the source CDN; a real shop would host its own images.
 - The demo database is internet-reachable (TLS-only, no NAT or proxy, to stay near zero cost). CMS secrets are Lambda environment variables. There is no WAF, CloudFront logging or CloudFront response-headers policy in the stack.
 - Lambda function URLs are public by design (the browser streams chat directly); abuse protection is in the application layer.
-- Real-model eval floors are not established; committed eval numbers use the mock model and hash embeddings. Some e2e chat assertions match the mock model's wording.
+- Real-model results (Nova 2 Lite, Cohere, S3 Vectors) are in [docs/QUALITY.md](docs/QUALITY.md): Taglish search recall 0.88, paraphrase only 0.38. CI evals still use the mock model. The judge is the same model, so groundedness is lenient.
 - No manual screen-reader pass has been done; automated axe checks only.
 - Alternative cloud targets (Azure, GCP, Vercel) were explored and removed; some provider adapters for them remain in the code, unused by the AWS deploy.
 
 ## Documentation
 
 [Setup](docs/setup.md) | [Architecture](docs/architecture.md) | [Decisions](docs/DECISIONS.md) | [ADRs](docs/adr/) |
-[Quality report](docs/QUALITY.md) | [Evals](evals/README.md) | [Security policy](SECURITY.md) | [Channels verification](docs/channels/verified.md)
+[TODO](TODO.md) | [Quality report](docs/QUALITY.md) | [Evals](evals/README.md) | [Security policy](SECURITY.md) | [Channels verification](docs/channels/verified.md)

@@ -5,19 +5,16 @@ Known gaps, in rough priority order. Anything not listed here is either done or 
 
 ## Payments
 
-- [ ] **PayMongo live payments.** The provider code exists (`cms/src/commerce/payments.ts`,
-  signed webhook in `paymentWebhook.ts`) and runs in test mode with free, instant test keys.
-  Live settlement needs PayMongo to verify the business and activate the account; that is a
-  business process, not a code change. Until then **Stripe (test mode) is the working online
-  payment path** and the demo also offers a mock GCash option. PayMongo refunds are not
-  automated (the provider needs the payment id; refunds go through its dashboard).
-- [ ] Stripe live mode. Only a configuration change plus a live key; the code refuses `sk_live_`
-  keys in demo mode on purpose. Add a Stripe webhook endpoint
-  (`/api/webhooks/stripe`) and store `stripe_webhook_secret` in SSM before going live.
+- [ ] **PayMongo live settlement.** Test mode (sandbox GCash, Maya and card with free instant test
+  keys) is implemented and unit-tested against PayMongo's API shape. Taking real money needs PayMongo
+  to verify the business and activate the account; that is a business process, not a code change.
+  Live PayMongo refunds are issued through the same API (`/v1/refunds`) once activated.
+- [ ] Paste Stripe and PayMongo **test** keys into SSM (see docs/deploy/aws-demo.md, "Payment
+  providers") and run `E2E_STRIPE=1 pnpm exec playwright test -c playwright.live.config.ts stripe-checkout`
+  once. Until then both providers are verified with fakes only, not against the real sandboxes.
 - [ ] Partial refunds (only full refunds are supported today).
-- [ ] Guard against a double stock decrement when the Stripe webhook and the return-page
-  verification mark the same order paid at the same instant (both check the status first, but
-  there is no row lock).
+- [ ] Guard against a double stock decrement when a webhook and the return-page verification mark
+  the same order paid at the same instant (both check the status first, but there is no row lock).
 
 ## Channels
 

@@ -2,7 +2,7 @@
 
 Env: AGENT_URL, CMS_URL, AGENT_SERVICE_TOKEN, JUDGE_PROVIDER/JUDGE_MODEL (default: offline
 heuristic judge), EVAL_BUDGET_USD (default 2.0), EVAL_USD_PHP (default 58.0), EVAL_GATE=1 to
-enforce evals/agent/floors.json.
+enforce evals/agent/floors.json (or EVAL_FLOORS_FILE, e.g. floors-real.json).
 """
 
 import asyncio
@@ -196,7 +196,8 @@ def print_summary(summary: dict[str, Any], path: Path) -> None:
 def gate(summary: dict[str, Any]) -> list[str]:
     if os.environ.get("EVAL_GATE") != "1":
         return []
-    floors: dict[str, float] = json.loads((EVALS / "agent" / "floors.json").read_text())
+    name = os.environ.get("EVAL_FLOORS_FILE", "floors.json")
+    floors: dict[str, float] = json.loads((EVALS / "agent" / name).read_text())
     return check_floors(summary, floors)
 
 
