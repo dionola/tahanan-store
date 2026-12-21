@@ -1,0 +1,155 @@
+{
+  "description": "Knowledge-base retrieval questions; expectedFaqSlug refers to cms/src/seed/knowledge.ts FAQS[].slug",
+  "cases": [
+    {
+      "id": "kb-01",
+      "question": "How long does delivery take to Quezon City?",
+      "language": "en",
+      "expectedFaqSlug": "delivery-time"
+    },
+    {
+      "id": "kb-02",
+      "question": "Magkano ang shipping fee?",
+      "language": "tl",
+      "expectedFaqSlug": "shipping-fee"
+    },
+    {
+      "id": "kb-03",
+      "question": "is there free shipping if i spend 3000",
+      "language": "en",
+      "expectedFaqSlug": "free-shipping"
+    },
+    {
+      "id": "kb-04",
+      "question": "Hanggang magkano ang pwede sa COD?",
+      "language": "tl",
+      "expectedFaqSlug": "cod-limit"
+    },
+    {
+      "id": "kb-05",
+      "question": "pwede ba COD? may extra charge ba?",
+      "language": "taglish",
+      "expectedFaqSlug": "cod-fee"
+    },
+    {
+      "id": "kb-06",
+      "question": "Do you deliver to Palawan and other far islands?",
+      "language": "en",
+      "expectedFaqSlug": "remote-islands"
+    },
+    {
+      "id": "kb-07",
+      "question": "Nagsi-ship ba kayo abroad, like to Dubai?",
+      "language": "taglish",
+      "expectedFaqSlug": "international-shipping"
+    },
+    {
+      "id": "kb-08",
+      "question": "Anong courier gamit niyo?",
+      "language": "tl",
+      "expectedFaqSlug": "couriers"
+    },
+    {
+      "id": "kb-09",
+      "question": "do you delvier on sundays",
+      "language": "en",
+      "expectedFaqSlug": "delivery-window"
+    },
+    {
+      "id": "kb-10",
+      "question": "Wala ako sa bahay nung dumating yung rider, ano na mangyayari?",
+      "language": "tl",
+      "expectedFaqSlug": "failed-delivery"
+    },
+    {
+      "id": "kb-11",
+      "question": "How do I return something I bought last week?",
+      "language": "en",
+      "expectedFaqSlug": "return-window"
+    },
+    {
+      "id": "kb-12",
+      "question": "Who pays for return shipping kung nagbago isip ko?",
+      "language": "taglish",
+      "expectedFaqSlug": "return-shipping-cost"
+    },
+    {
+      "id": "kb-13",
+      "question": "Basag yung vase pagdating, ano gagawin ko?",
+      "language": "tl",
+      "expectedFaqSlug": "damaged-item"
+    },
+    {
+      "id": "kb-14",
+      "question": "Can I return an opened candle?",
+      "language": "en",
+      "expectedFaqSlug": "non-returnable"
+    },
+    {
+      "id": "kb-15",
+      "question": "Gaano katagal bago ma-refund sa GCash?",
+      "language": "tl",
+      "expectedFaqSlug": "refund-time"
+    },
+    {
+      "id": "kb-16",
+      "question": "whats ur refund timeline for credit card",
+      "language": "en",
+      "expectedFaqSlug": "refund-time"
+    },
+    {
+      "id": "kb-17",
+      "question": "Pwede ba palitan ng ibang kulay yung lampshade?",
+      "language": "taglish",
+      "expectedFaqSlug": "exchange"
+    },
+    {
+      "id": "kb-18",
+      "question": "I got charged twice for my order",
+      "language": "en",
+      "expectedFaqSlug": "double-charge"
+    },
+    {
+      "id": "kb-19",
+      "question": "Pwede ba mag-installment sa card?",
+      "language": "taglish",
+      "expectedFaqSlug": "installments"
+    },
+    {
+      "id": "kb-20",
+      "question": "Can I use two promo codes together?",
+      "language": "en",
+      "expectedFaqSlug": "promo-codes"
+    },
+    {
+      "id": "kb-21",
+      "question": "Pwede pa ba baguhin ang address ko after ko mag-order?",
+      "language": "taglish",
+      "expectedFaqSlug": "change-address"
+    },
+    {
+      "id": "kb-22",
+      "question": "how do i cancle my order",
+      "language": "en",
+      "expectedFaqSlug": "cancel-order"
+    },
+    {
+      "id": "kb-23",
+      "question": "What bulb does the table lamp use? how many watts?",
+      "language": "en",
+      "expectedFaqSlug": "lamp-bulbs"
+    },
+    {
+      "id": "kb-24",
+      "question": "Magkano ang gift wrap?",
+      "language": "tl",
+      "expectedFaqSlug": "gift-wrap"
+    },
+    {
+      "id": "kb-25",
+      "question": "Paano ko idi-delete ang account ko at data ko?",
+      "language": "taglish",
+      "expectedFaqSlug": "delete-account"
+    }
+  ]
+}
