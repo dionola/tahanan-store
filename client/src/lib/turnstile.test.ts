@@ -7,6 +7,13 @@ afterEach(() => {
   document.head.innerHTML = ''
 })
 
+/** The rejection as text. `rejects.toThrow` has twice compared against '' on CI only. */
+const failure = (promise: Promise<unknown>) =>
+  promise.then(
+    () => 'did not reject',
+    (error: unknown) => String(error),
+  )
+
 describe('getTurnstileToken', () => {
   it('returns nothing when no site key is configured', async () => {
     expect(await getTurnstileToken(undefined)).toBeUndefined()
@@ -35,7 +42,7 @@ describe('getTurnstileToken', () => {
       },
       remove: vi.fn(),
     }
-    await expect(getTurnstileToken('site')).rejects.toThrow(/Human check failed/)
+    expect(await failure(getTurnstileToken('site'))).toMatch(/Human check failed/)
   })
 
   it('loads the script when needed and fails if it does not load', async () => {
@@ -43,10 +50,10 @@ describe('getTurnstileToken', () => {
     const script = document.head.querySelector('script') as HTMLScriptElement
     expect(script.src).toContain('challenges.cloudflare.com/turnstile')
     script.onerror?.(new Event('error'))
-    await expect(pending).rejects.toThrow(/Could not load/)
+    expect(await failure(pending)).toMatch(/Could not load/)
 
     const loaded = getTurnstileToken('site')
     ;(document.head.querySelectorAll('script')[1] as HTMLScriptElement).onload?.(new Event('load'))
-    await expect(loaded).rejects.toThrow(/Could not load/)
+    expect(await failure(loaded)).toMatch(/Could not load/)
   })
 })
