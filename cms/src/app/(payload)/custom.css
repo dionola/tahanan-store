@@ -1,0 +1,16 @@
+:root {
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #f6f6f3;
+  --theme-elevation-100: #ecece7;
+  --theme-elevation-150: #deded7;
+  --theme-elevation-200: #c9c9c0;
+  --theme-elevation-400: #77776d;
+  --theme-elevation-800: #1c1c18;
+  --theme-elevation-1000: #000000;
+  --theme-success-500: #157f4a;
+  --theme-warning-500: #a35a00;
+  --theme-error-500: #b3261e;
+  --style-radius-s: 0;
+  --style-radius-m: 0;
+  --style-radius-l: 0;
+}
