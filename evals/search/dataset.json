@@ -1,0 +1,505 @@
+[
+  {
+    "query": "2-pack candles",
+    "expectedTitle": "2-pack candles",
+    "category": "core"
+  },
+  {
+    "query": "candles",
+    "expectedTitle": "candle",
+    "category": "core"
+  },
+  {
+    "query": "scented candle",
+    "expectedTitle": "scented candle",
+    "category": "core"
+  },
+  {
+    "query": "kandila",
+    "expectedTitle": "candle",
+    "category": "core"
+  },
+  {
+    "query": "candl",
+    "expectedTitle": "candle",
+    "category": "core"
+  },
+  {
+    "query": "stoneware mug",
+    "expectedTitle": "stoneware mug",
+    "category": "core"
+  },
+  {
+    "query": "mug",
+    "expectedTitle": "mug",
+    "category": "core"
+  },
+  {
+    "query": "baso",
+    "expectedTitle": [
+      "cup",
+      "mug"
+    ],
+    "category": "core"
+  },
+  {
+    "query": "pang kape",
+    "expectedTitle": [
+      "mug",
+      "cup"
+    ],
+    "category": "core"
+  },
+  {
+    "query": "mugg",
+    "expectedTitle": "mug",
+    "category": "core"
+  },
+  {
+    "query": "porcelain cup",
+    "expectedTitle": "porcelain cup",
+    "category": "core"
+  },
+  {
+    "query": "espresso cup and saucer",
+    "expectedTitle": "espresso cup",
+    "category": "core"
+  },
+  {
+    "query": "plates",
+    "expectedTitle": "plate",
+    "category": "core"
+  },
+  {
+    "query": "plato",
+    "expectedTitle": "plate",
+    "category": "core"
+  },
+  {
+    "query": "vases",
+    "expectedTitle": "vase",
+    "category": "core"
+  },
+  {
+    "query": "plorera",
+    "expectedTitle": "vase",
+    "category": "core"
+  },
+  {
+    "query": "vace",
+    "expectedTitle": "vase",
+    "category": "core"
+  },
+  {
+    "query": "glass mini vases",
+    "expectedTitle": "glass mini vase",
+    "category": "core"
+  },
+  {
+    "query": "table lamp",
+    "expectedTitle": "table lamp",
+    "category": "core"
+  },
+  {
+    "query": "lamp",
+    "expectedTitle": "table lamp",
+    "category": "core"
+  },
+  {
+    "query": "ilaw",
+    "expectedTitle": "table lamp",
+    "category": "core"
+  },
+  {
+    "query": "lmap",
+    "expectedTitle": "table lamp",
+    "category": "core"
+  },
+  {
+    "query": "floor lamp",
+    "expectedTitle": "floor lamp",
+    "category": "core"
+  },
+  {
+    "query": "blankets",
+    "expectedTitle": "blanket",
+    "category": "core"
+  },
+  {
+    "query": "kumot",
+    "expectedTitle": [
+      "blanket",
+      "throw"
+    ],
+    "category": "core"
+  },
+  {
+    "query": "blankett",
+    "expectedTitle": "blanket",
+    "category": "core"
+  },
+  {
+    "query": "rib knit throw",
+    "expectedTitle": "rib-knit throw",
+    "category": "core"
+  },
+  {
+    "query": "patterned throw",
+    "expectedTitle": "patterned throw",
+    "category": "core"
+  },
+  {
+    "query": "muslin comfort blanket",
+    "expectedTitle": "muslin comfort blanket",
+    "category": "core"
+  },
+  {
+    "query": "duvet cover set",
+    "expectedTitle": "duvet cover",
+    "category": "core"
+  },
+  {
+    "query": "kobre kama",
+    "expectedTitle": "duvet cover",
+    "category": "core"
+  },
+  {
+    "query": "duvet covr",
+    "expectedTitle": "duvet cover",
+    "category": "core"
+  },
+  {
+    "query": "linen duvet cover",
+    "expectedTitle": "linen",
+    "category": "core"
+  },
+  {
+    "query": "twin duvet cover",
+    "expectedTitle": "twin duvet cover",
+    "category": "core"
+  },
+  {
+    "query": "pillowcases",
+    "expectedTitle": "pillowcase",
+    "category": "core"
+  },
+  {
+    "query": "punda",
+    "expectedTitle": "pillowcase",
+    "category": "core"
+  },
+  {
+    "query": "pillowcas",
+    "expectedTitle": "pillowcase",
+    "category": "core"
+  },
+  {
+    "query": "pillow covers",
+    "expectedTitle": "cushion cover",
+    "category": "core"
+  },
+  {
+    "query": "cushion cover",
+    "expectedTitle": "cushion cover",
+    "category": "core"
+  },
+  {
+    "query": "hand towels",
+    "expectedTitle": "hand towel",
+    "category": "core"
+  },
+  {
+    "query": "twalya",
+    "expectedTitle": "towel",
+    "category": "core"
+  },
+  {
+    "query": "towell",
+    "expectedTitle": "towel",
+    "category": "core"
+  },
+  {
+    "query": "bath towel",
+    "expectedTitle": "bath towel",
+    "category": "core"
+  },
+  {
+    "query": "bath mat",
+    "expectedTitle": "bath mat",
+    "category": "core"
+  },
+  {
+    "query": "tablecloth",
+    "expectedTitle": "tablecloth",
+    "category": "core"
+  },
+  {
+    "query": "mantel",
+    "expectedTitle": "tablecloth",
+    "category": "core"
+  },
+  {
+    "query": "storage basket",
+    "expectedTitle": "storage basket",
+    "category": "core"
+  },
+  {
+    "query": "baskets",
+    "expectedTitle": "basket",
+    "category": "core"
+  },
+  {
+    "query": "bayong",
+    "expectedTitle": "basket",
+    "category": "core"
+  },
+  {
+    "query": "paper napkins",
+    "expectedTitle": "paper napkin",
+    "category": "core"
+  },
+  {
+    "query": "curtains",
+    "expectedTitle": "curtain",
+    "category": "core"
+  },
+  {
+    "query": "mirror",
+    "expectedTitle": "mirror",
+    "category": "core"
+  },
+  {
+    "query": "salamin",
+    "expectedTitle": "mirror",
+    "category": "core"
+  },
+  {
+    "query": "frame",
+    "expectedTitle": "frame",
+    "category": "core"
+  },
+  {
+    "query": "kwadro",
+    "expectedTitle": "frame",
+    "category": "core"
+  },
+  {
+    "query": "bench",
+    "expectedTitle": "bench",
+    "category": "core"
+  },
+  {
+    "query": "upuan",
+    "expectedTitle": [
+      "chair",
+      "bench",
+      "stool"
+    ],
+    "category": "core"
+  },
+  {
+    "query": "rattan",
+    "expectedTitle": "rattan",
+    "category": "core"
+  },
+  {
+    "query": "stoneware",
+    "expectedTitle": "stoneware",
+    "category": "core"
+  },
+  {
+    "query": "velvet",
+    "expectedTitle": "velvet",
+    "category": "core"
+  },
+  {
+    "query": "jute",
+    "expectedTitle": "jute",
+    "category": "core"
+  },
+  {
+    "query": "marble",
+    "expectedTitle": "marble",
+    "category": "core"
+  },
+  {
+    "query": "ceramic",
+    "expectedTitle": "ceramic",
+    "category": "core"
+  },
+  {
+    "query": "wooden",
+    "expectedTitle": "wooden",
+    "category": "core"
+  },
+  {
+    "query": "glass",
+    "expectedTitle": "glass",
+    "category": "core"
+  },
+  {
+    "query": "cotton",
+    "expectedTitle": "cotton",
+    "category": "core"
+  },
+  {
+    "query": "metal",
+    "expectedTitle": "metal",
+    "category": "core"
+  },
+  {
+    "query": "paper",
+    "expectedTitle": "paper",
+    "category": "core"
+  },
+  {
+    "query": "terracotta",
+    "expectedTitle": "terracotta",
+    "category": "core"
+  },
+  {
+    "query": "porcelain",
+    "expectedTitle": "porcelain",
+    "category": "core"
+  },
+  {
+    "query": "nightstnd",
+    "expectedTitle": "nightstand",
+    "category": "typo"
+  },
+  {
+    "query": "tablecloht",
+    "expectedTitle": "tablecloth",
+    "category": "typo"
+  },
+  {
+    "query": "candlstick",
+    "expectedTitle": "candlestick",
+    "category": "typo"
+  },
+  {
+    "query": "difuser refill",
+    "expectedTitle": "diffuser",
+    "category": "typo"
+  },
+  {
+    "query": "bedsprad",
+    "expectedTitle": "bedspread",
+    "category": "typo"
+  },
+  {
+    "query": "placemts",
+    "expectedTitle": "placemat",
+    "category": "typo"
+  },
+  {
+    "query": "cusion cover",
+    "expectedTitle": "cushion cover",
+    "category": "typo"
+  },
+  {
+    "query": "soap dispensr",
+    "expectedTitle": "soap dispenser",
+    "category": "typo"
+  },
+  {
+    "query": "lalagyan ng laruan",
+    "expectedTitle": [
+      "storage basket",
+      "storage crate"
+    ],
+    "category": "taglish"
+  },
+  {
+    "query": "unan cover",
+    "expectedTitle": "cushion cover",
+    "category": "taglish"
+  },
+  {
+    "query": "tuwalya pang ligo",
+    "expectedTitle": "bath towel",
+    "category": "taglish"
+  },
+  {
+    "query": "lampara sa mesa",
+    "expectedTitle": "table lamp",
+    "category": "taglish"
+  },
+  {
+    "query": "baso ng alak",
+    "expectedTitle": "wine glass",
+    "category": "taglish"
+  },
+  {
+    "query": "sabitan na gawa sa kahoy",
+    "expectedTitle": "wood hook",
+    "category": "taglish"
+  },
+  {
+    "query": "pabango ng kwarto",
+    "expectedTitle": [
+      "room spray",
+      "diffuser",
+      "scented oil"
+    ],
+    "category": "taglish"
+  },
+  {
+    "query": "lalagyan ng alahas",
+    "expectedTitle": "jewelry stand",
+    "category": "taglish"
+  },
+  {
+    "query": "something to dry myself after a shower",
+    "expectedTitle": [
+      "bath towel",
+      "bath sheet"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "query": "place to keep the kids toys",
+    "expectedTitle": [
+      "storage basket",
+      "storage crate"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "query": "make my room smell nice",
+    "expectedTitle": [
+      "room spray",
+      "diffuser",
+      "scented oil"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "query": "light for my bedside",
+    "expectedTitle": "table lamp",
+    "category": "paraphrase"
+  },
+  {
+    "query": "cover for my comforter",
+    "expectedTitle": "duvet cover",
+    "category": "paraphrase"
+  },
+  {
+    "query": "where do I put my earrings",
+    "expectedTitle": "jewelry stand",
+    "category": "paraphrase"
+  },
+  {
+    "query": "protect the dining table from hot plates",
+    "expectedTitle": [
+      "placemat",
+      "tablecloth"
+    ],
+    "category": "paraphrase"
+  },
+  {
+    "query": "small table next to the bed",
+    "expectedTitle": "nightstand",
+    "category": "paraphrase"
+  }
+]
