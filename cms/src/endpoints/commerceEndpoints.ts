@@ -177,7 +177,8 @@ export async function receiptEndpoint(req: PayloadRequest): Promise<Response> {
 export async function searchEndpoint(req: PayloadRequest): Promise<Response> {
   try {
     const params = req.searchParams
-    const q = params?.get('q') ?? ''
+    // Long text would only add model cost: no product search needs more than this.
+    const q = (params?.get('q') ?? '').slice(0, 200)
     if (!q.trim()) return Response.json({ docs: [], totalDocs: 0 })
     const page = Math.max(1, Number(params?.get('page') ?? 1))
     const limit = Math.min(50, Math.max(1, Number(params?.get('limit') ?? 20)))

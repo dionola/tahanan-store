@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import { queryColors, variantHasColor } from '../lib/colors'
 import { searchPool } from './db'
 import { tokens } from './embedding'
+import { reserveAiSearch } from './aiBudget'
 import { embeddingProvider, embedQuery, reranker } from './providers'
 import { expandQuery } from './rewrite'
 import { queryChunkVectors, isS3VectorsEnabled } from './s3vectors'
@@ -400,14 +401,15 @@ function filterWhere(params: SearchParams): Record<string, unknown> {
   return where
 }
 
-function retrieve(phrase: string) {
-  return Promise.all([ftsResults(phrase), trigramResults(phrase), vectorResults(phrase)])
+function retrieve(phrase: string, useAi: boolean) {
+  return Promise.all([ftsResults(phrase), trigramResults(phrase), useAi ? vectorResults(phrase) : []])
 }
 
 export async function searchProducts(payload: Payload, params: SearchParams) {
-  const normalized = normalizeQuery(await expandQuery(params.q))
+  const useAi = await reserveAiSearch()
+  const normalized = normalizeQuery(useAi ? await expandQuery(params.q) : params.q)
   const askedColors = queryColors(tokens(params.q))
-  const [fts, trigram, vector] = await retrieve(withoutColors(normalized, askedColors))
+  const [fts, trigram, vector] = await retrieve(withoutColors(normalized, askedColors), useAi)
   const strong =
     params.mode === 'fts'
       ? new Set<number>()
