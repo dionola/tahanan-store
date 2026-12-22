@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/dionola/tahanan-store/actions/workflows/ci.yml/badge.svg)](https://github.com/dionola/tahanan-store/actions/workflows/ci.yml)
 
-**[Live demo](https://ecommerce.dionola.com)** | **[Case study with recordings](https://portfolio.dionola.com/ecommerce/index.html)**
+**[Case study with recordings](https://portfolio.dionola.com/ecommerce/index.html)** | Live demo on request
 
 Tahanan is a Philippine home-goods shop built as a full-stack reference project: a React
 storefront, a Payload CMS commerce backend, and a LangGraph shopping assistant that can search the
@@ -23,6 +23,8 @@ Search was measured on 2026-12-22, just before 12 sample products were archived.
 variants were added. Method and caveats: [docs/QUALITY.md](docs/QUALITY.md).
 
 ## Live demo
+
+The demo is switched off between reviews to save cost. [Email me](mailto:stephen@dionola.com) and I will turn it on.
 
 **https://ecommerce.dionola.com** (also served at https://d2khcqbozqwq7.cloudfront.net, static pages only).
 Try the shopping assistant (bottom right), search in your own words ("green lamp", "something soft to dry off with"),
