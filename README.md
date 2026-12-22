@@ -2,16 +2,31 @@
 
 [![CI](https://github.com/dionola/tahanan-store/actions/workflows/ci.yml/badge.svg)](https://github.com/dionola/tahanan-store/actions/workflows/ci.yml)
 
+**[Live demo](https://ecommerce.dionola.com)** | **[Case study with recordings](https://portfolio.dionola.com/ecommerce/index.html)**
+
 Tahanan is a Philippine home-goods shop built as a full-stack reference project: a React
 storefront, a Payload CMS commerce backend, and a LangGraph shopping assistant that can search the
 catalog, answer policy questions from a knowledge base and manage orders. It runs locally with no
 cloud account (deterministic mock model, local Postgres) and deploys to AWS serverless with CDK.
 
+**Built with** React 19, Vite and TypeScript; Payload CMS 3 on Next.js; Python, FastAPI and LangGraph; Amazon Bedrock
+(Nova 2 Lite, Cohere Embed, Guardrails); S3 Vectors; Aurora Serverless v2; Lambda and CloudFront; Stripe; AWS CDK.
+
+| Measured on the live models | First version | Now |
+|---|---|---|
+| Search puts the right product in the top 5 (94 queries) | 87% | **99%** |
+| Assistant handles the question correctly (32 questions) | 68% | **97%** |
+| Citation accuracy | 85% | **96%** |
+| Picks the right tool (36 turns) | 86% | **94%** |
+
+Search was measured on 2026-12-22, just before 12 sample products were archived. The assistant was measured before color
+variants were added. Method and caveats: [docs/QUALITY.md](docs/QUALITY.md).
+
 ## Live demo
 
 **https://ecommerce.dionola.com** (also served at https://d2khcqbozqwq7.cloudfront.net, static pages only).
-Try the shopping assistant (bottom right), search in English, Tagalog or Taglish ("kandila", "tuwalya pang ligo"),
-filter by category chips (with counts, synced to the URL), and check out as a guest. Online payment runs in
+Try the shopping assistant (bottom right), search in your own words ("green lamp", "something soft to dry off with"),
+filter by department, type and color, and check out as a guest. Online payment runs in
 **test mode**: card checkout goes through Stripe's hosted page with the test card `4242 4242 4242 4242`, and
 the demo also offers a mock GCash and cash on delivery. No real money moves. Demo video: [docs/assets/assistant.mp4](docs/assets/assistant.mp4) (30 seconds).
 
@@ -58,7 +73,7 @@ the demo also offers a mock GCash and cash on delivery. No real money moves. Dem
 
 ## Features
 
-- **Storefront:** catalog with category chips (counts, URL-synced), price/sort/stock filters and Taglish-tolerant search with Nova 2 Lite query rewriting, product pages, reviews, wishlist, cart, guest and signed-in checkout (cash on delivery, Stripe or PayMongo test mode, demo mock), order tracking, FAQ, shipping and returns pages.
+- **Storefront:** 300 products in 800+ colors, where each color is a variant with its own photos and stock; department, type, color, price and stock filters (counts, URL-synced); search with Nova 2 Lite query rewriting that also understands Taglish; product pages, reviews, wishlist, cart, guest and signed-in checkout (cash on delivery, Stripe or PayMongo test mode, demo mock), order tracking, FAQ, shipping and returns pages.
 - **Search:** hybrid full-text + trigram + vector search. Vector store is pgvector locally or Amazon S3 Vectors in AWS; embeddings are a local hash model (tests) or Cohere Embed Multilingual v3 on Bedrock.
 - **Assistant:** a model-driven tool-calling agent. Products are shown as image cards with price, stock and links; order lookups render as order cards.
 - **Order self-service:** look up an order, cancel it, change the shipping address or re-order. Changes are two-step: the tool returns a preview and the CMS applies it only after an explicit confirmation from the shopper's own session.
@@ -85,7 +100,7 @@ pnpm dev:client    # http://localhost:5173
 
 The agent defaults to `LLM_PROVIDER=mock`, a deterministic stand-in used by tests and CI. Real
 providers are configured with `LLM_PROVIDER`/`LLM_MODEL` (see `agent/.env.example`).
-Mock sign-in and mock payments are available locally only (`ALLOW_MOCK_AUTH`, `ALLOW_MOCK_PAYMENTS`).
+Mock sign-in and mock payments are off unless `ALLOW_MOCK_AUTH` and `ALLOW_MOCK_PAYMENTS` are set. The public demo turns them on, and each visitor gets a private demo account.
 
 ## Payments
 

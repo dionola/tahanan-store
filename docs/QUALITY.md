@@ -10,10 +10,10 @@ the final tree of this branch. "Pass" below means the command was run and exited
 |---|---|---|---|
 | CMS types | `pnpm --dir cms typecheck` | pass | |
 | CMS lint | `pnpm --dir cms lint` | pass | Fixed 4 `rules-of-hooks` false positives by renaming `useS3Vectors()` to `isS3VectorsEnabled()` |
-| CMS tests + coverage | `pnpm --dir cms test:coverage` | pass | 111 passed, 1 skipped (needs Postgres; passed separately with `TEST_DATABASE_URL`). Coverage 94.8% lines, 93.7% statements, 89.3% branches, 90.8% functions (thresholds 90/90/80/90). The threshold covers a curated file list in `cms/vitest.config.mts`, not the whole CMS: checkout, order and agent-order endpoints are tested but outside the measured set |
+| CMS tests + coverage | `pnpm --dir cms test:coverage` | pass | 157 passed, 1 skipped (re-run 2026-12-22; the coverage figures are from the 2026-12-21 run of 111) (needs Postgres; passed separately with `TEST_DATABASE_URL`). Coverage 94.8% lines, 93.7% statements, 89.3% branches, 90.8% functions (thresholds 90/90/80/90). The threshold covers a curated file list in `cms/vitest.config.mts`, not the whole CMS: checkout, order and agent-order endpoints are tested but outside the measured set |
 | Client types | `pnpm --dir client typecheck` | pass | |
 | Client lint | `pnpm --dir client lint` | pass | |
-| Client tests | `pnpm --dir client test` | pass | 45 tests; no coverage threshold |
+| Client tests | `pnpm --dir client test` | pass | 91 tests (re-run 2026-12-22); no coverage threshold |
 | Client build | `pnpm --dir client build` | pass | |
 | CMS production build | `pnpm --dir cms build` | pass | `next build` with placeholder env |
 | Agent lint | `uv run ruff check app tests` | pass | complexity <= 5 enforced via C901 |
