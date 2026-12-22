@@ -46,8 +46,8 @@ the demo also offers a mock GCash and cash on delivery. No real money moves. Dem
 ```
                    +-------------------+        +--------------------------+
  browser --------> | Storefront (SPA)  | -----> | Payload CMS (Next.js)    |---> Postgres
- (React + Vite)    | S3 + CloudFront   |  REST  |  catalog, carts, orders, |     (+ pgvector)
-                   +-------------------+        |  payments, knowledge base|---> S3 Vectors (search)
+ (React + Vite)    | S3 + CloudFront   |  REST  |  catalog, carts, orders, |     (keyword + typo search)
+                   +-------------------+        |  payments, knowledge base|---> S3 Vectors (meaning)
         |                                       +-------------^------------+
         | SSE (chat)                                          | signed service calls
         v                                                     | (identity from the CMS, never the model)
@@ -74,7 +74,7 @@ the demo also offers a mock GCash and cash on delivery. No real money moves. Dem
 ## Features
 
 - **Storefront:** 300 products in 800+ colors, where each color is a variant with its own photos and stock; department, type, color, price and stock filters (counts, URL-synced); search with Nova 2 Lite query rewriting that also understands Taglish; product pages, reviews, wishlist, cart, guest and signed-in checkout (cash on delivery, Stripe or PayMongo test mode, demo mock), order tracking, FAQ, shipping and returns pages.
-- **Search:** hybrid full-text + trigram + vector search. Vector store is pgvector locally or Amazon S3 Vectors in AWS; embeddings are a local hash model (tests) or Cohere Embed Multilingual v3 on Bedrock.
+- **Search:** hybrid full-text + trigram + vector search. Vectors live in one place: Amazon S3 Vectors on AWS, or pgvector when running locally, never both; embeddings are a local hash model (tests) or Cohere Embed Multilingual v3 on Bedrock.
 - **Assistant:** a model-driven tool-calling agent. Products are shown as image cards with price, stock and links; order lookups render as order cards.
 - **Order self-service:** look up an order, cancel it, change the shipping address or re-order. Changes are two-step: the tool returns a preview and the CMS applies it only after an explicit confirmation from the shopper's own session.
 - **Knowledge base:** returns, shipping, payment and FAQ content lives in CMS collections, is indexed, and answers cite their source page. Below a confidence threshold the assistant says it is unsure and offers a human.
