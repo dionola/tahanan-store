@@ -54,3 +54,6 @@ export function readConfig(app: App): DeployConfig {
 
 export const ssmPath = (config: DeployConfig, scope: 'agent' | 'jobs', name = '') =>
   `/${config.prefix}/${scope}/${name}`
+
+/** SecureString holding the Aurora admin password. */
+export const dbAdminPasswordParameter = (config: DeployConfig) => `/${config.prefix}/data/db_admin_password`

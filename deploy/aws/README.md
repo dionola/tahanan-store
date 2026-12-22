@@ -48,9 +48,11 @@ Cohere Embed Multilingual v3), Docker with buildx (arm64 images), `psql`, `opens
 cd deploy/aws
 export BUDGET_EMAIL=you@example.com
 make deploy-budget                       # 1
+aws ssm put-parameter --type SecureString --name /tahanan/data/db_admin_password \
+  --value "$(openssl rand -hex 24)"      # the database admin password; use your own prefix
 make deploy-data                         # 2  (~10 min)
 export CMS_DB_PASSWORD=$(openssl rand -hex 24) AGENT_DB_PASSWORD=$(openssl rand -hex 24)
-psql "host=<DbEndpoint> dbname=phcommerce user=tahanan_admin sslmode=verify-full sslrootcert=<rds-ca.pem>" \
+psql "host=<DbEndpoint> dbname=phcommerce user=<prefix>_admin sslmode=verify-full sslrootcert=<rds-ca.pem>" \
   -v cms_password="$CMS_DB_PASSWORD" -v agent_password="$AGENT_DB_PASSWORD" -f sql/roles.sql   # 3
 DB_HOST=<DbEndpoint> ./scripts/secrets.sh   # 4  SecureString parameters (keeps existing ones)
 make deploy-agent                        # 5

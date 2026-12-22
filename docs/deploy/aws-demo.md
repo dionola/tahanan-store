@@ -19,7 +19,7 @@ The demo has no payment provider and no Google sign-in, so the CMS has three opt
 - A real shop must never use `demoMode`. It needs PayMongo credentials, Google sign-in and Turnstile keys.
 
 ## Deploy order
-1. `cdk deploy Tahanan-Data`, run `sql/roles.sql` as the admin (password in Secrets Manager), run `scripts/secrets.sh`.
+1. Create the SecureString `/<prefix>/data/db_admin_password`, `cdk deploy Tahanan-Data`, run `sql/roles.sql` as `<prefix>_admin`, run `scripts/secrets.sh`.
 2. `cdk deploy Tahanan-Agent` (needs Docker). To use Amazon Nova 2 Lite instead of the default,
    pass `-c llmModel=<inference profile id> -c foundationModel=<model id>` (confirm ids with
    `aws bedrock list-inference-profiles`) and the matching `llmPrice*` values.

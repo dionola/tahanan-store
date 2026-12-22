@@ -35,6 +35,12 @@ test('Aurora Serverless v2 scales to zero, forces TLS and has no NAT gateway', (
   data.hasResourceProperties('AWS::RDS::DBClusterParameterGroup', {
     Parameters: Match.objectLike({ 'rds.force_ssl': '1' }),
   })
+  // Free Parameter Store instead of a paid secret; the username is fixed for the life of the database.
+  data.resourceCountIs('AWS::SecretsManager::Secret', 0)
+  data.hasResourceProperties('AWS::RDS::DBCluster', {
+    MasterUsername: 'tahanan_admin',
+    MasterUserPassword: '{{resolve:ssm-secure:/tahanan/data/db_admin_password:1}}',
+  })
   data.resourceCountIs('AWS::EC2::NatGateway', 0)
   data.resourceCountIs('AWS::RDS::DBProxy', 0)
 })
