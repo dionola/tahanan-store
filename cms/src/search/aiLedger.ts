@@ -23,11 +23,14 @@ export const AI_BUDGET_DDL = `
     monthly_limit_usd numeric(8, 2) NOT NULL CHECK (monthly_limit_usd >= 0),
     updated_at timestamptz NOT NULL DEFAULT now()
   );
-  DO $$ BEGIN
-    IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'tahanan_agent') THEN
-      GRANT USAGE ON SCHEMA ai_budget TO tahanan_agent;
-      GRANT SELECT, INSERT, UPDATE ON ai_budget.usage_monthly TO tahanan_agent;
-      GRANT SELECT ON ai_budget.settings TO tahanan_agent; -- the assistant can never raise its own limit
+  DO $$ DECLARE
+    -- The assistant's database user, whatever this deployment calls it: it owns schema "agent".
+    agent_role name := (SELECT pg_get_userbyid(nspowner) FROM pg_namespace WHERE nspname = 'agent');
+  BEGIN
+    IF agent_role IS NOT NULL AND agent_role <> current_user THEN
+      EXECUTE format('GRANT USAGE ON SCHEMA ai_budget TO %I', agent_role);
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE ON ai_budget.usage_monthly TO %I', agent_role);
+      EXECUTE format('GRANT SELECT ON ai_budget.settings TO %I', agent_role); -- it can never raise its own limit
     END IF;
   END $$;
 `

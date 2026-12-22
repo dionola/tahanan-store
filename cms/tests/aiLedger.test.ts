@@ -103,6 +103,22 @@ const url = process.env.TEST_DATABASE_URL
     await pool.end()
   })
 
+  it('lets the assistant add costs and read the limit, but not change it', async () => {
+    const db = await pool.connect()
+    try {
+      await db.query('BEGIN')
+      await db.query('DROP SCHEMA IF EXISTS agent CASCADE; CREATE ROLE budget_test_agent; CREATE SCHEMA agent AUTHORIZATION budget_test_agent')
+      await db.query(AI_BUDGET_DDL)
+      await db.query('SET LOCAL ROLE budget_test_agent')
+      await recordAiCost('test-role', 0.01, db as unknown as Pool)
+      expect((await budgetStatus(db as unknown as Pool)).features.map((row) => row.feature)).toContain('test-role')
+      await expect(setMonthlyLimit(900, db as unknown as Pool)).rejects.toThrow(/permission denied/)
+    } finally {
+      await db.query('ROLLBACK')
+      db.release()
+    }
+  })
+
   it('adds up parallel calls, stops at the limit and starts again when it is raised', async () => {
     const before = (await budgetStatus(pool)).spentUsd
     expect((await budgetStatus(pool)).limitUsd).toBe(3)
