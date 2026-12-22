@@ -89,7 +89,7 @@ export async function recordAiCost(feature: string, costUsd: number, db?: Db): P
       [feature, costUsd],
     )
   } catch (error) {
-    console.error(`AI cost of ${feature} was not recorded`, error)
+    console.error('AI cost was not recorded', { feature, error })
   }
 }
 
