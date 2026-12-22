@@ -48,11 +48,15 @@ class Settings(BaseSettings):
     rate_limit_session_per_day: int = 150
     trusted_proxy_hops: int = 0  # 1 behind Lambda Function URL / Container Apps / Cloud Run
     daily_budget_usd: float = 1.0
+    # Whole store, chat and search together; the owner's saved limit in ai_budget.settings wins.
+    ai_monthly_budget_usd: float = 3.0
     budget_timezone: str = "Asia/Manila"
     agent_kill_switch: bool = False  # env override; the DB flag "chat_disabled" also works
     # USD per 1M tokens for the configured model (set with LLM_MODEL; mock costs nothing)
     llm_price_input_per_mtok: float = 0.0
     llm_price_output_per_mtok: float = 0.0
+    # USD per guardrail text unit (1,000 characters), all paid policies together; 0 = no guardrail
+    guardrail_price_per_unit: float = 0.0
 
     # LLM provider chain (docs/DECISIONS.md D13-D16). "mock" is for tests/CI only.
     llm_provider: ProviderName = "mock"

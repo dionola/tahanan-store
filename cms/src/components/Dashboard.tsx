@@ -1,9 +1,13 @@
 import Link from 'next/link'
 import React from 'react'
 
+import { hasRole } from '../access'
+import AiBudgetCard from './AiBudgetCard'
+
 type AdminProps = {
   initPageResult: {
     req: {
+      user?: unknown
       payload: {
         find: (args: Record<string, unknown>) => Promise<{ docs: Array<Record<string, unknown>> }>
       }
@@ -14,7 +18,7 @@ type AdminProps = {
 const peso = (centavos: number) => `PHP ${(centavos / 100).toFixed(2)}`
 
 export default async function Dashboard({ initPageResult }: AdminProps) {
-  const { payload } = initPageResult.req
+  const { payload, user } = initPageResult.req
   const orders = await payload.find({
     collection: 'orders',
     limit: 500,
@@ -133,6 +137,8 @@ export default async function Dashboard({ initPageResult }: AdminProps) {
           ))}
         </div>
       </section>
+
+      <AiBudgetCard card={card} heading={heading} canEdit={hasRole(user, ['owner'])} />
 
       <section style={card}>
         <div style={heading}>Low stock</div>

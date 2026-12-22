@@ -25,6 +25,21 @@ SETUP_SQL = (
         updated_at timestamptz NOT NULL DEFAULT now())""",
 )
 
+# The monthly AI budget is one ledger for the whole store, shared with search. The CMS owns it and
+# creates it (cms/src/search/aiLedger.ts); this copy only serves an agent running without the CMS.
+LEDGER_EXISTS_SQL = "SELECT to_regclass('ai_budget.usage_monthly') IS NOT NULL AS ready"
+LEDGER_SQL = (
+    "CREATE SCHEMA IF NOT EXISTS ai_budget",
+    """CREATE TABLE IF NOT EXISTS ai_budget.usage_monthly (
+        month date NOT NULL, feature text NOT NULL,
+        calls integer NOT NULL DEFAULT 0, cost_usd numeric(12, 6) NOT NULL DEFAULT 0,
+        PRIMARY KEY (month, feature))""",
+    """CREATE TABLE IF NOT EXISTS ai_budget.settings (
+        id boolean PRIMARY KEY DEFAULT true CHECK (id),
+        monthly_limit_usd numeric(8, 2) NOT NULL CHECK (monthly_limit_usd >= 0),
+        updated_at timestamptz NOT NULL DEFAULT now())""",
+)
+
 
 @dataclass(frozen=True)
 class UsageRow:
@@ -40,6 +55,8 @@ class AbuseStore(Protocol):
     async def prune(self, before: datetime) -> None: ...
     async def add_usage(self, day: date, row: UsageRow) -> None: ...
     async def spend(self, day: date) -> float: ...
+    async def month_spend(self, month: date) -> float: ...
+    async def monthly_limit(self) -> float | None: ...
     async def flag(self, name: str) -> bool | None: ...
     async def set_flag(self, name: str, enabled: bool) -> None: ...
 
@@ -49,6 +66,7 @@ class MemoryStore:
         self.hits: dict[tuple[str, datetime], int] = defaultdict(int)
         self.usage: dict[tuple[date, str], list[float]] = {}
         self.flags: dict[str, bool] = {}
+        self.limit: float | None = None
 
     async def setup(self) -> None:
         return None
@@ -71,6 +89,12 @@ class MemoryStore:
     async def spend(self, day: date) -> float:
         return sum(v[3] for (d, _), v in self.usage.items() if d == day)
 
+    async def month_spend(self, month: date) -> float:
+        return sum(v[3] for (d, _), v in self.usage.items() if d.replace(day=1) == month)
+
+    async def monthly_limit(self) -> float | None:
+        return self.limit
+
     async def flag(self, name: str) -> bool | None:
         return self.flags.get(name)
 
@@ -86,6 +110,10 @@ class PostgresStore:
         async with self._pool.connection() as conn:
             for statement in SETUP_SQL:
                 await conn.execute(statement)
+            row = await (await conn.execute(LEDGER_EXISTS_SQL)).fetchone()
+            if not (row and row["ready"]):  # type: ignore[call-overload]
+                for statement in LEDGER_SQL:
+                    await conn.execute(statement)
 
     async def hit(self, key: str, window_start: datetime) -> int:
         async with self._pool.connection() as conn:
@@ -115,6 +143,29 @@ class PostgresStore:
                      cost_usd = ai_usage_daily.cost_usd + EXCLUDED.cost_usd""",
                 (day, row.feature, row.input_tokens, row.output_tokens, row.cost_usd),
             )
+            await conn.execute(
+                """INSERT INTO ai_budget.usage_monthly AS u (month, feature, calls, cost_usd)
+                   VALUES (%s, %s, 1, %s)
+                   ON CONFLICT (month, feature) DO UPDATE SET
+                     calls = u.calls + 1, cost_usd = u.cost_usd + EXCLUDED.cost_usd""",
+                (day.replace(day=1), row.feature, row.cost_usd),
+            )
+
+    async def month_spend(self, month: date) -> float:
+        async with self._pool.connection() as conn:
+            cur = await conn.execute(
+                """SELECT COALESCE(SUM(cost_usd), 0) AS total
+                   FROM ai_budget.usage_monthly WHERE month = %s""",
+                (month,),
+            )
+            row = await cur.fetchone()
+        return float(row["total"]) if row else 0.0  # type: ignore[call-overload]
+
+    async def monthly_limit(self) -> float | None:
+        async with self._pool.connection() as conn:
+            cur = await conn.execute("SELECT monthly_limit_usd FROM ai_budget.settings")
+            row = await cur.fetchone()
+        return float(row["monthly_limit_usd"]) if row else None  # type: ignore[call-overload]
 
     async def spend(self, day: date) -> float:
         async with self._pool.connection() as conn:

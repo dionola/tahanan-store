@@ -109,6 +109,9 @@ export class AgentStack extends cdk.Stack {
         TRUSTED_PROXY_HOPS: '1',
         // Abuse caps (agent/app/config.py). The daily budget is the wallet cap for the whole shop agent.
         DAILY_BUDGET_USD: String(config.agentDailyBudgetUsd),
+        AI_MONTHLY_BUDGET_USD: String(config.aiMonthlyBudgetUsd),
+        // $0.15 content filters + $0.10 card-number check per 1,000 text units (Singapore, December 2026).
+        GUARDRAIL_PRICE_PER_UNIT: '0.00025',
         RATE_LIMIT_IP_PER_MINUTE: '10',
         DB_POOL_MAX: '2',
       },

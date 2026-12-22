@@ -1,5 +1,6 @@
-"""Per-turn admission (kill switch → daily budget → rate limits) and usage metering."""
+"""Per-turn admission (kill switch → monthly and daily budget → rate limits) and usage metering."""
 
+import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -16,12 +17,15 @@ PRUNE_EVERY = 500
 
 OFFLINE_MESSAGE = "The assistant is offline right now. You can still browse and check out as usual."
 RESTING_MESSAGE = "The assistant is resting for today. You can still browse and check out as usual."
+MONTH_MESSAGE = (
+    "The assistant is resting until next month. You can still browse and check out as usual."
+)
 RATE_MESSAGE = "Too many messages. Try again in a minute."
 
 
 @dataclass(frozen=True)
 class Refusal:
-    reason: str  # "kill_switch" | "budget" | "rate_limit"
+    reason: str  # "kill_switch" | "monthly_budget" | "budget" | "rate_limit"
     message: str
 
 
@@ -38,6 +42,12 @@ def usage_cost(usage: Usage) -> float:
         + usage.output_tokens * settings.llm_price_output_per_mtok
     )
     return float(cost) / 1_000_000
+
+
+def guardrail_cost(usage: Usage) -> float:
+    """The guardrail reads the shopper's message (one unit) and the reply (4 chars a token)."""
+    units = 1 + math.ceil(usage.output_tokens * 4 / 1000)
+    return units * settings.guardrail_price_per_unit
 
 
 class Guard:
@@ -66,6 +76,11 @@ class Guard:
     async def over_budget(self) -> bool:
         return await self.store.spend(self.today()) >= settings.daily_budget_usd
 
+    async def over_month(self) -> bool:
+        limit = await self.store.monthly_limit()
+        limit = settings.ai_monthly_budget_usd if limit is None else limit
+        return await self.store.month_spend(self.today().replace(day=1)) >= limit
+
     async def _over(self, key: str, seconds: int, limit: int) -> bool:
         now = self._now()
         start = datetime.fromtimestamp(int(now.timestamp()) // seconds * seconds, UTC)
@@ -87,6 +102,8 @@ class Guard:
     async def admit(self, caller: Caller) -> Refusal | None:
         if await self.chat_disabled():
             return Refusal("kill_switch", OFFLINE_MESSAGE)
+        if await self.over_month():
+            return Refusal("monthly_budget", MONTH_MESSAGE)
         if await self.over_budget():
             return Refusal("budget", RESTING_MESSAGE)
         if await self._rate_limited(caller):
@@ -94,5 +111,6 @@ class Guard:
         return None
 
     async def record(self, feature: str, usage: Usage) -> None:
-        row = UsageRow(feature, usage.input_tokens, usage.output_tokens, usage_cost(usage))
+        cost = usage_cost(usage) + guardrail_cost(usage)
+        row = UsageRow(feature, usage.input_tokens, usage.output_tokens, cost)
         await self.store.add_usage(self.today(), row)

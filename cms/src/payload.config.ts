@@ -28,6 +28,7 @@ import { Reviews } from './collections/Reviews'
 import { StockReservations } from './collections/StockReservations'
 import { Users } from './collections/Users'
 import { WebhookEvents } from './collections/WebhookEvents'
+import { aiBudgetEndpoint } from './endpoints/aiBudgetEndpoint'
 import { Wishlists } from './collections/Wishlists'
 import { Settings } from './globals/Settings'
 import {
@@ -166,6 +167,7 @@ export default buildConfig({
     { path: '/store/search', method: 'get', handler: searchEndpoint },
     { path: '/store/image', method: 'get', handler: imageProxyEndpoint },
     { path: '/store/sitemap.xml', method: 'get', handler: sitemapEndpoint },
+    { path: '/store/ai-budget', method: 'post', handler: aiBudgetEndpoint },
     { path: '/store/reviews', method: 'post', handler: createReviewEndpoint },
     { path: '/store/rag', method: 'post', handler: ragEndpoint },
     { path: '/store/checkout', method: 'post', handler: checkoutEndpoint },

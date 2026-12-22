@@ -3,7 +3,8 @@ import type { Payload } from 'payload'
 import { queryColors, variantHasColor } from '../lib/colors'
 import { searchPool } from './db'
 import { tokens } from './embedding'
-import { reserveAiSearch } from './aiBudget'
+import { reserveAiSearch, usesPaidModels } from './aiBudget'
+import { withinMonthlyBudget } from './aiLedger'
 import { embeddingProvider, embedQuery, reranker } from './providers'
 import { expandQuery } from './rewrite'
 import { queryChunkVectors, isS3VectorsEnabled } from './s3vectors'
@@ -231,6 +232,7 @@ const RAG_CANDIDATES = 12
 export async function ragSearch(query: string, topK = 4): Promise<RagHit[]> {
   const normalized = normalizeQuery(query)
   if (!normalized) return []
+  if (usesPaidModels() && !(await withinMonthlyBudget())) return []
   const provider = embeddingProvider()
   // Real models embed the shopper's own words; the lexical hash needs the normalized form.
   const text = provider.version.startsWith('local-hash') ? normalized : query

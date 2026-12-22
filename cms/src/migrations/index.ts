@@ -14,6 +14,7 @@ import * as migration_20261206_title_trigram from './20261206_title_trigram';
 import * as migration_20261206_channel_jobs from './20261206_channel_jobs';
 
 import * as migration_20261222_color_variants from './20261222_color_variants';
+import * as migration_20261222_ai_budget from './20261222_ai_budget';
 
 export const migrations = [
   {
@@ -90,5 +91,10 @@ export const migrations = [
     up: migration_20261222_color_variants.up,
     down: migration_20261222_color_variants.down,
     name: '20261222_color_variants',
+  },
+  {
+    up: migration_20261222_ai_budget.up,
+    down: migration_20261222_ai_budget.down,
+    name: '20261222_ai_budget',
   },
 ];

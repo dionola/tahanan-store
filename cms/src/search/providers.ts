@@ -9,6 +9,7 @@
  * Every chunk stores `version`, and search only compares vectors of the current version.
  */
 import { gcpAccessToken } from '../lib/gcpToken'
+import { embeddingCost, recordAiCost, rerankCost } from './aiLedger'
 import { EMBEDDING_DIM, embedText } from './embedding'
 import { awsJson } from './awsRest'
 import { vertexEmbeddings } from './vertexEmbeddings'
@@ -211,9 +212,35 @@ function vertex(): EmbeddingProvider {
   )
 }
 
+/** Adds each paid embedding call to the monthly AI budget. */
+function metered(provider: EmbeddingProvider): EmbeddingProvider {
+  return {
+    ...provider,
+    async embed(texts, kind) {
+      const vectors = await provider.embed(texts, kind)
+      await recordAiCost(kind === 'query' ? 'search' : 'indexing', embeddingCost(texts))
+      return vectors
+    },
+  }
+}
+
+function meteredReranker(model: Reranker): Reranker {
+  return {
+    ...model,
+    async rerank(query, documents, topN) {
+      const results = await model.rerank(query, documents, topN)
+      await recordAiCost('search', rerankCost())
+      return results
+    },
+  }
+}
+
 export function embeddingProvider(): EmbeddingProvider {
   const kind = process.env.EMBEDDING_PROVIDER || 'local-hash'
-  if (kind === 'local-hash') return localHash
+  return kind === 'local-hash' ? localHash : metered(paidProvider(kind))
+}
+
+function paidProvider(kind: string): EmbeddingProvider {
   if (kind === 'openai-compatible') {
     return openAICompatible({
       baseUrl: required('EMBEDDING_BASE_URL'),
@@ -232,7 +259,7 @@ export function reranker(): Reranker | null {
   const kind = process.env.SEARCH_RERANKER || 'none'
   if (kind === 'none') return null
   if (kind === 'mock') return overlapReranker
-  if (kind === 'bedrock') return bedrockReranker(requireBedrock(), required('RERANK_MODEL_ARN'))
+  if (kind === 'bedrock') return meteredReranker(bedrockReranker(requireBedrock(), required('RERANK_MODEL_ARN')))
   throw new ProviderConfigError(`Unknown SEARCH_RERANKER ${kind}`)
 }
 

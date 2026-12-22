@@ -1,12 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const query = vi.fn()
+const withinMonthlyBudget = vi.fn()
 vi.mock('../src/search/db', () => ({ searchPool: () => ({ query }) }))
+vi.mock('../src/search/aiLedger', () => ({ withinMonthlyBudget: () => withinMonthlyBudget() }))
 
 import { dailyLimit, reserveAiSearch } from '../src/search/aiBudget'
 
 beforeEach(() => {
   query.mockReset()
+  withinMonthlyBudget.mockReset().mockResolvedValue(true)
 })
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -28,6 +31,14 @@ describe('reserveAiSearch', () => {
       sql.startsWith('INSERT') ? { rowCount: calls < args![0] ? ((calls += 1), 1) : 0 } : { rowCount: null },
     )
     expect([await reserveAiSearch(), await reserveAiSearch(), await reserveAiSearch()]).toEqual([true, true, false])
+  })
+
+  it('stops when the monthly dollar budget is used up, without using a daily slot', async () => {
+    vi.stubEnv('QUERY_REWRITE_MODEL', 'nova')
+    withinMonthlyBudget.mockResolvedValue(false)
+    const count = vi.fn()
+    expect(await reserveAiSearch(count)).toBe(false)
+    expect(count).not.toHaveBeenCalled()
   })
 
   it('fails closed: no AI when the counter cannot be reached', async () => {

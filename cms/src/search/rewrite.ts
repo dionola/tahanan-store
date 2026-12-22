@@ -1,4 +1,5 @@
 import { tokens } from './embedding'
+import { modelCost, recordAiCost } from './aiLedger'
 import { awsJson } from './awsRest'
 
 /**
@@ -29,7 +30,10 @@ export function setQueryRewriter(fn: RewriteFn | null): void {
   cache.clear()
 }
 
-type ConverseBody = { output?: { message?: { content?: Array<{ text?: string }> } } }
+type ConverseBody = {
+  output?: { message?: { content?: Array<{ text?: string }> } }
+  usage?: { inputTokens?: number; outputTokens?: number }
+}
 
 async function bedrockRewrite(query: string, model: string): Promise<string> {
   const body = await awsJson<ConverseBody>({
@@ -42,6 +46,7 @@ async function bedrockRewrite(query: string, model: string): Promise<string> {
       inferenceConfig: { maxTokens: 40, temperature: 0 },
     },
   })
+  await recordAiCost('search', modelCost(body.usage?.inputTokens ?? 0, body.usage?.outputTokens ?? 0))
   return (body.output?.message?.content ?? []).map((part) => part.text ?? '').join(' ')
 }
 

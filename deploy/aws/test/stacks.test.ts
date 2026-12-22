@@ -189,3 +189,19 @@ test('the CMS reads Stripe keys from SSM at runtime and can read only those para
   })
   assert.doesNotMatch(JSON.stringify(web.toJSON()), /sk_(test|live)_/)
 })
+
+test('search and the assistant get the same monthly AI budget and model prices', () => {
+  const custom = buildApp(new cdk.App({ context: { budgetEmail: 'ops@example.com', aiMonthlyBudgetUsd: '7' } }))
+  for (const stack of ['Agent', 'Web']) {
+    const t = Template.fromStack(custom.node.findChild(`Tahanan-${stack}`) as cdk.Stack)
+    t.hasResourceProperties('AWS::Lambda::Function', {
+      Environment: {
+        Variables: Match.objectLike({
+          AI_MONTHLY_BUDGET_USD: '7',
+          LLM_PRICE_INPUT_PER_MTOK: '0.10',
+          LLM_PRICE_OUTPUT_PER_MTOK: '0.50',
+        }),
+      },
+    })
+  }
+})

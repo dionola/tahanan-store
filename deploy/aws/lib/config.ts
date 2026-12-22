@@ -16,6 +16,8 @@ export type DeployConfig = {
   agentReservedConcurrency?: number
   /** Hard daily model spend for the whole shop agent (it refuses chats past this). */
   agentDailyBudgetUsd: number
+  /** Monthly AI budget for the whole store until the owner saves another one in the admin. */
+  aiMonthlyBudgetUsd: number
   auroraMaxAcu: number
   /** Public-demo switches (mock payments, demo sign-in, no Turnstile). OFF unless `-c demoMode=true`. */
   demoMode: boolean
@@ -44,6 +46,7 @@ export function readConfig(app: App): DeployConfig {
     llmPriceInputPerMtok: ctx('llmPriceInputPerMtok') ?? '0.10',
     llmPriceOutputPerMtok: ctx('llmPriceOutputPerMtok') ?? '0.50',
     agentDailyBudgetUsd: Number(ctx('agentDailyBudgetUsd') ?? 0.25),
+    aiMonthlyBudgetUsd: Number(ctx('aiMonthlyBudgetUsd') ?? 3),
     agentReservedConcurrency: reserved ? Number(reserved) : undefined,
     auroraMaxAcu: Number(ctx('auroraMaxAcu') ?? 2),
     demoMode: String(ctx('demoMode') ?? 'false') === 'true',

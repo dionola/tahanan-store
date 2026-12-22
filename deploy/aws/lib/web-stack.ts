@@ -95,6 +95,9 @@ export class WebStack extends cdk.Stack {
       STRIPE_SSM_PREFIX: `/${config.prefix}/cms`,
       // Query expansion for natural-language searches (cms/src/search/rewrite.ts); same small model as the agent.
       QUERY_REWRITE_MODEL: config.llmModel,
+      AI_MONTHLY_BUDGET_USD: String(config.aiMonthlyBudgetUsd),
+      LLM_PRICE_INPUT_PER_MTOK: config.llmPriceInputPerMtok,
+      LLM_PRICE_OUTPUT_PER_MTOK: config.llmPriceOutputPerMtok,
       EMBEDDING_PROVIDER: 'bedrock-cohere',
       EMBEDDING_MODEL: 'cohere.embed-multilingual-v3',
       EMBEDDING_STRONG_SIMILARITY: '0.55',

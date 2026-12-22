@@ -1,10 +1,11 @@
+import { withinMonthlyBudget } from './aiLedger'
 import { searchPool } from './db'
 import { embeddingProvider } from './providers'
 
 /**
  * Search is public and calls paid models, so AI searches are counted per UTC day across every
  * Lambda. Past the limit, search keeps working on keywords and typo matching only.
- * About $0.0002 per search, so the default 500 is roughly $0.10 a day.
+ * This stops one busy day from using up the monthly dollar budget (aiLedger.ts).
  */
 const DEFAULT_LIMIT = 500
 
@@ -34,7 +35,7 @@ export function dailyLimit(): number {
   return raw !== undefined && raw !== '' && Number.isFinite(value) && value >= 0 ? value : DEFAULT_LIMIT
 }
 
-function usesPaidModels(): boolean {
+export function usesPaidModels(): boolean {
   return Boolean(process.env.QUERY_REWRITE_MODEL) || !embeddingProvider().version.startsWith('local-hash')
 }
 
@@ -42,7 +43,7 @@ function usesPaidModels(): boolean {
 export async function reserveAiSearch(count: CountFn = countInPostgres): Promise<boolean> {
   if (!usesPaidModels()) return true
   const limit = dailyLimit()
-  if (limit === 0) return false
+  if (limit === 0 || !(await withinMonthlyBudget())) return false
   try {
     return await count(limit)
   } catch (error) {
