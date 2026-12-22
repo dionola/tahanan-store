@@ -187,8 +187,11 @@ export default function ProductDetail() {
   if (error || !product) {
     return (
       <div className="max-w-[1400px] mx-auto px-6 py-24 text-center">
-        <p className="text-destructive mb-6">{error || 'Product not found'}</p>
-        <Button onClick={() => navigate('/')}>Back to Home</Button>
+        <h1 className="text-3xl font-bold uppercase tracking-tighter mb-4">Product not found</h1>
+        <p className="text-muted-foreground mb-8">
+          {error && error !== 'Product not found' ? error : 'It may have been renamed or is no longer sold.'}
+        </p>
+        <Button onClick={() => navigate('/#collection')}>Browse the catalog</Button>
       </div>
     )
   }

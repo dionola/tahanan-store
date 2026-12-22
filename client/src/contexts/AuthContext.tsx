@@ -15,9 +15,11 @@ interface AuthContextType {
   isAuthenticated: boolean
   loading: boolean
   signInWithGoogle: (credential: string, consentVersion?: string) => Promise<void>
-  signInAsDemo: (email?: string) => Promise<void>
+  signInAsDemo: (email?: string) => Promise<Customer>
   signOut: () => Promise<void>
   refresh: () => Promise<void>
+  signInOpen: boolean
+  setSignInOpen: (open: boolean) => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -25,6 +27,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [loading, setLoading] = useState(true)
+
+  const [signInOpen, setSignInOpen] = useState(false)
 
   const refresh = useCallback(async () => {
     const next = await getCustomer()
@@ -48,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const next = await mockSignIn(email)
     setCustomer(next)
     await mergeCart().catch(() => undefined)
+    return next
   }, [])
 
   const signOut = useCallback(async () => {
@@ -59,6 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider
       value={{
         customer,
+        signInOpen,
+        setSignInOpen,
         isAuthenticated: Boolean(customer),
         loading,
         signInWithGoogle,

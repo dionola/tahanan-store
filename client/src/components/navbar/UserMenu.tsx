@@ -52,7 +52,7 @@ export function UserMenu({
           <div className="py-2">
             {email && (
               <div className="px-4 py-2 border-b border-border text-sm font-medium truncate">
-                {email}
+                {email.startsWith('demo-') ? 'Your demo account' : email}
               </div>
             )}
             <UserMenuItems onNavigate={onClose} />

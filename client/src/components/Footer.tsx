@@ -15,7 +15,7 @@ export function Footer() {
                 Prices include VAT; delivery is quoted at checkout.
               </p>
               <p className="text-xs uppercase tracking-widest text-background/70">
-                Data Privacy Act compliant · Secure checkout
+                Demo store · Test payments only
               </p>
             </div>
           </div>
@@ -35,6 +35,7 @@ export function Footer() {
                 <li><Link to="/shipping" className="hover:text-background/60 transition-colors">Shipping</Link></li>
                 <li><Link to="/returns" className="hover:text-background/60 transition-colors">Returns</Link></li>
                 <li><Link to="/faq" className="hover:text-background/60 transition-colors">FAQ</Link></li>
+                <li><Link to="/privacy" className="hover:text-background/60 transition-colors">Privacy</Link></li>
                 <li><Link to="/wishlist" className="hover:text-background/60 transition-colors">Wishlist</Link></li>
               </ul>
             </div>

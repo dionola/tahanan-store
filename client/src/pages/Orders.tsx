@@ -8,7 +8,7 @@ import { formatCurrency } from '../lib/currency'
 import { getMyOrders, type Order } from '../services/checkout'
 
 export default function Orders() {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, setSignInOpen } = useAuth()
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -31,7 +31,10 @@ export default function Orders() {
         <p className="text-sm text-muted-foreground mb-8">
           Guest orders can be opened from the confirmation link sent after checkout.
         </p>
-        <Link to="/"><Button variant="outline">Back to the catalog</Button></Link>
+        <div className="flex justify-center gap-3">
+          <Button onClick={() => setSignInOpen(true)}>Sign in</Button>
+          <Button asChild variant="outline"><Link to="/">Back to the catalog</Link></Button>
+        </div>
       </div>
     )
   }

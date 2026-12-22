@@ -14,6 +14,7 @@ import FAQ from './pages/FAQ'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import Orders from './pages/Orders'
+import Privacy from './pages/Privacy'
 import ProductDetail from './pages/ProductDetail'
 import Returns from './pages/Returns'
 import Shipping from './pages/Shipping'
@@ -44,6 +45,7 @@ function App() {
               <Route path="/shipping" element={<Shipping />} />
               <Route path="/returns" element={<Returns />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/privacy" element={<Privacy />} />
               <Route path="/faq" element={<FAQ />} />
               <Route path="*" element={<NotFound />} />
             </Route>

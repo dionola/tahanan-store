@@ -21,7 +21,7 @@ export default function Wishlist() {
   const [pendingRemove, setPendingRemove] = useState<string | null>(null)
   const [pendingCart, setPendingCart] = useState<string | null>(null)
   const { addItem } = useCart()
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, setSignInOpen } = useAuth()
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -67,9 +67,10 @@ export default function Wishlist() {
       <div className="max-w-[1400px] mx-auto px-6 py-24 text-center">
         <Heart className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
         <h1 className="text-2xl font-bold mb-4">Sign in to see your wishlist</h1>
-        <Link to="/">
-          <Button>Back to the catalog</Button>
-        </Link>
+        <div className="flex justify-center gap-3">
+          <Button onClick={() => setSignInOpen(true)}>Sign in</Button>
+          <Button asChild variant="outline"><Link to="/">Back to the catalog</Link></Button>
+        </div>
       </div>
     )
   }

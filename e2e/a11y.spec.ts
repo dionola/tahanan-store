@@ -13,6 +13,7 @@ const pages = [
   ['shipping', '/shipping'],
   ['returns', '/returns'],
   ['contact', '/contact'],
+  ['privacy', '/privacy'],
   ['not found', '/no-such-page'],
 ] as const
 

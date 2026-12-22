@@ -12,7 +12,7 @@ test('guest can browse, add to cart, check out and pay with the mock provider', 
 
   await expect(page).toHaveURL(/\/checkout\/return/)
   await expect(page.getByText('WAITING FOR PAYMENT')).toBeVisible()
-  await page.getByRole('button', { name: 'PAY WITH GCASH (MOCK)' }).click()
+  await page.getByRole('button', { name: 'PAY WITH GCASH (DEMO)' }).click()
   await expect(page.getByText('ORDER CONFIRMED')).toBeVisible()
   await expect(page.getByText('Download PDF receipt')).toBeVisible()
 

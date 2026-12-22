@@ -11,11 +11,10 @@ import { UserMenu } from './navbar/UserMenu'
 
 export function Navbar() {
   const [isCartOpen, setIsCartOpen] = useState(false)
-  const [isAuthOpen, setIsAuthOpen] = useState(false)
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const { count } = useCart()
-  const { customer, isAuthenticated, signOut } = useAuth()
+  const { customer, isAuthenticated, signOut, signInOpen, setSignInOpen } = useAuth()
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -55,7 +54,7 @@ export function Navbar() {
             isOpen={isUserMenuOpen}
             onToggle={() => setIsUserMenuOpen((open) => !open)}
             onClose={() => setIsUserMenuOpen(false)}
-            onSignIn={() => setIsAuthOpen(true)}
+            onSignIn={() => setSignInOpen(true)}
             onSignOut={async () => {
               await signOut()
               setIsUserMenuOpen(false)
@@ -89,11 +88,11 @@ export function Navbar() {
         onClose={() => setIsMobileMenuOpen(false)}
         onSignIn={() => {
           setIsMobileMenuOpen(false)
-          setIsAuthOpen(true)
+          setSignInOpen(true)
         }}
       />
       <CartSheet isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
-      <AuthModal isOpen={isAuthOpen} onClose={() => setIsAuthOpen(false)} />
+      <AuthModal isOpen={signInOpen} onClose={() => setSignInOpen(false)} />
     </nav>
   )
 }

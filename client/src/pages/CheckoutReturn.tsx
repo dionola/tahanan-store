@@ -263,10 +263,10 @@ export default function CheckoutReturn() {
       {pending && !order.hostedPayment && (
         <div className="mt-8 text-center space-y-3">
           <p className="text-xs text-muted-foreground">
-            Local mock payment. In production this button is replaced by the PayMongo checkout.
+            Demo payment. No money moves; a real store would open GCash or Maya here.
           </p>
           <Button onClick={pay} disabled={paying} className="w-full h-14 rounded-none uppercase tracking-[0.3em] text-xs">
-            {paying ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Pay with GCash (mock)'}
+            {paying ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Pay with GCash (demo)'}
           </Button>
         </div>
       )}

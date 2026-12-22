@@ -1,6 +1,7 @@
 import { OAuth2Client } from 'google-auth-library'
 import type { PayloadRequest } from 'payload'
 
+import { mockAccountEmail } from '../lib/demoAccount'
 import {
   CUSTOMER_COOKIE,
   expiredCookie,
@@ -114,8 +115,8 @@ export async function mockAuthEndpoint(req: PayloadRequest): Promise<Response> {
   if (!allowedOrigin(req)) return forbidden()
 
   const body = (await req.json?.()) as { email?: string; name?: string } | undefined
-  const email = (body?.email || 'demo@tahanan.example').toLowerCase()
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  const email = mockAccountEmail(body?.email, process.env.DEMO_MODE === 'true')
+  if (!email) {
     return Response.json({ error: 'Invalid email' }, { status: 400 })
   }
 

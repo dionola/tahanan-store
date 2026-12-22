@@ -14,6 +14,7 @@ const TITLES: Record<string, string> = {
   '/returns': 'Returns and refunds',
   '/contact': 'Contact us',
   '/faq': 'FAQ',
+  '/privacy': 'Privacy Policy',
 }
 
 /** Title for a route; product pages set their own (useSeo), so they return null here. */

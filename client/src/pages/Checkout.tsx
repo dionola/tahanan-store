@@ -344,7 +344,8 @@ export default function Checkout() {
             <label className="flex items-start gap-3 text-[11px] text-muted-foreground leading-relaxed">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" required />
               <span>
-                I agree to the Privacy Policy and the processing of my data for this order, as
+                I agree to the{' '}
+                <Link to="/privacy" target="_blank" className="underline">Privacy Policy</Link> and the processing of my data for this order, as
                 required by the Data Privacy Act.
               </span>
             </label>
