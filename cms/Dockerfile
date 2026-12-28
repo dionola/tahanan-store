@@ -1,7 +1,7 @@
 # Payload CMS as a container (generic container image; the AWS Lambda image is deploy/aws/cms-lambda.Dockerfile).
 # Build from the repo root: docker build -f cms/Dockerfile .
 # Next.js standalone output: only the traced runtime files, no dev dependencies.
-FROM node:22.22.1-bookworm-slim@sha256:4f77a690f2f8946ab16fe1e791a3ac0667ae1c3575c3e4d0d4589e9ed5bfaf3d AS build
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS build
 WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@10.27.0 --activate
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
@@ -23,7 +23,7 @@ RUN PAYLOAD_SECRET=build-only-placeholder-0000000000000000 \
     DATABASE_URL=postgres://build:build@127.0.0.1:5432/build \
     pnpm --dir cms build
 
-FROM node:22.22.1-bookworm-slim@sha256:4f77a690f2f8946ab16fe1e791a3ac0667ae1c3575c3e4d0d4589e9ed5bfaf3d
+FROM node:26.15.1-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
