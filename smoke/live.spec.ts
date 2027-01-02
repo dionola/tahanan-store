@@ -58,7 +58,7 @@ test('guest checkout with the demo payment, order lookup, then cancel', async ({
   await page.getByRole('button', { name: 'CONTINUE TO PAYMENT' }).click()
 
   await expect(page).toHaveURL(/\/checkout\/return/)
-  await page.getByRole('button', { name: 'PAY WITH GCASH (MOCK)' }).click()
+  await page.getByRole('button', { name: 'PAY WITH GCASH (DEMO)' }).click()
   await expect(page.getByText('ORDER CONFIRMED')).toBeVisible()
 
   // Order lookup: the link works after a reload, and the API refuses it without the token.

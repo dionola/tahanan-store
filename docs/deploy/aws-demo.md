@@ -2,11 +2,38 @@
 
 CloudFront serves the static storefront (S3) and the CMS (Lambda container, function URL). The
 agent is a separate Lambda container (Bedrock chat model + guardrail). Data is Aurora Serverless
-v2 (0-2 ACU, pauses). Search vectors live in S3 Vectors (Cohere Embed Multilingual v3, 1024-d, cosine).
+v2 (0-2 ACU, pauses) in the CDK; the live demo uses Neon instead (below). Search vectors live in S3 Vectors (Cohere Embed Multilingual v3, 1024-d, cosine).
 
 Stacks (ap-southeast-1): `Tahanan-Budget` (US$10/month e-mail alerts, plus an action that attaches a deny policy to the Lambda roles at 90% of the budget), `Tahanan-Data`,
 `Tahanan-Agent`, `Tahanan-Web`. The first public demo was deployed under the earlier prefix
 `dionola`; pass `-c prefix=dionola` to keep updating those stacks.
+
+## Database: the live demo uses Neon (since 2027-01-02)
+The public demo's Postgres is the Neon project `tahanan-store` (Singapore, free plan), not Aurora. Aurora's public
+IPv4 address cost about $3.60 a month even when idle, and connections from the internet kept waking it.
+
+- `/dionola/cms/database_url` (also the CMS Lambda's `DATABASE_URL`) and `/dionola/agent/database_url` hold the Neon URLs.
+  Use the **direct** host, not `-pooler`: the apps set session options that a transaction pooler drops.
+- CMS: `sslmode=verify-full` in the URL and an empty `DATABASE_SSL_CA_FILE` (the CDK sets it for non-RDS hosts).
+  Agent: `sslmode=verify-full&sslrootcert=/etc/ssl/certs/ca-certificates.crt`.
+- Free plan limits: 1 GB storage, 100 CU-hours and 5 GB egress a month; past them Neon pauses the database, it does not bill.
+
+### Moving back to AWS
+The old Aurora database was deleted on 2027-01-02. The CDK `Data` stack can recreate it (about $4 a month idle, more when
+internet connections wake it). These steps have not been rehearsed end to end. Use a Postgres 17+ client.
+
+1. Recreate it: `cdk deploy -e Dionola-Data -c prefix=dionola -c budgetEmail=...` (reads `/dionola/data/db_admin_password`).
+   Note the `DbEndpoint` output.
+2. Create the database users as `dionola_admin`. The existing data belongs to `dionola_*`, not `tahanan_*`:
+   `sed 's/tahanan_/dionola_/g' deploy/aws/sql/roles.sql | psql "$ADMIN_URL" -v cms_password=... -v agent_password=...`,
+   then `GRANT dionola_cms, dionola_agent TO CURRENT_USER WITH SET TRUE;`.
+3. Stop the store (`~/Developer/demo.sh off`) and copy the **current** data from Neon, not the old backup:
+   `pg_dump -Fc -f store.dump "$NEON_OWNER_URL"`. List it with `pg_restore -l store.dump > toc.txt`, delete the lines for
+   `EXTENSION`, `SCHEMA - public` and `ACL - SCHEMA public`, then
+   `pg_restore --exit-on-error -L toc.txt -d "$ADMIN_URL" store.dump`.
+4. Point the apps at Aurora: update both SSM `database_url` parameters (formats in `deploy/aws/scripts/secrets.sh`), set the
+   CMS Lambda's `DATABASE_URL` and remove its empty `DATABASE_SSL_CA_FILE`, and restart the agent Lambda.
+5. Turn the store on and run the live smoke tests. Keep the Neon project until they pass.
 
 ## Demo switches (read this before deploying)
 The demo has no payment provider and no Google sign-in, so the CMS has three opt-in switches:

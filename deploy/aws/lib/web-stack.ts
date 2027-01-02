@@ -86,6 +86,11 @@ export class WebStack extends cdk.Stack {
       CHANNEL_QUEUE: 'sqs',
       WEBHOOK_QUEUE_URL: props.webhookQueue.queueUrl,
       DB_POOL_MAX: '3',
+      // The image trusts only the RDS CA. Any other Postgres (the demo runs on Neon) needs that switched off, so the
+      // public CAs apply; its DATABASE_URL carries sslmode=verify-full.
+      ...(process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('.rds.amazonaws.com')
+        ? { DATABASE_SSL_CA_FILE: '' }
+        : {}),
       // Demo switches are opt-in per deploy (`-c demoMode=true`); the default is production-safe.
       PAYMENTS_MODE: config.demoMode ? 'mock' : 'live',
       ...(config.demoMode
